@@ -36,13 +36,7 @@
   const SKIN_V = '281128p';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
-    // דף ההדפסה (math6.html?print) – עור רק לאזור ההגדרות; הדף המודפס לא נוגע (מדידת העמודים)
-    if (/\/math6\.html$/.test(W.location.pathname) && /[?&]print/.test(W.location.search)) {
-      const f = D.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap'; D.head.appendChild(f);
-      const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = 'nb/printpage.css?v=' + SKIN_V; D.head.appendChild(l);
-      D.documentElement.classList.add('nbskin', 'nbprint');
-      return;
-    }
+    if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
     // הדפים הנפרדים (סודוקו, גופים, אוילר) – עור משלהם, רק במסך
     const ext = !isSite && !isCoach && (W.location.pathname.match(/\/(sudoku|geo6|euler)\.html$/) || [])[1];
     if (!isSite && !isCoach && !ext) return;
