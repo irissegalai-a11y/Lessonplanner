@@ -1,0 +1,41 @@
+/* =========================================================
+   עור לדף ההדפסה הקודם (math6.html?print) בתוך העיצוב החדש.
+   רק אזור ההגדרות (#app > .noprint) ורק במסך: גופן, צבעים, כפתורים וקווים.
+   הדף המודפס (#wsout) לא נוגע – המדידה והחלוקה לעמודים נשארות בדיוק כמו קודם.
+   ========================================================= */
+@media screen {
+  html.nbprint {
+    --nbp-ink: #253B49; --nbp-muted: #4A5D6A; --nbp-line: #DCE2E6; --nbp-acc: #2F5670; --nbp-acc-d: #24465C; --nbp-acc-s: #E4EDF4;
+  }
+  html.nbprint body { background-color: #F6F7F8; background-image: none; }
+  html.nbprint body::before { display: none; }
+  html.nbprint #app > .noprint { font-family: 'Heebo', 'Segoe UI', 'Arial Hebrew', Arial, sans-serif; color: var(--nbp-ink); }
+  html.nbprint #app > .noprint h1,
+  html.nbprint #app > .noprint h2,
+  html.nbprint #app > .noprint h3,
+  html.nbprint #app > .noprint button,
+  html.nbprint #app > .noprint select,
+  html.nbprint #app > .noprint input,
+  html.nbprint #app > .noprint .pk-common-h { font-family: 'Heebo', 'Segoe UI', Arial, sans-serif; letter-spacing: 0; }
+  html.nbprint #app > .noprint h1 { font-weight: 800; color: var(--nbp-ink); }
+  html.nbprint #app > .noprint h2 { font-weight: 700; color: var(--nbp-ink); }
+  html.nbprint #app > .noprint .subtitle, html.nbprint #app > .noprint .muted { color: var(--nbp-muted); }
+  html.nbprint #app > .noprint > .tools { display: none; } /* "לדף הבית" – הניווט כבר במעטפת */
+  html.nbprint #app > .noprint > p.center:has(> .navhome) { display: none; }
+  html.nbprint #app > .noprint .card {
+    background: #fff; border: 1px solid var(--nbp-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(37, 59, 73, .06);
+  }
+  html.nbprint #app > .noprint button {
+    background: var(--nbp-acc); color: #fff; border: 1px solid var(--nbp-acc); border-radius: 999px; box-shadow: none; font-weight: 600;
+  }
+  html.nbprint #app > .noprint button:hover { background: var(--nbp-acc-d); border-color: var(--nbp-acc-d); }
+  html.nbprint #app > .noprint button.secondary { background: #fff; color: var(--nbp-acc); border-color: var(--nbp-line); }
+  html.nbprint #app > .noprint button.secondary:hover { background: var(--nbp-acc-s); }
+  html.nbprint #app > .noprint select, html.nbprint #app > .noprint input:not([type=checkbox]):not([type=radio]) {
+    border: 1px solid var(--nbp-line); border-radius: 10px; background: #fff; color: var(--nbp-ink);
+  }
+  html.nbprint #app > .noprint input[type=checkbox], html.nbprint #app > .noprint input[type=radio] { accent-color: var(--nbp-acc); }
+  html.nbprint #app > .noprint .pk-tile { border: 1px solid var(--nbp-line); border-radius: 14px; box-shadow: none; background: #fff; color: var(--nbp-ink); }
+  html.nbprint #app > .noprint .pk-tile[aria-pressed="true"], html.nbprint #app > .noprint .pk-tile.on { border-color: var(--nbp-acc); background: var(--nbp-acc-s); }
+  html.nbprint .pk-bar button { font-family: 'Heebo', 'Segoe UI', Arial, sans-serif; background: var(--nbp-acc); color: #fff; border-color: var(--nbp-acc); border-radius: 999px; }
+}
