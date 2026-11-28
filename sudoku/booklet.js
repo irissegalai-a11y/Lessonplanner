@@ -33,7 +33,7 @@
 
   /* ---------- פריסה (מ"מ) ---------- */
   const PAGE = { w: 210, h: 297, m: 13, head: 9, foot: 8 };
-  const CW = PAGE.w - 2 * PAGE.m, CH = PAGE.h - 2 * PAGE.m - PAGE.head - PAGE.foot;
+  const CW = PAGE.w - 2 * PAGE.m, CH = PAGE.h - 2 * PAGE.m - PAGE.head - PAGE.foot - 4; // 3 מ"מ ריווח בראש .pg-b + 1 מ"מ ביטחון – בלעדיו הלוח התחתון נחתך
   const MIN_CELL = { '4': 13, '6': 11, '9': 10, 'k4': 14, 'k6': 12, 'k9': 11 }; // מינימום לכתיבה ולסימון מועמדים
   const MAX_BOARD = { '4': 70, '6': 96, '9': 150, 'k4': 80, 'k6': 110, 'k9': 165 };
   const AUTO_PER = { '4': 4, '6': 4, '9': 2, 'k4': 4, 'k6': 2, 'k9': 1 };
