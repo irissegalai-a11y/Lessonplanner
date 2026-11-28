@@ -38,14 +38,16 @@
 
   /* ---------------- נתונים מהמנוע ---------------- */
   let DATA = null; // { cats, topics, packs, drills }
+  // אותו נושא במעבר בין "תרגילים בלבד" לדף תרגול / מבחן
+  const DRILL_TOPIC = { order: 'ops', mBig: 'ops', dBig: 'ops', m2x2: 'mul22', fSimp: 'frac', fDiff: 'frac', dAdd: 'dec', d10: 'dec', dMul: 'dec', fMul: 'mulfr', mFrW: 'mulfr', mMixW: 'mulfr', fDiv: 'divfr', pct: 'pct' };
   const DRILL_CAT = { fSimp: 'frac', fDiff: 'frac', fMul: 'frac', mFrW: 'frac', mMixW: 'frac', fDiv: 'frac', dAdd: 'dec', d10: 'dec', dMul: 'dec', pct: 'pct' };
   // תבניות מיוחדות – כל אחת נשארת בדיוק כמו שאושרה (הטופס המקורי שלה מוצג כמו שהוא)
   const TPL = [
-    { id: 'wp', cat: 'word', name: 'שאלות מילוליות לפי פעולות', d: 'בוחרים פעולות וסוג מספרים; דף מדורג משלב אחד לשניים', card: 'wpcard', gate: true },
+    { id: 'wp', cat: 'word', name: 'שאלות מילוליות לפי פעולות', d: 'בוחרים פעולות וסוג מספרים; דף מדורג משלב אחד לשניים', card: 'wpcard', gate: true, v: true },
     { id: 'tz', cat: 'nat', name: 'פאזל התאמה – משולש', d: 'גוזרים ומרכיבים: כל תרגיל ליד התשובה שלו', card: 'tzcard', gate: true },
-    { id: 'df', cat: 'nat', name: 'מעובדה אחת – הרבה עובדות', d: 'מעובדה ידועה לעובדות קרובות', h2: 'מעובדה אחת', gate: true },
-    { id: 'kf', cat: 'nat', name: 'לוח הכפל והחילוק – לכיתה', d: 'אתגר דקה וכרטיסי בינגו', h2: 'לוח הכפל והחילוק', gate: true },
-    { id: 'kfc', cat: 'frac', name: 'חילוק שברים – שיטת KFC', d: 'דף תרגול עם פיגומים לשיטה', card: 'kfccard', gate: true },
+    { id: 'df', cat: 'nat', name: 'מעובדה אחת – הרבה עובדות', d: 'מעובדה ידועה לעובדות קרובות', h2: 'מעובדה אחת', gate: true, v: true },
+    { id: 'kf', cat: 'nat', name: 'לוח הכפל והחילוק – לכיתה', d: 'אתגר דקה וכרטיסי בינגו', h2: 'לוח הכפל והחילוק', gate: true, v: true },
+    { id: 'kfc', cat: 'frac', name: 'חילוק שברים – שיטת KFC', d: 'דף תרגול עם פיגומים לשיטה', card: 'kfccard', gate: true, v: true },
     { id: 'cmp', cat: 'geo', name: 'שטחים מורכבים – דף שתי דרכים וכרטיסי יציאה', d: 'הדף המיוחד, כמו שהוא', site: true },
     { id: 'pal', cat: 'exc', name: 'תבניות פלינדרומיות', card: 'palcard' },
     { id: 'cub', cat: 'exc', name: 'כמה קוביות?', card: 'cubcard' },
@@ -56,7 +58,7 @@
     { id: 'g6', cat: 'sol', name: 'דפי עבודה וכרטיסי יציאה לשיעורי הגופים', d: 'נפתח בפרק המנסרה', href: 'geo6.html' }
   ];
   const PROD = [
-    { id: 'drill', name: 'תרגילים בלבד', d: 'תרגיל אחרי תרגיל', i: 'list' },
+    { id: 'drill', name: 'תרגילים בלבד', d: 'דף צפוף, תרגיל אחרי תרגיל', i: 'list' },
     { id: 'practice', name: 'דף תרגול', d: 'תרגילים ושאלות', i: 'pencil' },
     { id: 'think', name: 'דף חשיבה', d: 'נימוק, הסקה, טעויות', i: 'spark' },
     { id: 'mixed', name: 'דף משולב', d: 'תרגול ובסופו חשיבה', i: 'cards' },
@@ -308,7 +310,7 @@
     W.PCX = null;
     if (P === 'drill') {
       const ids = S.drills.filter(id => DATA.drills.some(d => d.id === id));
-      if (!ids.length) { out.innerHTML = ''; done('בחרו לפחות תחום תרגילים אחד.'); return; }
+      if (!ids.length) { out.innerHTML = ''; const nm = S.topics.map(id => (DATA.topics.find(t => t.id === id) || {}).name).filter(Boolean).join(', '); done(nm ? `ל"${nm}" אין דף "תרגילים בלבד". בחרו תחום מהרשימה, או "דף תרגול" עם "בלי שאלות מילוליות".` : 'בחרו לפחות תחום תרגילים אחד.'); return; }
       D.querySelectorAll('.drtopics input').forEach(x => { x.checked = ids.includes(x.value); });
       setSel(D.getElementById('drc'), S.drillN);
       setSel(D.getElementById('wv'), S.versions); chk('wkey', S.key !== 'none');
@@ -430,8 +432,8 @@
     if (t.href) { window.open(t.href, '_blank', 'noopener'); return; }
     S.tpl = fromProduct ? null : t.id; card = true; stage.classList.add('card');
     $('tpl').hidden = false;
-    $('tpl').innerHTML = `<b>${esc(t.name)}</b><span class="pc-note" style="margin:0">ההגדרות של התבנית נמצאות כאן, בתבנית המקורית. בלחיצה על "יצירה" שבה – הדף מופיע מתחת.</span>${fromProduct ? '' : `<button type="button" class="btn sec s" id="tplBack" style="margin-inline-start:auto">חזרה לדף הרגיל</button>`}`;
-    if (!fromProduct) $('tplBack').onclick = () => closeTpl();
+    $('tpl').innerHTML = `<b>${esc(t.name)}</b><span class="pc-note" style="margin:0">דף לדוגמה כבר מוכן למטה. משנים כאן את ההגדרות ולוחצים "יצירה" – והדף מתעדכן.</span><button type="button" class="btn sec s" id="tplBack" style="margin-inline-start:auto">${ic('back', 's')} חזרה</button>`;
+    $('tplBack').onclick = () => { if (fromProduct) { S.product = 'practice'; closeTplQuiet(); regen(); } else closeTpl(); };
     msg('');
     if (t.site) {
       await loadEngine('site');
@@ -448,6 +450,8 @@
     D.getElementById('wsout').innerHTML = ''; D.getElementById('wsout').className = '';
     gateNow = !!t.gate; genId++;
     watchOut();
+    // דף לדוגמה מיד, כדי שהתצוגה לא תישאר ריקה (ההגדרות בתבנית – "יצירה" שוב מחליפה אותו)
+    if (c && !fromProduct) { const bs = [...c.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('.wp-chips')), go = bs.find(b => /יצירת|יצירה/.test(b.textContent)) || bs.find(b => b.closest('.actions')); if (go) { try { go.click(); } catch (e) { console.error(e); } } }
     busy(false); pagesInfo(); fit(); render();
   }
   function closeTpl() {
@@ -516,30 +520,29 @@
 
   function contentArea() {
     const P = S.product;
-    if (P === 'booklet') return area(1, 'תוכן', '<p class="pc-note">בחוברת בוחרים כמה שאלות מכל נושא בתוך טופס החוברת (בתצוגה). החוברת נפתחת בקוד, ונשמרת עם קוד ליצירה חוזרת של אותה חוברת בדיוק.</p>');
+    if (P === 'booklet') return area(2, 'תוכן', '<p class="pc-note">בחוברת בוחרים כמה שאלות מכל נושא בתוך טופס החוברת (בתצוגה). החוברת נפתחת בקוד, ונשמרת עם קוד ליצירה חוזרת של אותה חוברת בדיוק.</p>');
     const cats = DATA.cats.filter(c => (P === 'drill' ? DATA.drills : DATA.topics).some(t => t.cat === c.id) || TPL.some(t => t.cat === c.id));
     if (!cats.some(c => c.id === S.cat)) S.cat = cats[0].id;
     const sel = P === 'drill' ? S.drills : S.topics;
     const cnt = c => sel.filter(id => ((P === 'drill' ? DATA.drills : DATA.topics).find(t => t.id === id) || {}).cat === c).length;
-    const tabs = `<div class="pc-cats" role="tablist">${cats.map(c => `<button type="button" role="tab" data-cat="${c.id}" aria-pressed="${c.id === S.cat}" style="--c:var(--c-${{ nat: 'sand', dec: 'teal', frac: 'blue', geo: 'sage', sol: 'teal', pct: 'clay', data: 'stone', word: 'wheat', exc: 'stone' }[c.id] || 'blue'})"><span class="sw"></span>${esc(c.name)}${cnt(c.id) ? `<span class="k">${cnt(c.id)}</span>` : ''}</button>`).join('')}</div>`;
+    const tabs = `<div class="pc-row"><span class="lb">תחום</span><select class="pc-sel" data-catsel="1" aria-label="תחום">${cats.map(c => `<option value="${c.id}"${c.id === S.cat ? ' selected' : ''}>${esc(c.name)}${cnt(c.id) ? ` (נבחרו ${cnt(c.id)})` : ''}</option>`).join('')}</select></div>`;
     let body = '';
     if (P === 'exam') body += item('data-general="1"', S.general, 'מבחן כללי – כל נושאי הכיתה', '20 שאלות, כמו המבדק', true) + '<div style="height:6px"></div>';
     if (!(P === 'exam' && S.general)) {
       const picked = sel.map(id => (P === 'drill' ? DATA.drills : DATA.topics).find(t => t.id === id)).filter(Boolean);
       if (picked.length) body += `<div class="pc-picked">${picked.map(t => `<button type="button" class="pc-chip" data-${P === 'drill' ? 'drill' : 'topic'}="${t.id}" aria-label="הסרת ${esc(t.name)}">${esc(t.name)} ${ic('x')}</button>`).join('')}</div>`;
-      body += tabs;
       if (P === 'drill') {
-        const ds = DATA.drills.filter(d => d.cat === S.cat);
-        body += ds.length ? `<div class="pc-list">${ds.map(d => item(`data-drill="${d.id}"`, S.drills.includes(d.id), esc(d.name))).join('')}</div>` : '<p class="pc-note">בקטגוריה הזו אין דף תרגילים בלבד. אפשר לבחור "דף תרגול" עם "תרגילים בלבד".</p>';
+        body += `<p class="pc-note">דף צפוף: תרגיל אחרי תרגיל, בלי משבצות ובלי שאלות מילוליות. כל תחום שנבחר – בחלק נפרד.</p><div class="pc-list">${DATA.drills.map(d => item(`data-drill="${d.id}"`, S.drills.includes(d.id), esc(d.name))).join('')}</div>`;
       } else {
+        body += tabs;
         const ts = DATA.topics.filter(t => t.cat === S.cat);
         body += ts.length ? `<div class="pc-list">${ts.map(t => item(`data-topic="${t.id}"`, S.topics.includes(t.id), esc(t.name), packOf(t.id) ? 'לפי מיומנויות' : '') + (S.topics.includes(t.id) && packOf(t.id) ? packHTML(packOf(t.id)) : '')).join('')}</div>` : '<p class="pc-note">בקטגוריה הזו אין נושאים לדף תרגול – רק התבניות שלמטה.</p>';
       }
-      const tp = TPL.filter(t => t.cat === S.cat);
+      const tp = P === 'drill' ? [] : TPL.filter(t => t.cat === S.cat);
       if (tp.length) body += `<div class="pc-h3">תבניות נוספות ב${esc(catName(S.cat))}</div><div class="pc-list">${tp.map(t => `<button type="button" class="pc-item go" data-tpl="${t.id}" aria-pressed="${S.tpl === t.id}"><span class="t">${esc(t.name)}${t.d ? `<br><span class="m">${esc(t.d)}</span>` : ''}</span>${ic(t.href ? 'fwd' : 'chevL', 's end')}</button>`).join('')}</div>`;
     }
     const n = P === 'drill' ? S.drills.length : P === 'exam' && S.general ? 'כל הנושאים' : S.topics.length;
-    return area(1, 'תוכן', body, typeof n === 'number' ? (n ? `נבחרו ${n}` : 'לא נבחר') : n);
+    return area(2, P === 'drill' ? 'תחומי התרגילים' : 'תוכן', body, typeof n === 'number' ? (n ? `נבחרו ${n}` : 'לא נבחר') : n);
   }
   function packHTML(pk) {
     const sk = skillsOf(pk.topic), o = pOpt(pk.topic);
@@ -554,7 +557,7 @@
   function productArea() {
     const tiles = PROD.filter(p => prodOk(p.id)).map(p => `<button type="button" class="pc-prod" data-prod="${p.id}" aria-pressed="${S.product === p.id && !S.tpl}">${ic(p.i)}<span>${p.name}</span><small>${p.d}</small></button>`).join('');
     const note = S.topics.includes('frac') ? '' : '<p class="pc-note">דף חשיבה ודף משולב – כשבוחרים שברים (לפי מיומנויות). בנושאים נוספים ייבנו בהדרגה.</p>';
-    return area(2, 'סוג התוצר', `<div class="pc-prods">${tiles}</div>${S.product === 'booklet' || S.product === 'drill' ? '' : note}`);
+    return area(1, 'סוג התוצר', `<div class="pc-prods">${tiles}</div>${S.product === 'booklet' || S.product === 'drill' ? '' : note}`);
   }
   function levelArea() {
     const P = S.product;
@@ -568,7 +571,8 @@
       b += `<div class="pc-split">${man ? '' : `<span>תרגילים טכניים</span>${num('tech', S.tech, 0, 40)}`}<span>שאלות מילוליות</span>${num('examWord', S.examWord, 0, 10)}</div>`;
       if (S.topics.includes('frac')) b += tog('examThink', 'משימות חשיבה בסוף (שברים – לפי המאגר)', S.examThink);
     } else if (P !== 'think') {
-      b += `<div class="pc-row"><span class="lb">הרכב השאלות</span><select class="pc-sel" data-sel="comp">${[['auto', 'מעורב – תרגילים ושאלות מילוליות'], ['0', 'תרגילים בלבד'], ['only', 'שאלות מילוליות בלבד'], ...[1, 2, 3, 4, 5, 6, 8, 10].map(n => [String(n), `תרגילים ועוד ${n} שאלות מילוליות בסוף`])].map(([v, t]) => `<option value="${v}"${S.comp === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      b += `<div class="pc-row"><span class="lb">הרכב השאלות</span><select class="pc-sel" data-sel="comp">${[['auto', 'מעורב – תרגילים ושאלות מילוליות'], ['0', 'בלי שאלות מילוליות'], ['only', 'שאלות מילוליות בלבד'], ...[1, 2, 3, 4, 5, 6, 8, 10].map(n => [String(n), `תרגילים ועוד ${n} שאלות מילוליות בסוף`])].map(([v, t]) => `<option value="${v}"${S.comp === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      if (S.comp === '0') b += '<p class="pc-note">דף תרגול בלי שאלות מילוליות – עם משבצות ותזכורת. לדף צפוף של תרגיל אחרי תרגיל בחרו למעלה "תרגילים בלבד".</p>';
     }
     if (S.topics.length > 1 && !isPackOnly() && P !== 'think') {
       b += `<div class="pc-row"><span class="lb">חלוקה בין הנושאים</span>${seg('split', [['auto', 'אוטומטית ומאוזנת'], ['manual', 'ידנית']], S.split)}</div>`;
@@ -611,22 +615,41 @@
   }
   function tplArea() {
     const t = TPL.find(x => x.id === S.tpl);
-    return area(1, 'תבנית מיוחדת', `<p class="pc-note">${esc(t ? t.name : '')} – ההגדרות של התבנית מופיעות בתצוגה, כמו שאושרו.${t && t.site ? '' : ' כאן אפשר לבחור נוסחים ודף תשובות.'}</p>
-      ${t && t.site ? '' : `<div class="pc-row"><span class="lb">נוסחים</span>${seg('versions', [[1, 'נוסח אחד'], [2, '2 נוסחים'], [3, '3 נוסחים']], S.versions)}</div>
+    return area(1, 'תבנית מיוחדת', `<p class="pc-note">${esc(t ? t.name : '')} – כל ההגדרות של התבנית (כמות, רמה, דף תשובות) נמצאות בתבנית עצמה, בתצוגה. אחרי שינוי – לוחצים שם "יצירה".${t && t.v ? ' כאן אפשר לבחור גם נוסחים.' : ''}</p>
+      ${!t || !t.v ? '' : `<div class="pc-row"><span class="lb">נוסחים</span>${seg('versions', [[1, 'נוסח אחד'], [2, '2 נוסחים'], [3, '3 נוסחים']], S.versions)}</div>
       ${tog('tkey', 'דף תשובות', S.key !== 'none')}`}
-      <div class="pc-row"><button type="button" class="btn sec s" data-act="closeTpl">חזרה להגדרות הדף הרגיל</button></div>`);
+      <div class="pc-row"><button type="button" class="btn sec s" data-act="closeTpl">${ic('back', 's')} חזרה</button></div>`);
   }
   function render() {
     if (!DATA) return;
     if (!prodOk(S.product)) S.product = 'practice';
     if (S.level === 'mixlv' && isPackOnly()) S.level = 'mix';
     const el = $('set'), y = el.scrollTop;
-    el.innerHTML = S.tpl ? tplArea() : contentArea() + productArea() + levelArea() + amountArea() + designArea();
+    el.innerHTML = S.tpl ? tplArea() : productArea() + contentArea() + levelArea() + amountArea() + designArea();
     el.scrollTop = y;
     save();
   }
 
   /* ---------------- אירועים ---------------- */
+  // מעבר בין סוגי תוצר: הנושא שנבחר עובר איתו (ולא נשארת בחירה ישנה מסוג אחר)
+  let carry = null;
+  function carrySel(from, to) {
+    const tb = p => p !== 'drill' && p !== 'booklet';
+    const topicOk = id => DATA.topics.some(t => t.id === id);
+    if (from === 'drill' && tb(to) && S.drills.length) {
+      if (carry && carry.drills.join() === S.drills.join()) S.topics = carry.topics.slice(); // לא שינו כלום – חוזרים לנושא שהיה
+      else {
+        const ts = [...new Set(S.drills.map(id => DRILL_TOPIC[id]).filter(topicOk))];
+        if (ts.length) S.topics = ts;
+      }
+      if (S.topics.length) S.cat = (DATA.topics.find(t => t.id === S.topics[0]) || {}).cat || S.cat;
+    } else if (tb(from) && to === 'drill') {
+      const ds = DATA.drills.filter(x => S.topics.includes(DRILL_TOPIC[x.id]) || (S.topics.includes('pctWord') && x.id === 'pct')).map(x => x.id);
+      S.drills = ds; // נושא בלי דף תרגילים – לא בוחרים תחום אחר במקומו
+      carry = { topics: S.topics.slice(), drills: ds.slice() };
+    }
+    if (to === 'exam' && from !== 'exam' && S.topics.length) S.general = false;
+  }
   const regen = () => { render(); if (!S.tpl) schedule(); };
   const toggleIn = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
   $('set').addEventListener('click', e => {
@@ -640,8 +663,9 @@
     if (d.skill) { const [t, id] = d.skill.split(':'); let s = toggleIn(skillsOf(t), id); if (!s.length) s = [id]; S.skills[t] = s; return regen(); }
     if (d.prod) {
       if (S.tpl) closeTplQuiet();
+      const was = S.product;
       S.product = d.prod;
-      if (d.prod === 'drill' && !S.drills.length) S.drills = [DATA.drills.find(x => x.cat === S.cat) || DATA.drills[0]].map(x => x.id);
+      carrySel(was, d.prod);
       if (d.prod === 'think') S.count = Math.min(S.count, 6);
       if (d.prod !== 'booklet' && card) { card = false; stage.classList.remove('card'); $('tpl').hidden = true; if (D) D.documentElement.classList.remove('pc-card'); }
       return regen();
@@ -661,6 +685,7 @@
   const setNum = (k, v) => { if (k.startsWith('manual:')) S.manual[k.slice(7)] = v; else S[k] = v; };
   $('set').addEventListener('change', e => {
     const t = e.target, d = t.dataset;
+    if (d.catsel) { S.cat = t.value; render(); return; }
     if (d.tog) {
       if (d.tog.startsWith('popt:')) { const [, tp, k] = d.tog.split(':'); S.packOpt[tp] = Object.assign(pOpt(tp), { [k]: t.checked }); return regen(); }
       if (d.tog === 'tkey') { S.key = t.checked ? 'final' : 'none'; chk('wkey', t.checked); save(); return; }
@@ -687,7 +712,7 @@
     if (U.get('cat') && DATA.cats.some(c => c.id === U.get('cat'))) S.cat = U.get('cat');
     if (U.get('product') && PROD.some(p => p.id === U.get('product'))) S.product = U.get('product');
     if (U.get('from') === 'teacher') $('pcBack').textContent = 'חזרה';
-    if (!S.drills.length) S.drills = [DATA.drills[0].id];
+    try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { $('pcBack').textContent = 'חזרה'; $('pcBack').onclick = e => { e.preventDefault(); history.back(); }; } } catch (e) { /* לא חובה */ }
     render();
     await generate();
   })();
