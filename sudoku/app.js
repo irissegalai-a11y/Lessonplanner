@@ -21,9 +21,8 @@
   const saveSET = () => ls.set('sdk-set', SET);
   const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 
-  const teacher = () => { const g = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const iris = g('math-book-key') === 'e1050f14' || g('math-teacher-key') === '3d9bf467';
-    return (iris || (g('math-role') === 't' && g('math-staff-key') === '1a9e025e')) && g('math-role') !== 's' && g('math-preview') !== '1'; };
+  // אותו מנגנון הרשאות כמו באתר (auth.js). קוד החוברות לא נותן מצב מורה
+  const teacher = () => !!window.MIC_AUTH && window.MIC_AUTH.teacherOn();
 
   /* ---------- טקסטים ---------- */
   const LV = E.LEVEL_NAME;

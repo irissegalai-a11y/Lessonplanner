@@ -34,6 +34,8 @@ html.embed body { padding-top: 0; }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;600;700&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
 <script>try { if (localStorage.getItem('math-calm') === '1') document.documentElement.classList.add('calm'); } catch (e) {}</script>
 <style>
   * { box-sizing: border-box; }
@@ -2574,19 +2576,17 @@ html.embed body { padding-top: 0; }
     ov.innerHTML = `<div class="ct-box pv-box" role="dialog" aria-modal="true" aria-labelledby="pvT" data-raw>
       <h2 id="pvT">🔒 פרטיות – מה נשמר באתר</h2>
       <div class="pv-body">
-        <p><b>מה נשלח למורה:</b></p>
+        <p><b>למה:</b> רק כדי לדעת איך משתמשים באתר (סטטיסטיקה) ולשפר אותו – <b>לא עוקבים אחרי תלמיד מסוים</b>.</p>
+        <p><b>מה נשלח – בלי שם ובלי פרטים מזהים:</b></p>
         <ul>
-          <li>השם שכתבתם בכניסה (לא חובה – אפשר ללחוץ "בלי שם")</li>
-          <li>הכיתה שבחרתם באתר</li>
-          <li>באילו פעילויות עבדתם – שיעורים, תרגולים, משחקים – וכמה זמן</li>
-          <li>מורים שנכנסו עם קוד המורים – השם ובאילו פעילויות השתמשו. כרטיסי יציאה שמורה מריצה בכיתה שלה מוצגים רק על המסך ולא נשלחים</li>
-          <li>אילו דפים הדפסתם או שמרתם</li>
-          <li>בסיום תרגול, מבחן, כרטיס יציאה ובאימון למבחן – כמה תשובות נכונות</li>
-          <li>באימון הכפל – רק מי שהקליד את קוד הכיתה – גם ההתקדמות באימון</li>
-          <li>בקורסים ללמידה עצמית – השם המלא (נדרש בכל כניסה ולא נשמר במחשב), תוצאות האבחון וההתקדמות ביחידות</li>
+          <li>שכבת הגיל שבחרתם (למשל כיתה ו')</li>
+          <li>באילו נושאים ופעילויות עבדתם – שיעורים, תרגולים, משחקים, קורסים, הדפסות – וכמה זמן</li>
+          <li>בסיום תרגול, מבדק, כרטיס יציאה או שיעור בקורס – הציון (כמה תשובות נכונות). בכרטיס יציאה גם איזה סוג שאלה היה שגוי – לא השאלה ולא התשובה שלכם</li>
+          <li>באימון הכפל – רק מי שהקליד את קוד הכיתה – הציון ואילו עובדות היו קשות, בלי שם</li>
+          <li>מורים שנכנסו עם קוד המורים – רק "מורה", בלי שם</li>
         </ul>
-        <p><b>מה לא נשמר:</b> מייל, טלפון, כתובת, תמונות, וגם לא התשובות עצמן ולא תוצאות המשחקים.</p>
-        <p><b>למה:</b> כדי שהמורה תוכל לעקוב אחרי התרגול ולהתאים את ההוראה.</p>
+        <p><b>מה לא נשלח:</b> שמות, מייל, טלפון, כתובת, תמונות, וגם לא התשובות שכתבתם.</p>
+        <p><b>שם פרטי:</b> אם כתבתם שם – הוא נשאר רק במכשיר הזה, כדי שהאתר יפנה אליכם בשם.</p>
         <p><b>מי רואה:</b> רק המורה איריס סגל. המידע נשמר בחשבון שלה ולא מועבר לאף אחד.</p>
         <p><b>במכשיר עצמו:</b> הדפדפן שומר את ההתקדמות שלכם כדי שתוכלו להמשיך מאיפה שעצרתם. זה נשאר אצלכם ולא נשלח.</p>
         <p><b>מחיקה ושאלות:</b> אפשר לבקש למחוק מידע שנשמר – דרך כפתור "יצירת קשר" בתחתית האתר.</p>
@@ -3641,6 +3641,8 @@ function genEstimateLength() {
     { q: 'מהו <b>בערך</b> המשקל של ילד בכיתה ו\'?', c: '40 ק"ג', w: ["40 גר'", '400 ק"ג', '4 ק"ג'] }
   ];
   const s = pick(sets);
+  // עד כיתה ד' – בלי מספרים עשרוניים (תכנית הלימודים): אותן אפשרויות במספרים שלמים
+  if (GRADE <= 4) { const NO_DEC = { '0.1 ק"מ': '10 ק"מ', '1.8 ק"מ': '18 ק"מ', "1.5 גר'": "15 גר'", '0.5 ליטר': '500 מ"ל' }; s.c = NO_DEC[s.c] || s.c; s.w = s.w.map(x => NO_DEC[x] || x); }
   return choiceQ({ text: s.q, hint: 'דמיינו את החפץ ואת יחידת המידה: כמה גדול 1 ס"מ? 1 מ\'? 1 ק"מ?', exp: `התשובה הסבירה היא ${s.c}.` }, s.c, s.w);
 }
 
@@ -13481,8 +13483,8 @@ window.addEventListener('pagehide', () => actEnd());
 function trackSend(action, detail, beacon) {
   if (!TRACK.form || URLP.has('teacher') || irisOk() || EXIT_OPEN || EMBED) return;
   try {
-    const nm0 = (typeof store !== 'undefined' && store.name) || '';
-    const nm = staffOn() ? `מורה: ${nm0 || 'ללא שם'}` : nm0;
+    // פרטיות (29.11, איריס): לא נשלח שם. בעמודת השם רק התפקיד – "מורה" או ריק (תלמיד)
+    const nm = staffOn() ? 'מורה' : '';
     // בעמודה שהייתה פעם "מכשיר" נשלחת רק גרסת האתר – כדי לזהות מכשירים שעובדים עם גרסה ישנה
     const ver = ((document.querySelector('.ver') || {}).textContent || '').replace(/^[\s·]*גרסה\s*/, '').trim();
     const body = new URLSearchParams({ [TRACK.f.device]: ver ? 'v' + ver : '', [TRACK.f.grade]: String(GRADE), [TRACK.f.name]: nm, [TRACK.f.action]: action, [TRACK.f.detail]: String(detail).slice(0, 200) });
@@ -13571,7 +13573,7 @@ function home() {
     <div class="tools"><span></span><span class="toollinks"><button class="ghost" id="calmBtn" aria-pressed="${calm}">${calm ? 'תצוגה רגילה' : 'תצוגה נגישה'}</button><button class="ghost" id="fontBtn" title="שינוי גודל הכתב" aria-label="שינוי גודל הכתב">א+<span class="fb-l"> גודל כתב</span></button>${teacherCred() ? '' : '<button class="ghost tch-in" id="tchIn">כניסת מורה</button>'}</span></div>
     </header>
     ${NEUTRAL ? `<div class="subtitle">${SUBTITLE}</div>` : ''}
-    ${NEUTRAL ? '' : `<div class="gbar"><span class="gname"><b>${GRADE_NAME[GRADE]}</b></span><a class="gswitch" href="math.html?choose">${ic('retry')}<span>החלפת כיתה</span></a>${SEM_ON ? `<span class="semsw" role="group" aria-label="מחצית הלימוד">מחצית: <button type="button" class="semx${SEM === 1 ? ' on' : ''}" data-sem="1">א׳</button><button type="button" class="semx${SEM === 2 ? ' on' : ''}" data-sem="2">ב׳</button></span>` : ''}${nameRow}${name ? `<button type="button" class="gme" id="nmEdit" title="שינוי השם">👋 ${esc(name)} ✎</button>` : ''}${teacherOn() ? '<span class="tch-btns"><button type="button" class="pvw-btn" id="guideBtn">❓ איך משתמשים?</button><button type="button" class="pvw-btn" id="pvwOn">👀 מעבר לתצוגת תלמיד</button></span>' : teacherCred() ? '<div class="pvw-bar">👀 את/ה רואה את האתר כמו תלמיד/ה <button type="button" class="pvw-btn" id="pvwOff">חזרה לתצוגת מורה</button></div>' : ''}</div>`}
+    ${NEUTRAL ? '' : `<div class="gbar"><span class="gname"><b>${GRADE_NAME[GRADE]}</b></span><a class="gswitch" href="math.html?choose">${ic('retry')}<span>החלפת כיתה</span></a>${SEM_ON ? `<span class="semsw" role="group" aria-label="מחצית הלימוד">מחצית: <button type="button" class="semx${SEM === 1 ? ' on' : ''}" data-sem="1">א׳</button><button type="button" class="semx${SEM === 2 ? ' on' : ''}" data-sem="2">ב׳</button></span>` : ''}${nameRow}${name ? `<button type="button" class="gme" id="nmEdit" title="שינוי השם">👋 ${esc(name)} ✎</button>` : ''}${teacherOn() ? '<span class="tch-btns"><button type="button" class="pvw-btn" id="guideBtn">❓ איך משתמשים?</button><button type="button" class="pvw-btn" id="pvwOn">👀 מעבר לתצוגת תלמיד</button><button type="button" class="pvw-btn" id="tchOut" title="מוחק את קוד המורה מהמכשיר הזה (למחשב משותף)">🔓 יציאה</button></span>' : teacherCred() ? '<div class="pvw-bar">👀 את/ה רואה את האתר כמו תלמיד/ה <button type="button" class="pvw-btn" id="pvwOff">חזרה לתצוגת מורה</button></div>' : ''}</div>`}
     ${PRESET ? `<div class="card banner today">
       <div><div class="today-k">הוכן בשבילך</div><div class="today-t">${presetLabel(PRESET)}${PRESET.count && PRESET.topic && !PRESET.topic.startsWith('test') ? ` · ${PRESET.count} שאלות` : ''}</div></div>
       <button id="presetGo">התחילו ←</button>
@@ -13860,6 +13862,8 @@ function home() {
   if ($('magGo')) $('magGo').onclick = () => magHome('learn');
   if ($('grwGo')) $('grwGo').onclick = () => grwHome('learn');
   if ($('pvwOn')) $('pvwOn').onclick = () => setPreview(true);
+  // יציאה מכניסת המורה – למחשב משותף בכיתה (מוחק את הקוד מהמכשיר, לא משנה התקדמות)
+  if ($('tchOut')) $('tchOut').onclick = () => { MA.signOut(); try { localStorage.setItem('math-role', 's'); localStorage.removeItem('math-preview'); } catch (e) { /* לא חובה */ } document.documentElement.classList.remove('tch'); homeTab = 'practice'; home(); };
   if ($('guideBtn')) $('guideBtn').onclick = guideHome;
   app.querySelectorAll('.semx').forEach(b => b.onclick = () => { const n = b.dataset.sem; try { localStorage.setItem('math-sem', n); } catch (e) { /* לא חובה */ } const u = new URL(location.href); u.searchParams.set('sem', n); location.href = u.toString(); });
   if ($('pvwOff')) $('pvwOff').onclick = () => setPreview(false);
@@ -25371,28 +25375,28 @@ function exitLinkDialog(kind, id, name) {
   ov.querySelector('#exNo').onclick = close;
 }
 function exitAfterSummary(s, correct, n) {
-  const wrong = s.results.filter(r => !r.ok).map(r => { const d = document.createElement('div'); d.innerHTML = r.q.text; return d.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + ` (ענה/תה: ${r.a && r.a.raw != null ? r.a.raw : '—'})`; });
+  // פרטיות (29.11, איריס): רק סוג השאלה שהייתה שגויה (רמה), בלי נוסח השאלה ובלי התשובה של התלמיד
+  const wrong = s.results.map((r, i) => r.ok ? null : 'רמה ' + (r.q.lv || i + 1)).filter(Boolean);
   exitReportBox(TOPIC[s.exit].name, correct, n, wrong);
 }
-// שליחת תוצאת כרטיס היציאה למורה (שם, כיתה וקוד כיתה – פעם אחת)
+// שליחת תוצאת כרטיס היציאה (קוד כיתה – פעם אחת). נשלחים רק: שכבה, נושא, ציון וסוגי השאלות השגויות – בלי שם
 function exitReportBox(topicName, correct, n, wrong) {
   const box = document.createElement('div');
   box.className = 'card exit-box';
   if (EXIT_OPEN || staffOn()) { box.innerHTML = '📋 התוצאה מוצגת רק כאן, על המסך – היא לא נשלחת לשום מקום.'; app.querySelector('.card').after(box); return; }
   const send = () => kfReport({ minutes: '', mastered: `כרטיס יציאה · ${GRADE_NAME[GRADE]} · ${topicName}`, score: `${correct}/${n}`, mistakes: wrong.join(' | ') });
-  if (kf.report) { send(); box.innerHTML = `📤 התוצאה נשלחה למורה · בשם: <b>${esc(kf.name)}</b>, כיתה ${esc(kf.klass)}`; }
+  if (kf.report) { send(); box.innerHTML = '📤 הציון נשלח לסטטיסטיקה של הכיתה – <b>בלי שם</b> ובלי התשובות שלך.'; }
   else {
-    box.innerHTML = `<div class="small"><b>👩‍🏫 רוצים לשלוח את התוצאה למורה?</b> הקלידו שם, כיתה וקוד כיתה (פעם אחת בלבד).</div>
-      <div class="kf-join"><input id="exName" class="tinput" placeholder="שם ושם משפחה" value="${esc(kf.name || store.name || '')}"><input id="exKlass" class="tinput" placeholder="כיתה (למשל ו1)" value="${esc(kf.klass || '')}"><input id="exCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="exJoin">שליחה למורה</button></div>
+    box.innerHTML = `<div class="small"><b>👩‍🏫 קיבלתם מהמורה קוד כיתה?</b> אפשר לשלוח את הציון לסטטיסטיקה של הכיתה – <b>בלי שם</b> ובלי התשובות שלכם.</div>
+      <div class="kf-join"><input id="exCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="exJoin">שליחה</button></div>
       <div class="small" id="exMsg"></div>`;
   }
   app.querySelector('.card').after(box);
   if ($('exJoin')) $('exJoin').onclick = () => {
-    const name = $('exName').value.trim(), klass = $('exKlass').value.trim(), code = $('exCode').value.trim();
-    if (!name || !klass) { $('exMsg').textContent = 'כתבו שם וכיתה 🙂'; return; }
+    const code = $('exCode').value.trim();
     if (codeHash('kefel:' + code) !== KF_CLASS_HASH) { $('exMsg').textContent = 'הקוד לא נכון. בדקו עם המורה.'; return; }
-    Object.assign(kf, { name, klass, report: true }); kfSave(); send();
-    box.innerHTML = `📤 התוצאה נשלחה למורה · בשם: <b>${esc(name)}</b>, כיתה ${esc(klass)}`;
+    Object.assign(kf, { name: '', klass: '', report: true }); kfSave(); send();
+    box.innerHTML = '📤 הציון נשלח לסטטיסטיקה של הכיתה – <b>בלי שם</b> ובלי התשובות שלך.';
   };
 }
 // כרטיס יציאה בשרטוט / במרובעים: 3 שאלות (קלה, בינונית, מאתגרת), ניסיון אחד לכל שאלה, בלי רמזים
@@ -25901,7 +25905,7 @@ function printBuilder() {
         <h2>📚 חוברת לפי נושאים</h2>
         <div id="bklock"${bookOk() ? ' hidden' : ''}>
           <p>🔒 החוברות פתוחות רק עם קוד.</p>
-          <span class="bkcoderow"><input id="bkpass" class="tinput" type="password" inputmode="numeric" placeholder="קוד" autocomplete="off"><button class="secondary" id="bkopen">פתיחה</button></span>
+          <span class="bkcoderow"><input id="bkpass" class="tinput" type="password" placeholder="קוד" autocomplete="off"><button class="secondary" id="bkopen">פתיחה</button></span>
           <p class="muted small" id="bklmsg"></p>
         </div>
         <div id="bkbody"${bookOk() ? '' : ' hidden'}>
@@ -26194,9 +26198,13 @@ function printBuilder() {
   const bk = URLP.get('book');
   const bkUrl = () => { if (bk && bookDecode(bk.toUpperCase())) { $('bkcode').value = bk.toUpperCase(); renderBooklet(bk.toUpperCase()); } };
   const bkTry = () => {
-    if (codeHash('book:' + $('bkpass').value.trim()) !== BOOK_HASH) { $('bklmsg').textContent = 'הקוד לא נכון.'; return; }
-    try { localStorage.setItem('math-book-key', BOOK_HASH); } catch (e) { /* לא חובה */ }
-    $('bklock').hidden = true; $('bkbody').hidden = false; bkUrl();
+    $('bklmsg').textContent = 'בודקים…';
+    MA.verify($('bkpass').value, ['book', 'staff', 'admin']).then(r => {
+      // קוד מורים/מנהלת פותח חוברות רק כשנבחר תפקיד מורה; אחרת – רק קוד החוברות
+      if (!r || !bookOk()) { $('bklmsg').textContent = 'הקוד לא נכון.'; return; }
+      $('bklmsg').textContent = '';
+      $('bklock').hidden = true; $('bkbody').hidden = false; bkUrl();
+    });
   };
   $('bkopen').onclick = bkTry;
   $('bkpass').onkeydown = e => { if (e.key === 'Enter') bkTry(); };
@@ -26266,13 +26274,15 @@ function wsGate(fn) {
   const vis = document.querySelector('.pk-card:not([hidden])');
   if (vis && !vis.contains(box)) { box = document.createElement('div'); box.className = 'wsgate-msg'; vis.appendChild(box); }
   box.innerHTML = `<span class="wslock">🔒 היום כבר נוצרו ${WS_PER_DAY} דפי עבודה במכשיר הזה. מחר אפשר ליצור עוד – או להקליד קוד.
-    <span class="bkcoderow"><input id="wspass" class="tinput" type="password" inputmode="numeric" placeholder="קוד" autocomplete="off"><button class="secondary" type="button" id="wsopen">פתיחה</button></span>
+    <span class="bkcoderow"><input id="wspass" class="tinput" type="password" placeholder="קוד" autocomplete="off"><button class="secondary" type="button" id="wsopen">פתיחה</button></span>
     <span id="wslmsg"></span></span>`;
   const go = () => {
-    if (codeHash('book:' + $('wspass').value.trim()) !== BOOK_HASH) { $('wslmsg').textContent = 'הקוד לא נכון.'; return; }
-    try { localStorage.setItem('math-book-key', BOOK_HASH); } catch (e) { /* לא חובה */ }
-    box.textContent = '';
-    fn();
+    $('wslmsg').textContent = 'בודקים…';
+    MA.verify($('wspass').value, ['book']).then(r => {
+      if (r !== 'book') { $('wslmsg').textContent = 'הקוד לא נכון.'; return; }
+      box.textContent = '';
+      fn();
+    });
   };
   $('wsopen').onclick = go;
   $('wspass').onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -26281,14 +26291,17 @@ function wsGate(fn) {
 // קוד המורים (אחד לכל המורות) – גם הוא נשמר רק כ"טביעת אצבע"
 var STAFF_HASH = '1a9e025e';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-// איריס: קוד המורה או קוד החוברות – לא נשלחים נתונים מהמכשיר
-function irisOk() { return lsGet('math-book-key') === BOOK_HASH || lsGet('math-teacher-key') === '3d9bf467'; }
+// הרשאות – מנגנון אחד משותף לכל הדפים (auth.js). שלושה תפקידים נפרדים:
+// מנהלת (איריס) · מורה עם קוד המורים · קוד החוברות (רק חוברות והדפסה – לא מורה ולא מנהלת)
+const MA = window.MIC_AUTH || { isAdmin: () => false, isStaff: () => false, teacherCred: () => false, teacherOn: () => false, bookOk: () => false, verify: () => Promise.resolve(null), signOut() {}, reset() {} };
+// איריס (מנהלת האתר) – לא נשלחים נתונים מהמכשיר
+function irisOk() { return MA.isAdmin(); }
 // מורה אחרת שהקלידה את קוד המורים
-function staffOn() { return !irisOk() && lsGet('math-role') === 't' && lsGet('math-staff-key') === STAFF_HASH; }
+function staffOn() { return MA.isStaff(); }
 // יש במכשיר קוד מורה (של איריס או קוד המורים)
-function teacherCred() { return irisOk() || staffOn(); }
+function teacherCred() { return MA.teacherCred(); }
 // מורה רואה את אתר המורים – אלא אם בחר/ה "תלמיד/הורה" או עבר/ה ל"תצוגת תלמיד"
-function teacherOn() { return teacherCred() && lsGet('math-role') !== 's' && lsGet('math-preview') !== '1'; }
+function teacherOn() { return MA.teacherOn(); }
 // מדריך קצר למורה: מה יש באתר, ואיך עושים את הדברים הנפוצים – כל כרטיס פותח את הכלי
 function guideHome() {
   stopRace(); stopMemory(); stopJeoTimer(); state = null; lessonView = null; navPush('guide');
@@ -26316,8 +26329,8 @@ function guideHome() {
 }
 function setPreview(on) { try { if (on) localStorage.setItem('math-preview', '1'); else { localStorage.removeItem('math-preview'); localStorage.setItem('math-role', 't'); } } catch (e) { /* לא חובה */ } homeTab = 'practice'; home(); }
 function roleOk() { return teacherCred() || lsGet('math-role') === 's'; }
-// חוברות והדפסה בלי הגבלה – לאיריס ולמורות
-function bookOk() { return teacherOn(); }
+// חוברות והדפסה בלי הגבלה – לאיריס, למורות ולמי שהקליד את קוד החוברות
+function bookOk() { return MA.bookOk(); }
 const BOOK_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function bookSeed() { let s = ''; for (let i = 0; i < 5; i++) s += BOOK_ABC[Math.floor(Math.random() * 32)]; return s; }
 function bookEncode(counts, seed) { return `${GRADE}-${counts.map(n => BOOK_COUNTS.indexOf(n)).join('')}-${seed}`; }
@@ -26510,7 +26523,7 @@ function kfLoad(op) {
   try { kf = JSON.parse(localStorage.getItem(kfStoreKey())) || {}; } catch (e) { kf = {}; }
   kf.facts = kf.facts || {};
   // מי שכבר התחבר לכיתה באימון הכפל – מחובר גם באימון החילוק
-  if (op === 'div' && !kf.report) { try { const m = JSON.parse(localStorage.getItem(KF_KEY)) || {}; if (m.report) Object.assign(kf, { name: m.name, klass: m.klass, report: true }); } catch (e) { /* לא חובה */ } }
+  if (op === 'div' && !kf.report) { try { const m = JSON.parse(localStorage.getItem(KF_KEY)) || {}; if (m.report) Object.assign(kf, { name: '', klass: '', report: true }); } catch (e) { /* לא חובה */ } }
 }
 function kfPeek(op) {
   let d = {}; try { d = JSON.parse(localStorage.getItem(kfStoreKey(op))) || {}; } catch (e) { /* לא חובה */ }
@@ -26523,14 +26536,16 @@ const kfId = (a, b) => `${Math.min(a, b)}x${Math.max(a, b)}`;
 const kfFact = (a, b) => (kf.facts[kfId(a, b)] = kf.facts[kfId(a, b)] || { box: 0, due: 0, right: 0, wrong: 0 });
 function kfReport(data) {
   if (!kf.report) return;
-  kf.outbox = (kf.outbox || []).concat([{ name: kf.name, klass: kf.klass, ...data }]).slice(-30);
+  // פרטיות (29.11, איריס): בלי שם ובלי כיתה – רק שכבת הגיל
+  kf.outbox = (kf.outbox || []).concat([{ ...data, name: '', klass: GRADE_NAME[GRADE] || '' }]).slice(-30);
   kfSave();
   kfFlush();
 }
 function kfFlush() {
   if (navigator.onLine === false) return;
-  const items = (kf.outbox || []).slice();
-  kf.outbox = []; kfSave();
+  // גם דיווחים ישנים שחיכו בתור (מלפני 29.11) נשלחים בלי שם, בלי כיתה ובלי נוסח שאלות/תשובות
+  const items = (kf.outbox || []).map(it => ({ ...it, name: '', klass: GRADE_NAME[GRADE] || '', mistakes: /ענה\/תה|\(/.test(String(it.mistakes || '')) ? '' : it.mistakes }));
+  kf.outbox = []; kf.name = ''; kf.klass = ''; kfSave();
   items.forEach(item => {
     // שליחה בכתובת (GET) – אותה דרך כמו קישור שמולא מראש
     const q = new URLSearchParams();
@@ -26598,9 +26613,9 @@ function kfHome(op) {
       <div class="kf-legend"><span class="kf-c3">שולט</span><span class="kf-c1">בתהליך</span><span class="kf-c0">עוד לא</span></div>
     </div>
     <div class="card kf-class">
-      ${kf.report ? `<div>👩‍🏫 <b>מחובר לכיתה</b> – התוצאות של האימונים נשלחות למורה. שם: <b>${esc(kf.name)}</b> · כיתה: <b>${esc(kf.klass)}</b> <button class="linkish" id="kfEdit">שינוי</button></div>`
-      : `<div class="small"><b>👩‍🏫 קיבלתם מהמורה קוד כיתה?</b> הקלידו אותו כאן פעם אחת, והתוצאות של האימונים יישלחו למורה.</div>
-        <div class="kf-join"><input id="kfName" class="tinput" placeholder="שם ושם משפחה" value="${esc(kf.name || store.name || '')}"><input id="kfKlass" class="tinput" placeholder="כיתה (למשל ו1)" value="${esc(kf.klass || '')}"><input id="kfCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="kfJoin">חיבור</button></div>
+      ${kf.report ? `<div>👩‍🏫 <b>מחובר לכיתה</b> – הציונים של האימונים נשלחים לסטטיסטיקה של הכיתה, <b>בלי שם</b>. <button class="linkish" id="kfEdit">הפסקת השליחה</button></div>`
+      : `<div class="small"><b>👩‍🏫 קיבלתם מהמורה קוד כיתה?</b> הקלידו אותו כאן פעם אחת, והציונים של האימונים יישלחו לסטטיסטיקה של הכיתה – <b>בלי שם</b>.</div>
+        <div class="kf-join"><input id="kfCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="kfJoin">חיבור</button></div>
         <div class="small" id="kfJoinMsg"></div>`}
     </div>`;
   $('kfBack').onclick = home;
@@ -26610,10 +26625,9 @@ function kfHome(op) {
   $('kfLearn').onclick = () => startLesson('times');
   if ($('kfEdit')) $('kfEdit').onclick = () => { kf.report = false; kfSave(); kfHome(); };
   if ($('kfJoin')) $('kfJoin').onclick = () => {
-    const name = $('kfName').value.trim(), klass = $('kfKlass').value.trim(), code = $('kfCode').value.trim();
-    if (!name || !klass) { $('kfJoinMsg').textContent = 'כתבו שם וכיתה 🙂'; return; }
+    const code = $('kfCode').value.trim();
     if (codeHash('kefel:' + code) !== KF_CLASS_HASH) { $('kfJoinMsg').textContent = 'הקוד לא נכון. בדקו עם המורה.'; return; }
-    Object.assign(kf, { name, klass, report: true }); kfSave(); kfHome();
+    Object.assign(kf, { name: '', klass: '', report: true }); kfSave(); kfHome();
   };
   if ((kf.outbox || []).length) kfFlush();
   window.scrollTo(0, 0);
@@ -26776,7 +26790,7 @@ function kfDone() {
         : `<p>✅ נכון: <b>${kz.right}</b> · ✘ לא נכון: <b>${kz.wrong}</b></p>
            <p>🗺️ בשליטה: <b>${m}</b> מתוך 36${kz.newGreen ? ` · <b>+${kz.newGreen}</b> חדשות היום 🎉` : ''}</p>
            ${kz.mode === 'place' ? '<p>מעכשיו – כל יום אימון של כ-5 דקות. נתחיל מהעובדות שעוד לא בשליטה.</p>' : `<p>🔥 ימי אימון ברצף: <b>${kf.streak}</b>. נתראה מחר!</p>`}`}
-      ${sent ? `<p class="small muted">📤 התוצאות נשלחו למורה (${esc(kf.name)}, ${esc(kf.klass)}).</p>` : ''}
+      ${sent ? '<p class="small muted">📤 הציון נשלח לסטטיסטיקה של הכיתה – בלי שם.</p>' : ''}
       <div class="actions" style="justify-content:center">
         ${kz.mode === 'chal' ? '<button id="kfAgain">🔁 עוד דקה</button>' : ''}
         <button class="${kz.mode === 'chal' ? 'secondary' : ''}" id="kfHomeBtn">→ חזרה לאימון</button>
@@ -29498,7 +29512,8 @@ function fcRun(p, only) {
 }
 
 /* ---------- כניסת מורה (קוד) ---------- */
-// הקוד לא נשמר כאן – רק "טביעת אצבע" שלו. זו לא אבטחה אמיתית, אלא מניעת כניסה מקרית.
+// הקודים לא נשמרים כאן – הבדיקה ב-auth.js (טביעות אצבע ב-auth-config.js).
+// TEACHER_HASH / BOOK_HASH / STAFF_HASH – נשארים רק לתאימות (קוד ישן שקורא אותם). הם לא נותנים הרשאה.
 const TEACHER_HASH = '3d9bf467';
 function codeHash(s) {
   let x = 0x811c9dc5;
@@ -29506,26 +29521,25 @@ function codeHash(s) {
   return x.toString(16);
 }
 function teacherGate() {
-  let shared = null;
-  try { shared = localStorage.getItem('math-teacher-key'); } catch (e) { /* לא חובה */ }
-  if (store.teacherKey === TEACHER_HASH || shared === TEACHER_HASH) return lpPending() && teacherOn() ? lpHome() : teacher();
+  // מנהלת האתר בלבד (כמו קודם). סימון ישן ב-store.teacherKey כבר לא מספיק
+  if (irisOk()) return lpPending() && teacherOn() ? lpHome() : teacher();
   app.innerHTML = `
     <h1>🔒 כניסת מורה</h1>
     <div class="card center">
       <p>האזור הזה מיועד למורה בלבד.</p>
       <div class="name-row">
-        <input id="tcode" class="ans" type="password" inputmode="numeric" autocomplete="off" placeholder="קוד מורה" aria-label="קוד מורה">
+        <input id="tcode" class="ans" type="password" autocomplete="off" placeholder="קוד מורה" aria-label="קוד מורה">
         <button id="tgo">כניסה</button>
       </div>
       <p class="muted" id="tcmsg" style="min-height:1.4em"></p>
     </div>
     <p class="center"><a class="btnlink navhome" href="${location.pathname}${gq()}">${ic('home')} לדף הבית</a></p>`;
   const tryCode = () => {
-    if (codeHash('math6:' + $('tcode').value.trim()) === TEACHER_HASH) {
-      store.teacherKey = TEACHER_HASH; saveStore(store);
-      try { localStorage.setItem('math-teacher-key', TEACHER_HASH); } catch (e) { /* לא חובה */ }
-      if (lpPending() && teacherOn()) lpHome(); else teacher();
-    } else { $('tcmsg').textContent = 'הקוד לא נכון. נסו שוב.'; $('tcode').select(); }
+    $('tcmsg').textContent = 'בודקים…';
+    MA.verify($('tcode').value, ['admin']).then(r => {
+      if (r === 'admin') { if (lpPending() && teacherOn()) lpHome(); else teacher(); }
+      else { $('tcmsg').textContent = 'הקוד לא נכון. נסו שוב.'; $('tcode').select(); }
+    });
   };
   $('tgo').onclick = tryCode;
   $('tcode').addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); });
@@ -29559,9 +29573,9 @@ function askTeacher(done) {
   ov.className = 'overlay';
   ov.innerHTML = `<div class="modal picker ask-name" role="dialog" aria-modal="true" aria-labelledby="tchT">
     <h2 class="center" id="tchT">👩‍🏫 כניסת מורה</h2>
-    <p class="center">כתבו את השם שלכם ואת קוד המורים שקיבלתם מאיריס.</p>
-    <input id="tchNm" class="ask-in" autocomplete="off" maxlength="40" placeholder="שם ושם משפחה" aria-label="שם" value="${esc(store.name || '')}">
-    <input id="tchCode" class="ask-in" type="password" inputmode="numeric" autocomplete="off" placeholder="קוד מורים" aria-label="קוד מורים">
+    <p class="center">כתבו את קוד המורים שקיבלתם מאיריס.</p>
+    <input id="tchNm" class="ask-in" autocomplete="off" maxlength="20" placeholder="שם פרטי (לא חובה – נשאר רק במכשיר)" aria-label="שם פרטי, לא חובה" value="${esc(store.name || '')}">
+    <input id="tchCode" class="ask-in" type="password" autocomplete="off" placeholder="קוד מורים" aria-label="קוד מורים">
     <p class="center ask-err" id="tchErr" hidden></p>
     <div class="actions" style="justify-content:center">
       <button id="tchOk" class="race-go">כניסה ←</button>
@@ -29575,16 +29589,16 @@ function askTeacher(done) {
   const err = t => { const e = ov.querySelector('#tchErr'); e.textContent = t; e.hidden = false; };
   ov.querySelector('#tchOk').onclick = () => {
     const nm = ov.querySelector('#tchNm').value.trim().replace(/\s+/g, ' '), code = ov.querySelector('#tchCode').value.trim();
-    if (nm.split(' ').length < 2) { err('כתבו שם פרטי ושם משפחה 🙂'); return; }
     const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* לא חובה */ } };
-    if (codeHash('staff:' + code) === STAFF_HASH) set('math-staff-key', STAFF_HASH);
-    else if (codeHash('math6:' + code) === TEACHER_HASH) { set('math-teacher-key', TEACHER_HASH); store.teacherKey = TEACHER_HASH; }
-    else if (codeHash('book:' + code) === BOOK_HASH) set('math-book-key', BOOK_HASH);
-    else { err('הקוד לא נכון.'); return; }
-    set('math-role', 't'); set('math-name', nm);
-    store.name = nm; saveStore(store);
-    ov.remove(); done();
-    if (document.querySelector('[data-panel]')) home();
+    err('בודקים…');
+    // כניסת מורה: רק קוד המורים או קוד המנהלת. קוד החוברות לא נותן כניסת מורה
+    MA.verify(code, ['staff', 'admin']).then(r => {
+      if (!r) { err('הקוד לא נכון.'); return; }
+      set('math-role', 't'); MA.reset();
+      if (nm) { set('math-name', nm); store.name = nm; saveStore(store); }
+      ov.remove(); done();
+      if (document.querySelector('[data-panel]')) home();
+    });
   };
   ov.querySelector('#tchBack').onclick = () => ov.remove(); // ניקוי עומס (28.11): חוזרים לאתר במצב תלמיד, בלי חלון "מי נכנס/ת?"
   const MAIL = ['iris.segal.ai', 'gmail.com'].join('@');
@@ -29608,14 +29622,13 @@ function askName(done, tch) {
   ov.className = 'overlay';
   ov.innerHTML = `<div class="modal picker ask-name" role="dialog" aria-modal="true" aria-labelledby="askT">
     <h2 class="center" id="askT">${tch ? '👩‍🏫 שלום! מה שמך?' : 'שלום! איך קוראים לך?'}</h2>
-    ${tch ? `<p class="center">כתבו <b>שם פרטי ושם משפחה</b> – פעם אחת בלבד. כך איריס יודעת אילו מורות משתמשות באתר.</p>
-    <p class="center small muted">נשמר רק השם ובאילו כלים השתמשתם – לא ציונים של תלמידים. <button type="button" class="pv-link">מה עוד נשמר?</button></p>` : `<p class="center">כתבו <b>שם מלא</b> – שם פרטי ושם משפחה, כדי שהמורה תדע מי תרגל.</p>
-    <p class="center small muted">השם ובאילו פעילויות עבדתם נשמרים אצל המורה בלבד. לא חובה – אפשר ללחוץ "בלי שם". <button type="button" class="pv-link">מה עוד נשמר?</button></p>`}
-    <input id="askNm" class="ask-in" autocomplete="off" maxlength="40" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא">
-    <p class="center ask-err" id="askErr" hidden>כתבו גם שם משפחה 🙂</p>
+    <p class="center">אפשר לכתוב <b>שם פרטי</b> – כדי שהאתר יפנה אליך בשם.</p>
+    <p class="center small muted">🔒 השם נשאר רק במכשיר הזה ולא נשלח לשום מקום. לא חובה – אפשר ללחוץ "בלי שם". <button type="button" class="pv-link">מה נשמר?</button></p>
+    <input id="askNm" class="ask-in" autocomplete="off" maxlength="20" placeholder="שם פרטי" aria-label="שם פרטי">
+    <p class="center ask-err" id="askErr" hidden>כתבו שם פרטי, או לחצו "בלי שם" 🙂</p>
     <div class="actions" style="justify-content:center">
       <button id="askOk" class="race-go">שמירה ←</button>
-      ${tch ? '' : '<button id="askSkip" class="ghost">בלי שם</button>'}
+      <button id="askSkip" class="ghost">בלי שם</button>
     </div>
   </div>`;
   document.body.appendChild(ov);
@@ -29624,7 +29637,7 @@ function askName(done, tch) {
     if (nm) { store.name = nm; saveStore(store); try { localStorage.setItem('math-name', nm); } catch (e) { /* לא חובה */ } const box = $('nm'); if (box) box.value = nm; }
     ov.remove(); done();
   };
-  ov.querySelector('#askOk').onclick = () => { const nm = inp.value.trim().replace(/\s+/g, ' '); if (nm.split(' ').length >= 2) close(nm); else { ov.querySelector('#askErr').hidden = false; inp.focus(); } };
+  ov.querySelector('#askOk').onclick = () => { const nm = inp.value.trim().replace(/\s+/g, ' '); if (nm) close(nm); else { ov.querySelector('#askErr').hidden = false; inp.focus(); } };
   if (ov.querySelector('#askSkip')) ov.querySelector('#askSkip').onclick = () => { try { sessionStorage.setItem('math-noname', '1'); } catch (e) { /* לא חובה */ } close(''); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') ov.querySelector('#askOk').click(); });
   setTimeout(() => inp.focus(), 50);
@@ -29638,9 +29651,8 @@ function askName(done, tch) {
   // מורה נכנסת בכפתור "כניסת מורה" בראש הדף. שם מתבקש רק כשצריך (לפני מבדק – startTest), בשדה "השם שלי" למעלה.
   if (!roleOk()) { try { localStorage.setItem('math-role', 's'); } catch (e) { /* לא חובה */ } }
   if (!first) return;
-  const noFull = !store.name || store.name.trim().split(/\s+/).length < 2;
-  if (staffOn() && !irisOk() && noFull) setTimeout(() => askName(logVisit, true), 300); // מורה עם קוד המורות – שם חובה, פעם אחת
-  else logVisit();
+  // פרטיות (29.11, איריס): לא מבקשים שם מלא ממורות – הדיווח לא כולל שמות
+  logVisit();
 })();
 if (teacherCred()) document.documentElement.classList.add('tch');
 if (URLP.has('lp') && lpDec(URLP.get('lp') || '')) { try { sessionStorage.setItem(LP_PEND, URLP.get('lp')); } catch (e) { const x = lpDec(URLP.get('lp')); if (x && teacherOn()) lp = x; } }
