@@ -114,3 +114,46 @@
   .cg-score .jeo-team { min-width: 84px; padding: 4px 6px; }
   .do-h { min-width: 3.4em; font-size: .95rem; }
 }
+
+/* שמונה לילות של חשיבה – משחק חנוכה (cgames/hk-game.js) */
+.hk-card { border-color: #e6b43c; background: linear-gradient(135deg, #fffaf0, #fff3d1); }
+.hk-nights { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-width: 820px; margin: 6px auto; }
+.hk-nights button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; text-align: right; background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 12px; box-shadow: none; font-weight: 400; }
+.hk-nights button span { font-size: 1.3rem; }
+.hk-nights button small { color: var(--muted); font-size: .82rem; }
+.hk-nights button.sel { border-color: #c9a23a; background: #fff6dd; box-shadow: 2px 3px 0 #c9a23a; }
+.hk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; align-items: start; }
+.hk-grid > .card { margin: 0; }
+.hk-h { text-align: center; margin: 0 0 4px; }
+.hk-menorah { display: block; width: 100%; max-width: 520px; margin: 0 auto; }
+.hk-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: hkFl 1.6s ease-in-out infinite alternate; }
+@keyframes hkFl { from { transform: scale(1, 1); } to { transform: scale(.88, 1.1); } }
+.hk-menorah.glow { filter: drop-shadow(0 0 14px #ffd76a); }
+.hk-coop span { font-size: .95rem; }
+.hk-story { color: var(--muted); font-size: 1.05rem; margin: 4px 0 8px; }
+.hk-q { font-size: 1.45rem; font-weight: 700; line-height: 1.75; }
+.hk-q .fr, .hk-ans .fr { font-size: 1.05em; }
+.hk-figw { display: flex; justify-content: center; margin: 8px 0; }
+.hk-fig { max-width: 100%; height: auto; }
+.hk-est { background: #eef7f1; border-radius: 10px; padding: 6px 10px; font-size: 1.05rem; }
+.hk-steps { font-size: .95rem; color: var(--muted); margin: 6px 0; }
+.hk-spin { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 10px 0; }
+.hk-dr { width: 110px; height: auto; }
+.hk-dr.spin { animation: hkSpin 1.3s cubic-bezier(.2, .7, .3, 1); }
+@keyframes hkSpin { from { transform: rotate(0); } to { transform: rotate(1440deg); } }
+.hk-drbox { display: flex; gap: 12px; align-items: center; background: #fff6dd; border: 2px solid #e6b43c; border-radius: 14px; padding: 10px 12px; margin: 6px 0 10px; text-align: right; }
+.hk-drbox .l { flex: 0 0 auto; font-size: 2rem; font-weight: 800; color: #b07a00; width: 54px; height: 54px; border-radius: 12px; background: #ffe9a8; display: grid; place-items: center; }
+.hk-ans { font-size: 1.25rem; }
+.hk-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 8px 0; }
+.hk-way { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 12px; background: #fffdf8; }
+.hk-way ol { margin: 4px 0 0; padding-inline-start: 20px; line-height: 1.8; }
+.hk-mark { text-align: center; margin: 8px 0; }
+.hk-mrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.hk-mrow .cg-tg { border-color: var(--tc); color: var(--tc); min-height: 44px; font-size: 1.05rem; }
+.hk-mrow .cg-tg.on { background: color-mix(in srgb, var(--tc) 14%, #fff); color: var(--tc); border-width: 3px; }
+.hk-over { background: var(--bad-bg, #fde8e4) !important; color: var(--bad) !important; font-weight: 800; }
+.hk-miracle { text-align: center; } .hk-miracle h3 { font-size: 1.6rem; margin: 6px 0; }
+.hk-endm { max-width: 420px; margin: 0 auto; }
+@media (max-width: 820px) { .hk-grid { grid-template-columns: 1fr; } .hk-side .hk-menorah { max-width: 340px; } .hk-q { font-size: 1.2rem; } }
+.hk-main .fb { display: block; }
+.wrap:has(.hk-grid) { max-width: min(1500px, 96vw); }

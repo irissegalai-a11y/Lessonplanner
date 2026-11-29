@@ -16,6 +16,7 @@ const RUNS = [
   ['גופים – מנוע תלת-ממד', 'geo6/tests/qa-engine.js', [], /FAILURES/],
   ['גופים – מחוללים', 'geo6/tests/qa-gen.js', [quick ? '60' : '300']],
   ['משחקי כיתה – תוכן', 'cgames/tests/qa-content.js', [quick ? '60' : '300']],
+  ['משחק חנוכה כיתתי – חישובים', 'cgames/tests/qa-hk.js', [quick ? '60' : '300']],
   ['חנוכה – חישובים', 'hanukkah/tests/qa-math.js', []],
   ['חנוכה – עמודים', 'hanukkah/tests/qa-pages.js', []],
   ['סודוקו – מאמן', 'sudoku/tests/qa-coach.js', [quick ? '5' : '20'], /bad [1-9]/],
