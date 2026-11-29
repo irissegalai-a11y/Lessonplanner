@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '281128m';
+  const SKIN_V = '281129a';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -364,45 +364,71 @@
     }
     return null;
   }
-  function tocItem(it, n) {
+  function tocItem(it, n, lv) {
     const isT = it.k === 'topic';
-    return `<li><button type="button" class="it" data-item="${n}">
+    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button></div>` : '';
+    return `<li${isT ? ' class="tli"' : ''}><button type="button" class="it" data-item="${n}">
       <span class="n">${it.k === 'tool' ? ic('tool', 's') : it.k === 'link' ? ic('book', 's') : n + 1}</span>
       <span class="nm">${esc(it.name)}</span>
-      ${isT ? `<span class="meter"><span class="bar"><i style="width:${it.m}%"></i></span><b>${Math.round(it.m)}%</b></span>` : it.desc ? `<span class="ds">${esc(it.desc.length > 90 ? it.desc.slice(0, 88) + '…' : it.desc)}</span>` : ''}
-      <span class="go">${ic('chevL', 's')}</span></button></li>`;
+      ${isT ? `<span class="meter"><span class="bar"><i style="width:${it.m}%"></i></span><b>${Math.round(it.m)}%</b></span>` : ''}
+      <span class="go">${ic('chevL', 's')}</span></button>${acts}</li>`;
+  }
+  // פעילויות שקשורות לנושא המחברת – רק מה שקיים באתר בכיתה הזו (משחקים עם מסלול/חפיסה של הנושא, בדיקת שליטה, קורסים, כלים, הדפסה)
+  const GAME_CAT = { dfgGo: ['nat'], dlGo: ['dec'], fjGo: ['frac'], fdGo: ['frac'], cityGo: ['geo'], gbGo: ['geo'], eulerGo: ['exc'] };
+  const RACE_CAT = { a10: ['nat'], a20: ['nat'], a100: ['nat'], x2510: ['nat'], mul: ['nat'], div: ['nat'], mental: ['nat'], dec: ['dec'], dlab: ['dec'], frac: ['frac'] };
+  const MEM_CAT = { dots: ['nat'], sum10: ['nat'], sum20: ['nat'], x2510: ['nat'], mul: ['nat'], div: ['nat'], dsum: ['dec'], fdec: ['frac', 'dec'], feq: ['frac'], fmul: ['frac'], fdiv: ['frac'], pct: ['pct'] };
+  function nbInfo(cat) {
+    const list = data.items[cat] || [], topics = list.filter(it => it.k === 'topic');
+    const lv = run(`${J(topics.map(t => t.id))}.map(id => currentLevel(id))`) || [];
+    const tdesc = run(`${J(topics.map(t => t.id))}.map(id => TOPIC[id] ? TOPIC[id].desc || '' : '')`) || [];
+    const skills = list.filter(it => it.k !== 'sub' && it.k !== 'tool').map(it => ({ name: it.name, desc: it.k === 'topic' ? tdesc[topics.indexOf(it)] : it.desc }))
+      .filter((x, i, a) => a.findIndex(y => y.name === x.name) === i);
+    const gm = run(`({ race: typeof RACE_ALL !== 'undefined' ? RACE_ALL.map(t => [t.id, t.name]) : [], mem: typeof MEM_DECKS !== 'undefined' ? MEM_DECKS.map(d => [d.id, d.name]) : [] })`) || { race: [], mem: [] };
+    const gItems = (data.gates.games || []).flatMap(x => x.items), has = id => gItems.some(x => x.id === id);
+    const toolNames = list.filter(it => it.k === 'tool').map(it => it.name);
+    const plain = t => String(t).replace(/[\p{Extended_Pictographic}️]/gu, '').trim();
+    const games = [];
+    gItems.forEach(it => { if ((GAME_CAT[it.id] || []).includes(cat) && !toolNames.includes(it.name)) games.push({ attr: `data-ngame="${it.id}"`, name: it.name }); });
+    if (has('raceGo')) gm.race.filter(([id]) => (RACE_CAT[id] || []).includes(cat)).forEach(([id, nm]) => games.push({ attr: `data-ngame="raceGo" data-grun="raceHome(${esc(J(id))})"`, name: 'מרוץ נגד השעון – ' + plain(nm) }));
+    if (has('memGo')) gm.mem.filter(([id]) => (MEM_CAT[id] || []).includes(cat)).forEach(([id, nm]) => games.push({ attr: `data-ngame="memGo" data-grun="memHome(${esc(J(id))})"`, name: 'זוגות – ' + plain(nm) }));
+    const crs = courses().filter(c => c.cat === cat && c.fits);
+    return { skills, topics: topics.map((t, i) => Object.assign({}, t, { lv: lv[i] || 1 })), games, crs, exc: cat === 'exc' && topics.length > 0 };
   }
   function notebookHTML(cat) {
     const t = data.tiles.find(x => x.id === cat);
     if (!t) return libraryHTML();
     const list = data.items[cat] || [], cv = CAT[cat] || CAT.nat;
-    const nl = nextLesson(cat), crs = courses().filter(c => c.cat === cat && c.fits);
+    const nl = nextLesson(cat), info = nbInfo(cat), lvOf = id => (info.topics.find(t => t.id === id) || {}).lv;
     let i = 0, n = 0;
-    const tocBody = list.map(it => it.k === 'sub' ? `</ol><div class="toc-sub">${esc(it.name)}</div><ol class="toc">` : (it.k === 'tool' ? '' : tocItem(it, (it.idx = i++, n++))))
+    const tocBody = list.map(it => it.k === 'sub' ? `</ol><div class="toc-sub">${esc(it.name)}</div><ol class="toc">` : (it.k === 'tool' ? '' : tocItem(it, (it.idx = i++, n++), lvOf(it.id))))
       .join('');
     const tools = list.filter(it => it.k === 'tool');
     tools.forEach(it => { it.idx = i++; });
     const dfT = cat === 'nat' ? teachItem('dfT') : null;
-    const act = (attr, icon, b, d) => `<button type="button" class="act" ${attr}><span class="ai">${ic(icon)}</span><span><b>${b}</b><span class="d">${d}</span></span></button>`;
+    const chip = (attr, t) => `<button type="button" class="chip" ${attr}>${esc(t)}</button>`;
+    const grp = (icon, t, chips, sub) => chips.length ? `<div class="agrp${chips.length > 2 ? ' wide' : ''}"><div class="agh"><span class="ai">${ic(icon, 's')}</span><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></div><div class="achips">${chips.join('')}</div></div>` : '';
+    const agroups = [
+      grp('cap', 'קורסים', info.crs.map(c => chip(`data-course="${c.id}"`, c.title))),
+      info.exc ? grp('check', 'מבדקים', [chip(`data-nexam="${info.topics[0].id}"`, 'מבחן לדוגמה – 15 חידות, 20 דקות')]) : '',
+      grp('game', 'משחקים', info.games.map(g => chip(g.attr, g.name))),
+      grp('tool', 'כלי המחשה', [...tools.map(it => chip(`data-item="${it.idx}"`, it.name)), ...(dfT ? [chip(`data-gopen="teach:dfT" data-gfrom="nb:${cat}"`, dfT.name)] : [])]),
+      info.topics.length ? grp('printer', 'דפי עבודה להדפסה', [chip(`data-print="${info.topics.map(t => t.id).join(',')}" data-pfrom="nb:${cat}"`, info.topics.length > 1 ? 'כל נושאי המחברת' : info.topics[0].name)]) : ''
+    ].join('');
     return `<nav class="crumbs" aria-label="איפה אני"><button type="button" class="home" data-nav="home">${ic('home', 's')} דף הבית</button><span class="sep">›</span><b>${esc(t.name)}</b></nav>
       <div class="spread" style="--cv:${cv.c}">
         <div class="tabs-edge" role="navigation" aria-label="מחברות אחרות">${data.tiles.map(x => `<button type="button" data-cat="${x.id}" class="${(CAT[x.id] || {}).dark ? 'dark' : ''}" style="--tc:${catColor(x.id)}"${x.id === cat ? ' aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</div>
         <section class="pg r">
           <div class="nbhead"><div class="nbt"><span class="sw" aria-hidden="true"></span><div><h1>${esc(t.name)}</h1><div class="nbt-sub">${esc(t.cnt)}${t.avg > 0 ? ` · שליטה ממוצעת ${Math.round(t.avg)}%` : ''}</div></div></div>
           <div class="nb-art">${(ART[cat] || ART.nat)()}</div></div>
-          <div class="nbacts"><h2>מה עושים כאן?</h2>
-          <div class="acts4">
-            ${nl ? act(`data-next="${nl.topic}" data-l="${nl.l.id}"`, 'book', 'ממשיכים ללמוד', `${esc(nl.l.name)} · ${nl.l.k} מתוך ${nl.l.all} כרטיסיות`) : act('data-focus-toc="1"', 'list', 'בוחרים נושא', 'מתוכן העניינים – לומדים, מתרגלים ובודקים')}
-            ${crs.length ? act(`data-crs="${cat}"`, 'cap', 'קורסים בנושא', crs.map(c => esc(c.title)).join(' · ')) : act('data-nav="courses"', 'cap', 'קורסים', 'כל הקורסים ללמידה עצמית')}
-            ${data.tabs.some(x => x.id === 'games') ? act('data-nav="games"', 'game', 'משחקים', 'משחקים בכל הנושאים') : ''}
-            ${data.tabs.some(x => x.id === 'tests') ? act('data-nav="tests"', 'check', 'מבדקים', 'מבדק מכל הנושאים ואימון') : ''}
-            ${list.some(it => it.k === 'topic') ? act(`data-print="${list.filter(it => it.k === 'topic').map(it => it.id).join(',')}" data-pfrom="nb:${cat}"`, 'printer', 'הדפסה', 'דפי תרגול בנושאי המחברת') : ''}
-          </div></div>
+          <div class="nbacts"><h2>מה נלמד במחברת הזאת?</h2>
+          <ul class="skills">${info.skills.map(k => `<li><b>${esc(k.name)}</b>${k.desc && k.desc !== k.name ? `<span>${mathLTR(esc(k.desc))}</span>` : ''}</li>`).join('')}</ul>
+          ${nl ? `<button type="button" class="act cont" data-next="${nl.topic}" data-l="${nl.l.id}"><span class="ai">${ic('book')}</span><span><b>ממשיכים ללמוד</b><span class="d">${esc(nl.l.name)} · ${nl.l.k} מתוך ${nl.l.all} כרטיסיות</span></span></button>` : ''}
+          ${agroups ? `<h3 class="agt">פעילויות בנושא</h3><div class="agroups">${agroups}</div>` : ''}
+          </div>
         </section>
         <section class="pg l">
           <details class="tocbox" open id="tocbox"><summary>${ic('list')} תוכן העניינים ${ic('chevD', 'tg')}</summary>
             <ol class="toc">${tocBody}</ol>
-            ${tools.length || dfT ? `<div class="toc-sub">כלי המחשה</div><div class="tools">${tools.map(it => `<button type="button" class="chip" data-item="${it.idx}">${ic('tool', 's')} ${esc(it.name)}</button>`).join('')}${dfT ? `<button type="button" class="chip" data-gopen="teach:dfT" data-gfrom="nb:${cat}">${ic('tool', 's')} ${esc(dfT.name)}</button>` : ''}</div>` : ''}
           </details>
         </section>
       </div>`;
@@ -416,16 +442,7 @@
   const backCrumb = g => g.startsWith('nb:') ? `<button type="button" data-cat="${g.slice(3)}">${esc((data.tiles.find(t => t.id === g.slice(3)) || {}).name || '')}</button>` : `<button type="button" data-nav="${g}">${esc(GATE_T[g] || '')}</button>`;
   // מרכז ההדפסה – נקודת כניסה אחת לכל המקומות (התפריט, אזור המורה, מחברת). topics – נושאים שיסומנו מראש
   function openPrint(topics, from) {
-    // כיתה ו' – מרכז ההדפסה החדש (print6.html, דף נפרד עם חזרה לספרייה); שאר הכיתות – דף ההדפסה הקיים
-    if (GRADE === 6) {
-      const q = new URLSearchParams();
-      if (topics && topics.length) q.set('topic', topics.join(','));
-      if (from && from.startsWith('nb:')) q.set('cat', from.slice(3));
-      if (from === 'teach') q.set('from', 'teacher');
-      if (stageModes.includes(mode.v) && !leaveStage(true)) return;
-      location.href = 'print6.html' + (q.toString() ? '?' + q : '');
-      return;
-    }
+    // כל הכיתות – דף ההדפסה הקיים (math6.html?print). מרכז ההדפסה החדש (print6.html) שמור בענף claude/print-center-saved ולא מקושר (איריס 28.11)
     if (stageModes.includes(mode.v) && !leaveStage(true)) return;
     mode = { v: 'ext', name: 'הדפסה', from, cat: null };
     $('#loading').hidden = false;
@@ -607,14 +624,14 @@
       ${other.length ? (crsAll ? `<h2 class="sect-h">קורסים לכיתות אחרות</h2><div class="clist">${other.map(courseCard).join('')}</div>` : `<div style="margin-top:16px"><button type="button" class="btn sec" id="allc">להציג גם קורסים לכיתות אחרות (${other.length})</button></div>`) : ''}
       ${data.teacher ? `<div style="margin-top:16px"><button type="button" class="btn sec" data-course="">${ic('printer', 's')} קטלוג הקורסים המלא למורה (מבדקי אמצע וסיכום להדפסה)</button></div>` : ''}`;
   }
-  function openCourse(c) {
+  function openCourse(c, from) {
     const st = activeCourse();
     if (c.id && st && st.course !== c.id) {
       const cur = (crsCache || []).find(x => x.id === st.course);
       if (!confirm(`הקורס "${cur ? cur.title : ''}" פתוח עכשיו. לעבור לקורס "${c.title}"?\nכדי לחזור אליו אחר כך – קוד ההמשך מהמחברת.`)) return;
       try { sessionStorage.removeItem('coach:state'); sessionStorage.removeItem('coach:equiv'); } catch (e) { /* לא חובה */ }
     }
-    mode = { v: 'course', id: c.id, name: c.title || 'קורסים', ccat: c.cat };
+    mode = { v: 'course', id: c.id, name: c.title || 'קורסים', ccat: c.cat, from: from || null };
     $('#loading').hidden = false;
     F.src = 'coach.html?grade=' + GRADE + (c.id ? '&course=' + c.id : '');
     isSite = false; data && (crsCache = crsCache);
@@ -650,7 +667,7 @@
     const it = (classGames || []).find(x => x.id === id);
     forward(() => { run("topicBack = null; home(); classSub('games')"); const b = D.getElementById(id); if (b) b.click(); }, { v: 'area', tab: 'games', name: it ? it.name : 'משחקים כיתתיים', gate: 'games' });
   }
-  function openArea(tab, after, gate) {
+  function openArea(tab, after, gate, code, nm) {
     const t = data && data.tabs.find(x => x.id === tab);
     const name = t ? t.label : tab;
     forward(() => {
@@ -658,7 +675,8 @@
       const b = t && t.go ? D.getElementById(tab) : D.querySelector(`.nb > .tabs .tab[data-tab="${tab}"]`);
       if (b) b.click();
       if (after) { const a = D.querySelector(after); if (a) a.click(); }
-    }, { v: 'area', tab, name: gate && after ? gateName(gate, after.slice(1)) || name : name, gate });
+      if (code) run(code);
+    }, { v: 'area', tab, name: nm || (gate && after ? gateName(gate, after.slice(1)) || name : name), gate });
   }
 
   /* ---------------- מסך 4: לומדים ומתרגלים בתוך המחברת ---------------- */
@@ -716,9 +734,12 @@
       here = step ? `${nm} · ${step}` : nm;
     }
     // כפתור חזרה אחד – תמיד רמה אחת למעלה (שיעור → תוכנית הקורס → ספריית הקורסים; תרגול/כרטיסיות → דף הנושא → המחברת)
-    const upK = mode.v === 'course' ? (inUnit ? 'plan' : 'up') : info && fi.active && fi.active !== 'ov' ? 'ov' : 'up';
+    // דף נפרד עם מסכים פנימיים (סודוקו): החזרה עולה קודם למסך הראשי שלו
+    const extB = mode.v === 'ext' && D && W && /\/sudoku\.html$/.test(W.location.pathname) ? (D.getElementById('gBack') || D.getElementById('bk')) : null;
+    const upK = extB ? 'ext' : mode.v === 'course' ? (inUnit ? 'plan' : 'up') : info && fi.active && fi.active !== 'ov' ? 'ov' : 'up';
     const upG = mode.v === 'area' && mode.gate ? mode.gate : mode.from || '';
-    const backTo = upK === 'plan' ? 'לתוכנית הקורס' : upK === 'ov' ? 'לדף הנושא' : mode.v === 'course' ? 'לספריית הקורסים'
+    const crsNb = mode.v === 'course' && upK === 'up' && mode.from && mode.from.startsWith('nb:') ? data.tiles.find(x => x.id === mode.from.slice(3)) : null;
+    const backTo = crsNb ? `למחברת ${crsNb.name}` : upK === 'ext' ? (extB.id === 'bk' ? clean(extB.textContent).replace(/^[→\s]+/, '') : 'למרכז הסודוקו') : upK === 'plan' ? 'לתוכנית הקורס' : upK === 'ov' ? 'לדף הנושא' : mode.v === 'course' ? 'לספריית הקורסים'
       : upG && !upG.startsWith('nb:') && GATE_T[upG] ? 'ל' + GATE_T[upG] : cat && catT ? `למחברת ${catT.name}` : 'לדף הבית';
     const endB = mode.v === 'course' && isCoach && D && D.getElementById('endBtn');
     shead.innerHTML = `<button type="button" class="btn sec s backbtn" id="stBack" data-k="${upK}">${ic('back', 's')} <span>${esc(backTo)}</span></button>
@@ -777,7 +798,9 @@
   }
   function stageBack(k) {
     if (k === 'ov') return doStep('ov');
+    if (k === 'ext' && D) { const b = D.getElementById('gBack') || D.getElementById('bk'); if (b) { b.click(); return; } }
     if (k === 'plan' && isCoach && D) { const b = D.getElementById('back'); if (b) { b.click(); return; } }
+    if (mode.v === 'course' && mode.from && mode.from.startsWith('nb:')) { const c = mode.from.slice(3); F.src = SITE; isSite = false; $('#loading').hidden = false; crsCache = null; return go({ v: 'notebook', cat: c }); }
     if (mode.v === 'course') { mode = { v: 'courses' }; F.src = SITE; isSite = false; $('#loading').hidden = false; ensure('site').then(() => { scrape(); if (mode.v === 'courses') render(); }); crsCache = null; return render(); }
     const cat = mode.cat;
     if (!leaveStage(true)) return;
@@ -881,11 +904,15 @@
     view.querySelectorAll('[data-print]').forEach(b => b.onclick = () => openPrint(b.dataset.print ? b.dataset.print.split(',') : null, b.dataset.pfrom || null));
     view.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { const t = allTools()[+b.dataset.tool]; if (t) openItem(t.it, t.cat, 'tools'); });
     view.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const [c, k] = b.dataset.ti.split(':'); openItem(data.items[c][+k], c); });
+    view.querySelectorAll('[data-npr]').forEach(b => b.onclick = () => { const id = b.dataset.npr; openTopic(id, mode.cat, `[data-pick="${run(`currentLevel(${J(id)})`) || 1}"]`); });
+    view.querySelectorAll('[data-nchk]').forEach(b => b.onclick = () => openTopic(b.dataset.nchk, mode.cat, '#tpCheck'));
+    view.querySelectorAll('[data-nexam]').forEach(b => b.onclick = () => openTopic(b.dataset.nexam, mode.cat, '#tpExam'));
+    view.querySelectorAll('[data-ngame]').forEach(b => b.onclick = () => openArea('games', '#' + b.dataset.ngame, 'nb:' + mode.cat, b.dataset.grun || '', b.textContent.trim()));
     view.querySelectorAll('[data-next]').forEach(b => b.onclick = () => openTopic(b.dataset.next, mode.cat, `[data-tl="${b.dataset.l}"]`));
     view.querySelectorAll('[data-focus-toc]').forEach(b => b.onclick = () => { const t = $('#tocbox'); t.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); const f = t.querySelector('.it'); if (f) f.focus({ preventScroll: true }); });
     view.querySelectorAll('[data-crs]').forEach(b => b.onclick = () => { crsFilter = b.dataset.crs; go({ v: 'courses' }); });
     view.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { crsFilter = b.dataset.cf; render(); });
-    view.querySelectorAll('[data-course]').forEach(b => b.onclick = () => openCourse(b.dataset.course ? courses().find(c => c.id === b.dataset.course) : { id: '', title: 'קטלוג הקורסים' }));
+    view.querySelectorAll('[data-course]').forEach(b => b.onclick = () => openCourse(b.dataset.course ? courses().find(c => c.id === b.dataset.course) : { id: '', title: 'קטלוג הקורסים' }, mode.v === 'notebook' ? 'nb:' + mode.cat : null));
     if ($('#allc')) $('#allc').onclick = () => { crsAll = true; render(); };
     const cq = $('#cq'); if (cq) cq.oninput = () => { crsQ = cq.value.trim(); const pos = cq.selectionStart; render(); const n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); };
     // בטלפון: תוכן העניינים במחברת מקופל כברירת מחדל? לא – פתוח, ואפשר לסגור

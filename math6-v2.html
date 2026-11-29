@@ -602,6 +602,8 @@ html.embed body { padding-top: 0; }
   .bkrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .bkcoderow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
   .wslock { display: block; color: var(--ink); }
+  .wsgate-msg { margin-top: 10px; }
+  .wv-one { font-size: .9em; color: var(--muted); margin-inline-start: 6px; }
   .bkcoderow .tinput { flex: 1 1 180px; text-align: left; font-family: monospace; letter-spacing: 1px; }
   .bk-cover h1 { font-size: 2.1rem; text-align: center; margin: 18mm 0 10mm; }
   .bk-cover h2 { margin-top: 14mm; }
@@ -2534,7 +2536,7 @@ html.embed body { padding-top: 0; }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="wcwash" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="14"></feDisplacementMap><feGaussianBlur stdDeviation="0.8"></feGaussianBlur></filter></defs></svg>
 <div class="wrap" id="app"></div>
 <div class="pwm" aria-hidden="true" data-raw><div class="pwm-foot"><img class="pwm-logo" alt="" src="data:image/png;base64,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"><b>mathinclass</b> · © 2026 איריס סגל · כל הזכויות שמורות · אין להעתיק, לשכפל או להפיץ ללא אישור</div></div>
-<footer class="credit noprint">© איריס סגל <span class="ver" data-raw>· גרסה 12.10 שכה</span><br><button type="button" class="ct-btn">✉️ יצירת קשר</button> <button type="button" class="pv-btn">🔒 פרטיות</button></footer>
+<footer class="credit noprint">© איריס סגל <span class="ver" data-raw>· גרסה 12.10 שכח</span><br><button type="button" class="ct-btn">✉️ יצירת קשר</button> <button type="button" class="pv-btn">🔒 פרטיות</button></footer>
 <script>
 // כפתור "יצירת קשר": הכתובת מופיעה רק בחלון שנפתח בלחיצה
 (() => {
@@ -10460,6 +10462,7 @@ if (GRADE === 5) TOPICS.push({
   tips: ['אחוז = מתוך 100: 35% = 35 מתוך 100 = 0.35.', '50% = חצי · 25% = רבע · 10% = עשירית.', '7% = 0.07 (7 מאיות), לא 0.7.']
 });
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+const SIDE_TOPICS = []; // נושאים שמופיעים רק בקטגוריה שלהם (לא ב-TOPICS) – למשל צפיפות (decDense)
 if (GRADE === 6) g6Pools();
 if (TOPIC.seq) {
   TOPIC.seqI = Object.assign({}, TOPIC.seq, { id: 'seqI', name: 'סדרות – מספרים שלמים' });
@@ -11867,11 +11870,17 @@ Object.assign(LESSONS, {
       },
       {
         title: 'הישר שנמתח – מה יש בין לבין? 🔍',
-        html: `<p>יש מספר בין ${M('0.3')} ל-${M('0.4')}? נראה שאין… אבל אם <b>מתקרבים</b> לקטע – הוא נמתח, ומגלים בו עוד ועוד מספרים.</p>
+        html: GRADE === 6 ? `<p>בין ${M('0.3')} ל-${M('0.4')} כבר יודעים למצוא מספרים. ומה בין ${M('0.39')} ל-${M('0.4')}? נראה שהם "צמודים"… אבל אם <b>מתקרבים</b> לקטע – הוא נמתח, ומגלים בו עוד ועוד מספרים.</p>
+          <div data-zl></div>
+          <div class="rule">💡 <b>בין כל שני מספרים יש תמיד עוד מספרים</b> – גם בין שני מספרים עשרוניים וגם בין שני שברים. לזה קוראים <b>צפיפות</b>.</div><div class="lbtns"><button type="button" class="secondary" data-act="dense">📖 לשיעור המלא על צפיפות – כרטיסיות, תרגול ובדיקה</button></div>` : `<p>יש מספר בין ${M('0.3')} ל-${M('0.4')}? נראה שאין… אבל אם <b>מתקרבים</b> לקטע – הוא נמתח, ומגלים בו עוד ועוד מספרים.</p>
           <div data-zl></div>
           <div class="rule">💡 <b>בין כל שני מספרים יש תמיד עוד מספרים</b> – גם בין שני מספרים עשרוניים וגם בין שני שברים. לזה קוראים <b>צפיפות</b>.</div>`,
-        setup(root) { zoomLab(root.querySelector('[data-zl]')); },
-        try: {
+        setup(root) { zoomLab(root.querySelector('[data-zl]')); const b = root.querySelector('[data-act="dense"]'); if (b && EMBED) b.parentElement.remove(); else if (b) b.onclick = () => { if (lessonView && lessonView.close && lessonView.modal) lessonView.close(); topicHome('decDense'); }; },
+        try: GRADE === 6 ? {
+          type: 'num', q: `כתבו מספר עשרוני שנמצא בין ${M('0.39')} ל-${M('0.4')}:`, check: v => v > 0.39 + 1e-9 && v < 0.4 - 1e-9, ans: 0.395,
+          hint: 'מוסיפים אפסים: 0.390 ו-0.400 – ומה ביניהם?', exp: `למשל ${M('0.395')} (וגם ${M('0.391')} … ${M('0.399')}, ואפילו ${M('0.3999')})`,
+          traps: [{ v: 0.39, m: 'המספר צריך להיות <b>בין</b> – לא שווה לאחד מהם.' }, { v: 0.4, m: 'המספר צריך להיות <b>בין</b> – לא שווה לאחד מהם.' }, { v: 0.35, m: `${M('0.35')} קטן מ-${M('0.39')}. כתבו ${M('0.390')} ו-${M('0.400')}.` }]
+        } : {
           type: 'num', q: `כתבו מספר עשרוני שנמצא בין ${M('0.3')} ל-${M('0.4')}:`, check: v => v > 0.3 + 1e-9 && v < 0.4 - 1e-9, ans: 0.35,
           hint: 'מתקרבים: כותבים 0.30 ו-0.40 – ומה באמצע?', exp: `למשל ${M('0.35')} (וגם ${M('0.31')}, ${M('0.32')} … ${M('0.39')}, ואפילו ${M('0.345')})`
         }
@@ -13265,8 +13274,9 @@ function check(q, a) {
   if (q.type === 'num') {
     if (v == null) return { empty: true };
     const tip = numWritingTip(a.raw, v);
-    if (tip && !isNaN(v)) return { ok: Math.abs(v - q.ans) < 1e-9, note: tip, tip };
+    if (tip && !isNaN(v)) return { ok: typeof q.check === 'function' ? !!q.check(v) : Math.abs(v - q.ans) < 1e-9, note: tip, tip };
     if (isNaN(v)) return { ok: false, retry: true, msg: /[A-Za-zא-ת]/.test(a.raw || '') ? 'כתבו את התשובה <b>במספר</b>, לא במילים. למשל: 1000 ולא "אלף".' : 'כתבו מספר בלבד (אפשר עם נקודה עשרונית).' };
+    if (typeof q.check === 'function') return { ok: !!q.check(v) }; // כל תשובה שעונה על התנאי (למשל "מספר בין…")
     return { ok: Math.abs(v - q.ans) < 1e-9 };
   }
   if (q.type === 'choice') {
@@ -13277,6 +13287,7 @@ function check(q, a) {
   if (fv.empty) return { empty: true };
   if (fv.err) return { ok: false, retry: true, msg: fv.err };
   const { N, D, w, n, d } = fv;
+  if (typeof q.checkF === 'function') return { ok: !!q.checkF(N, D) }; // כל שבר שעונה על התנאי
   if (N * q.ans.d !== q.ans.n * D) return { ok: false };
   const isFrac = n != null;
   const simplest = !isFrac || gcd(n, d) === 1;
@@ -13933,6 +13944,7 @@ function home() {
   if ($('dlTool')) $('dlTool').onclick = () => dlHome();
   if ($('fjTool')) $('fjTool').onclick = () => fjHome();
   if ($('fdTool')) $('fdTool').onclick = () => fdHome();
+  if ($('zlTool')) $('zlTool').onclick = () => zoomLabOpen();
   if ($('erGo0')) $('erGo0').onclick = escapeRoom;
   if ($('whGo0')) $('whGo0').onclick = wheelGame;
   if ($('eulerGo')) $('eulerGo').onclick = () => { location.href = 'euler.html?back=' + encodeURIComponent((location.pathname.split('/').pop() || 'math6.html') + location.search); };
@@ -13977,7 +13989,9 @@ const TOOL_CARDS = [
   { id: 'fdTool', cls: 'b10-card2', cat: 'frac', on: GRADE === 6, topics: ['divfr'], go: () => fdHome(), chip: '🐸 קפיצות חילוק',
     html: `<span class="b10c-ic">🐸</span><span class="b10c-t">קפיצות חילוק</span><span class="b10c-d">⁧שלם ‎:‎ שבר⁩ על ישר המספרים: כמה קפיצות צריך?</span>` },
   { id: 'dlTool', cls: 'b10-card2', cat: 'dec', on: GRADE >= 5, topics: ['dec', 'placeDec'], go: () => dlHome(), chip: '🧪 מעבדת העשרוניים',
-    html: `<span class="b10c-ic">🧪</span><span class="b10c-t">מעבדת העשרוניים</span><span class="b10c-d">שלמים, עשיריות ומאיות בקוביות שאפשר לפרוט ולקבץ${GRADE >= 6 ? ' – גם חיבור עם המרה וחיסור עם פריטה' : ''}.</span>` }
+    html: `<span class="b10c-ic">🧪</span><span class="b10c-t">מעבדת העשרוניים</span><span class="b10c-d">שלמים, עשיריות ומאיות בקוביות שאפשר לפרוט ולקבץ${GRADE >= 6 ? ' – גם חיבור עם המרה וחיסור עם פריטה' : ''}.</span>` },
+  { id: 'zlTool', cls: 'b10-card3', cat: 'dec', on: GRADE === 6, topics: ['decDense'], go: () => zoomLabOpen(), chip: '🔍 הישר שנמתח',
+    html: `<span class="b10c-ic">🔍</span><span class="b10c-t">הישר שנמתח</span><span class="b10c-d">בוחרים קטע על ישר המספרים ומתקרבים – ומגלים עוד ועוד מספרים בין לבין.</span>` },
 ].filter(c => c.on);
 // נושאים לפי קטגוריות (21.11): כל נושא, כרטיס נוסף וכלי המחשה – בקטגוריה אחת. קטגוריה ריקה בכיתה – לא מוצגת
 const TOPIC_CATS = [
@@ -14030,7 +14044,7 @@ function topicCatsHTML() {
     // מרכז הסודוקו – בכל הכיתות (לפי יכולת ולא לפי שכבה), דף נפרד sudoku.html
     { id: 'xsdkGo', nm: '🧩 מרכז הסודוקו', ds: 'סודוקו בשלושה גדלים וגם סודוקו סכומים – עם רמזים חכמים, אתגר יומי וחוברות להדפסה', h: () => extra('xsdkGo', '#6b3fa0', '🧩 מרכז הסודוקו', 'סודוקו בשלושה גדלים וגם סודוקו סכומים – עם רמזים חכמים, אתגר יומי וחוברות להדפסה') }
   ];
-  const groups = TOPIC_CATS.map(c => ({ c, topics: [...TOPICS, ...XTOPICS].filter(t => catOf(t.id) === c.id).sort((x, y) => (y.id === 'placeDec') - (x.id === 'placeDec')), // מבנה עשרוני – ראשון בעשרוניים
+  const groups = TOPIC_CATS.map(c => ({ c, topics: [...TOPICS, ...XTOPICS, ...SIDE_TOPICS].filter(t => catOf(t.id) === c.id).sort((x, y) => (y.id === 'placeDec') - (x.id === 'placeDec')), // מבנה עשרוני – ראשון בעשרוניים
     extra: EXTRA.filter(e => catOf(e.id) === c.id), tools: TOOL_CARDS.filter(t => (t.cat || 'nat') === c.id) }))
     .filter(g => g.topics.length || g.extra.length);
   const tools = g => g.tools.length ? `<div class="tool-row"><span class="lbl2">🧰 כלי המחשה:</span>${g.tools.map(c => `<button type="button" class="tool-chip" id="${c.id}">${c.chip}</button>`).join('')}</div>` : '';
@@ -15243,6 +15257,7 @@ function startCheck(id, lv) {
   state = { mode: 'practice', topicId: id, level: lv, count: 5, fixed: true, qs: [], i: 0, results: [], prevGen: null, mixOrder: [] };
   const qs = [];
   for (let i = 0; i < 5; i++) { state.i = i; const q = makeQuestion(); qs.push(q); state.qs[i] = q; }
+  if (TOPIC[id] && TOPIC[id].concept && !qs.some(q => q.concept)) qs[4] = TOPIC[id].concept(lv); // שאלת הבנה אחת לפחות
   navPush('view');
   state = { mode: 'test', topicId: 'test', qs, count: qs.length, i: 0, results: [], score: 0, chk: { id, lv }, label: `בדיקת שליטה – ${TOPIC[id].name}` };
   track('בדיקת שליטה', `${TOPIC[id].name} · ${LEVEL_NAME[lv]}`);
@@ -15541,7 +15556,7 @@ function makeQuestion() {
   const pool = TOPIC[topic].levels[s.level];
   if (catOf(topic) === 'exc') return lgNext(s, topic, pool);
   let g = pick(pool);
-  if (pool.length > 1) while (g === s.prevGen) g = pick(pool);
+  if (new Set(pool).size > 1) while (g === s.prevGen) g = pick(pool); // מאגר עם מחולל אחד בלבד (למשל placeDec רמה 1) – בלי לולאה אינסופית
   s.prevGen = g;
   return mk(topic, g, s.level);
 }
@@ -21069,6 +21084,268 @@ if (GRADE === 6) {
   const pdi = LESSON_ORDER.indexOf('dec');
   LESSON_ORDER.splice(pdi >= 0 ? pdi : LESSON_ORDER.length, 0, 'placeDec');
 }
+// 🔍 צפיפות – מה יש בין לבין? (כיתה ו', נושא decDense, 28.11) – כרטיסיות, תרגול ב-3 רמות ובדיקת שליטה עם שאלת הבנה.
+// לא ב-TOPICS (לא במבחן הכיתתי, במשחקים, בתרגול מעורב או בדפי ההדפסה) – רק בקטגוריית העשרוניים (SIDE_TOPICS)
+const dnS = (k, p) => fmt(rnd(k / 10 ** p)); // k יחידות של 10^-p כמחרוזת
+const dnM = (k, p) => M(dnS(k, p));
+const DN_FR = [[1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [1, 6], [5, 6], [2, 7], [3, 8], [5, 8], [4, 9], [2, 9], [3, 10], [7, 10]];
+// קטע "צמוד": [k, k+1] ביחידות של 10^-p. לעתים הקצה העליון עגול (0.39 ← 0.4, 2.99 ← 3)
+function dnGap(p) {
+  const u = 10 ** p, w = R(0, 5);
+  let k = Math.random() < 0.5 ? w * u + R(0, 9) * (u / 10) + (u / 10 - 1) : w * u + R(1, u - 2); // x.x9 / x.xx9 – או סתם
+  if (k < 1) k = 1;
+  return { k, p, lo: k / u, hi: (k + 1) / u, A: dnM(k, p), B: dnM(k + 1, p), A1: dnM(k * 10, p + 1), B1: dnM(k * 10 + 10, p + 1) };
+}
+const dnIn = (g, c) => { const v = parseFloat(String(c).replace(/<[^>]+>/g, '').replace(/,/g, '')); return !isNaN(v) && v > g.lo + 1e-12 && v < g.hi - 1e-12; };
+// רמה 1 – איזה מספר נמצא בין שתי מאיות סמוכות (למשל 0.39 ו-0.4)
+function genDnPick() {
+  const g = dnGap(2), h = R(1, 9), ok = dnM(g.k * 10 + h, 3);
+  const W = [[dnM((g.k + 1) * 10 + h, 3), `${dnM((g.k + 1) * 10 + h, 3)} גדול מ-${g.B} – הוא כבר אחרי הקטע.`],
+    [dnM(Math.floor(g.k / 10) * 10 + h, 2), `השוו ספרה אחרי ספרה: ${dnM(Math.floor(g.k / 10) * 10 + h, 2)} לא נמצא בין ${g.A} ל-${g.B}.`],
+    ['אין מספר ביניהם', `יש! כותבים עם שלוש ספרות: ${g.A1} ו-${g.B1} – וביניהם 9 מספרים, ועוד הרבה יותר.`]].filter(([c]) => !dnIn(g, c) && c !== ok);
+  return g6Choice({ text: `איזה מספר נמצא <b>בין</b> ${g.A} ל-${g.B}?`, hint: `כתבו את שני המספרים עם שלוש ספרות אחרי הנקודה: ${g.A1} ו-${g.B1}. מה ביניהם?`,
+    exp: `${g.A} = ${g.A1} ו-${g.B} = ${g.B1}. ביניהם: ${dnM(g.k * 10 + 1, 3)} … ${dnM(g.k * 10 + 9, 3)}, ולכן ${ok}.` }, ok, W);
+}
+// רמה 1 – כתבו מספר בין (כל תשובה נכונה מתקבלת)
+function genDnWrite() {
+  const g = dnGap(2);
+  return { type: 'num', text: `כתבו מספר עשרוני שנמצא <b>בין</b> ${g.A} ל-${g.B}:`, ans: rnd((g.k * 10 + 5) / 1000),
+    check: v => v > g.lo + 1e-9 && v < g.hi - 1e-9, keyHTML: `למשל ${dnM(g.k * 10 + 5, 3)} (כל מספר מ-${dnM(g.k * 10 + 1, 3)} עד ${dnM(g.k * 10 + 9, 3)}, ועוד)`,
+    traps: [{ v: g.lo, m: 'המספר צריך להיות <b>בין</b> שני המספרים – לא שווה לאחד מהם.' }, { v: g.hi, m: 'המספר צריך להיות <b>בין</b> שני המספרים – לא שווה לאחד מהם.' }, { v: rnd(g.lo + 0.05), m: `${dnM(g.k + 5, 2)} גדול מ-${g.B}. הוסיפו ספרה <b>שלישית</b> אחרי הנקודה.` }],
+    hint: `מוסיפים אפס בסוף: ${g.A1} ו-${g.B1}. איזה מספר עם שלוש ספרות אחרי הנקודה ביניהם?`,
+    exp: `${g.A} = ${g.A1} ו-${g.B} = ${g.B1}. ביניהם למשל ${dnM(g.k * 10 + 5, 3)} – וגם ${dnM(g.k * 10 + 1, 3)} … ${dnM(g.k * 10 + 9, 3)}, ואפילו ${dnM(g.k * 100 + 55, 4)}.` };
+}
+// רמה 1 – ישר שנמתח: קטע של מאית מחולק ל-10 (אלפיות)
+function genDnLine() {
+  const g = dnGap(2), pos = R(1, 9), val = rnd((g.k * 10 + pos) / 1000);
+  const W = 360, x0 = 30, x1 = 320, y = 50;
+  let s = `<line x1="${x0 - 10}" y1="${y}" x2="${x1 + 25}" y2="${y}" class="axis"/><polygon points="${x1 + 25},${y} ${x1 + 15},${y - 5} ${x1 + 15},${y + 5}" fill="#23264a"/>`;
+  for (let i = 0; i <= 10; i++) { const x = x0 + (x1 - x0) * i / 10, big = i === 0 || i === 10; s += `<line x1="${x}" y1="${y - (big ? 10 : 6)}" x2="${x}" y2="${y + (big ? 10 : 6)}" class="axis"/>`; }
+  s += T(x0, y + 28, dnS(g.k, 2)) + T(x1, y + 28, dnS(g.k + 1, 2));
+  const bx = x0 + (x1 - x0) * pos / 10;
+  s += `<rect x="${bx - 28}" y="${y + 12}" width="56" height="26" fill="#fff" stroke="#23264a" stroke-width="1.5"/>` + T(bx, y + 31, '?');
+  return { type: 'num', text: `התקרבנו לקטע בין ${g.A} ל-${g.B}, והוא מחולק ל-10 חלקים שווים. איזה מספר במלבן?`, fig: svg(W, 100, s), ans: val,
+    traps: [{ v: rnd(g.lo + pos / 100), m: `כל חלק כאן שווה ${M('0.001')} (מאית אחת מחולקת ל-10), לא ${M('0.01')}.` }, { v: rnd(g.lo + pos / 10), m: `כל חלק שווה אלפית אחת – ${M('0.001')}.` }, { v: rnd(g.hi - pos / 1000), m: `ספרתם מהצד הלא נכון. מתחילים מ-${g.A} (משמאל).` }].filter(t => Math.abs(t.v - val) > 1e-9),
+    hint: `${g.A} = ${g.A1}. כל חלק שווה ${M('0.001')}. סופרים ${pos} חלקים.`,
+    exp: `כל חלק = ${M('0.001')}. מ-${g.A1} סופרים ${pos} חלקים: ${M(dnS(g.k * 10 + pos, 3))}.` };
+}
+// רמה 2 – בין שתי אלפיות סמוכות (למשל 0.359 ו-0.36)
+function genDnHund() {
+  const g = dnGap(3), h = R(1, 9), ok = dnM(g.k * 10 + h, 4);
+  const W = [[dnM((g.k + 1) * 10 + h, 4), `${dnM((g.k + 1) * 10 + h, 4)} גדול מ-${g.B}.`], [dnM(Math.floor(g.k / 10) * 10 + h, 3), `${dnM(Math.floor(g.k / 10) * 10 + h, 3)} לא בין ${g.A} ל-${g.B} – השוו מקום אחרי מקום.`],
+    ['אין מספר ביניהם – הם צמודים', `יש! מוסיפים אפס: ${g.A1} ו-${g.B1}, וביניהם ${dnM(g.k * 10 + 1, 4)} … ${dnM(g.k * 10 + 9, 4)}.`]].filter(([c]) => !dnIn(g, c) && c !== ok);
+  return g6Choice({ text: `איזה מספר נמצא <b>בין</b> ${g.A} ל-${g.B}?`, hint: `גם כאן מוסיפים אפס בסוף: ${g.A1} ו-${g.B1}.`,
+    exp: `${g.A} = ${g.A1} ו-${g.B} = ${g.B1}. ביניהם: ${ok}.` }, ok, W);
+}
+// רמה 2 – שבר בין שני שברים עם אותו מכנה ומונים עוקבים
+function genDnFrac() {
+  const d = R(3, 9), n = R(1, d - 2);
+  return { type: 'frac', text: `כתבו שבר שנמצא <b>בין</b> ${M(F(n, d))} ל-${M(F(n + 1, d))}:`, ans: { n: 2 * n + 1, d: 2 * d },
+    checkF: (N, D) => N * d > n * D && N * d < (n + 1) * D, keyHTML: `למשל ${M(F(2 * n + 1, 2 * d))} (וגם ${M(F(3 * n + 1, 3 * d))}, ${M(F(3 * n + 2, 3 * d))} …)`,
+    traps: [{ f: { n, d }, m: 'השבר צריך להיות <b>בין</b> שני השברים – לא שווה לאחד מהם.' }],
+    hint: `מרחיבים את שני השברים פי 2: ${M(F(2 * n, 2 * d))} ו-${M(F(2 * n + 2, 2 * d))}. מה ביניהם?`,
+    exp: `${MX(M(`${F(n, d)} = ${F(2 * n, 2 * d)}`))} ו-${MX(M(`${F(n + 1, d)} = ${F(2 * n + 2, 2 * d)}`))}. ביניהם: ${M(F(2 * n + 1, 2 * d))}. הרחבה פי 3 נותנת עוד שניים, פי 10 – עוד תשעה…` };
+}
+// רמה 2 – נכון או לא נכון (שאלת הבנה)
+const DN_TF = [
+  () => { const a = R(1, 8); return [`בין ${dnM(a, 1)} ל-${dnM(a + 1, 1)} יש בדיוק 9 מספרים.`, false, `יש אינסוף! 9 הם רק המספרים עם שתי ספרות אחרי הנקודה (${dnM(a * 10 + 1, 2)} … ${dnM(a * 10 + 9, 2)}). יש גם ${dnM(a * 100 + 15, 3)}, ${dnM(a * 1000 + 155, 4)} …`]; },
+  () => { const a = R(1, 8); return [`בין ${dnM(a, 1)} ל-${dnM(a + 1, 1)} יש בדיוק 9 מספרים עם <b>שתי ספרות</b> אחרי הנקודה.`, true, `נכון: ${dnM(a * 10 + 1, 2)}, ${dnM(a * 10 + 2, 2)} … ${dnM(a * 10 + 9, 2)} – תשעה. (מספרים בכלל – יש אינסוף.)`]; },
+  () => { const a = R(3, 30); return [`בין ${a} ל-${a + 1} אין אף מספר <b>טבעי</b>.`, true, `נכון: אחרי ${a} בא ${a + 1}. אבל מספרים עשרוניים ושברים יש ביניהם – אינסוף.`]; },
+  () => { const a = R(3, 30); return [`בין ${a} ל-${a + 1} אין אף מספר.`, false, `יש: ${M(`${a}.5`)}, ${M(`${a}.25`)}, ${M(`${a}${F(1, 3)}`)} … אין ביניהם רק מספרים <b>טבעיים</b>.`]; },
+  () => [`בין ${M('0.99')} ל-${M('1')} אין מספר.`, false, `יש: ${M('1')} = ${M('1.00')} = ${M('1.000')}, וביניהם ${M('0.995')}, ${M('0.999')} …`],
+  () => { const [n, d] = pick([[2, 5], [1, 4], [3, 7], [4, 9]]); return [`בין ${M(F(n, d))} ל-${M(F(n + 1, d))} אין שבר.`, false, `מרחיבים: ${M(F(2 * n, 2 * d))} ו-${M(F(2 * n + 2, 2 * d))}, וביניהם ${M(F(2 * n + 1, 2 * d))}.`]; },
+  () => { const a = R(11, 89); return [`${dnM(a * 10 + 5, 3)} גדול מ-${dnM(Math.floor(a / 10) + 1, 1)} כי יש לו יותר ספרות.`, false, `לא סופרים ספרות! ${dnM(Math.floor(a / 10) + 1, 1)} = ${dnM((Math.floor(a / 10) + 1) * 100, 3)}, וזה גדול מ-${dnM(a * 10 + 5, 3)}.`]; },
+  () => [`${M('0.5')} ו-${M('0.50')} הם אותו מספר.`, true, `נכון: אפס בסוף לא משנה את הערך – 5 עשיריות = 50 מאיות. בזכות זה אפשר "לפנות מקום" ולמצוא מספרים בין לבין.`]
+];
+function genDnTF(only) {
+  const [t, truth, why] = (only != null ? DN_TF[only] : pick(DN_TF))();
+  const yes = '✔ נכון', no = '✘ לא נכון';
+  return { type: 'choice', text: `נכון או לא נכון?<br><b>${t}</b>`, hint: 'נסו למצוא דוגמה – או מספר שמפריך את הטענה.', exp: why, concept: true,
+    choices: [yes, no], ans: truth ? 0 : 1, why: { [truth ? no : yes]: why } };
+}
+// רמה 3 – בדיוק באמצע
+function genDnMid() {
+  const k = R(0, 2);
+  let a, b, p;
+  if (k === 0) { a = R(1, 298); b = a + 1; p = 2; } // מאיות סמוכות → אלפיות
+  else if (k === 1) { a = R(0, 29) * 10 + 9; b = a + 1; p = 2; } // x.x9 והעשירית הבאה (0.39 ו-0.4)
+  else { a = R(1, 40); b = a + R(2, 7); p = 1; } // עשיריות רחוקות (0.3 ו-0.6 → 0.45)
+  const ans = rnd((a + b) / 2 / 10 ** p);
+  return { type: 'num', text: `איזה מספר נמצא <b>בדיוק באמצע</b> בין ${dnM(a, p)} ל-${dnM(b, p)}?`, ans,
+    traps: [{ v: rnd((a + b) / 10 ** p), m: 'חיברתם את שני המספרים – עכשיו צריך לחלק את הסכום ב-2.' }, { v: rnd(a / 10 ** p + 0.5), m: 'הוספתם 0.5 – אבל האמצע תלוי במרחק בין שני המספרים.' }, ...(b - a === 1 ? [{ v: rnd(a / 10 ** p + 5 / 10 ** (p + 2)), m: `האמצע בין ${dnM(a, p)} ל-${dnM(b, p)} הוא ${dnM(a * 10 + 5, p + 1)} – הוסיפו ספרה <b>אחת</b> אחרי הנקודה.` }] : [])],
+    hint: b - a === 1 || (b - a) % 2 ? `מוסיפים אפס: ${dnM(a * 10, p + 1)} ו-${dnM(b * 10, p + 1)}. מה המספר שבאמצע?` : `המרחק ביניהם ${dnM(b - a, p)}. חצי ממנו – ומוסיפים ל-${dnM(a, p)}.`,
+    exp: `${M(`(${dnS(a, p)} + ${dnS(b, p)}) : 2 = ${dnS(a + b, p)} : 2 = ${fmt(ans)}`)}${b - a === 1 ? ` – כמו ${M(`${a * 10} ← ${a * 10 + 5} → ${b * 10}`)}` : ''}.` };
+}
+// רמה 3 – בין שבר למספר עשרוני
+function genDnFracDec() {
+  for (;;) {
+    const [n, d] = pick(DN_FR), v = n / d, up = Math.random() < 0.5;
+    const t = up ? Math.ceil(v * 10 + 1e-9) / 10 : Math.floor(v * 10 - 1e-9) / 10; // עשירית סמוכה
+    const lo = Math.min(v, t), hi = Math.max(v, t);
+    if (hi - lo < 0.02 || t <= 0 || t >= 1) continue;
+    const vs = Number.isInteger(v * 1000) ? fmt(v) : `${fmt(Math.floor(v * 1000) / 1000)}…`;
+    const ex = rnd(Math.round((lo + hi) / 2 * 100) / 100);
+    if (!(ex > lo && ex < hi)) continue;
+    const A = up ? M(F(n, d)) : M(fmt(t)), B = up ? M(fmt(t)) : M(F(n, d));
+    return { type: 'num', text: `כתבו מספר עשרוני שנמצא <b>בין</b> ${A} ל-${B}:`, ans: ex, check: x => x > lo + 1e-9 && x < hi - 1e-9,
+      keyHTML: `למשל ${M(fmt(ex))} (${M(F(n, d))} = ${M(vs)})`, traps: [{ v: rnd(n / 10), m: `${M(F(n, d))} הוא לא ${M(fmt(n / 10))} – הופכים לעשרוני בחילוק: ${M(`${n} : ${d}`)}.` }],
+      hint: `קודם הופכים את ${M(F(n, d))} למספר עשרוני (${M(`${n} : ${d}`)}), ואז מחפשים מספר ביניהם.`,
+      exp: `${M(F(n, d))} = ${M(vs)}. בין ${M(vs)} ל-${M(fmt(t))} נמצא למשל ${M(fmt(ex))}.` };
+  }
+}
+// רמה 3 – אין "המספר הבא" (שאלת הבנה)
+function genDnNext() {
+  const a = R(1, 9), x = dnM(a, 1);
+  return g6Choice({ text: `מהו המספר <b>הקטן ביותר</b> שגדול מ-${x}?`, hint: 'בחרו מספר מהרשימה – ונסו למצוא מספר קטן ממנו שגם גדול מ-' + dnS(a, 1) + '.', concept: true,
+    exp: `אין כזה! לכל מספר שגדול מ-${x} יש מספר קטן ממנו שעדיין גדול מ-${x} – למשל באמצע ביניהם. זו <b>צפיפות</b>: אין "המספר הבא".` },
+    'אין מספר כזה', [[dnM(a + 1, 1), `בין ${x} ל-${dnM(a + 1, 1)} יש למשל ${dnM(a * 10 + 5, 2)} – והוא קטן יותר.`], [dnM(a * 10 + 1, 2), `גם בין ${x} ל-${dnM(a * 10 + 1, 2)} יש מספר: ${dnM(a * 100 + 5, 3)}.`], [dnM(a * 100 + 1, 3), `ובין ${x} ל-${dnM(a * 100 + 1, 3)} יש ${dnM(a * 1000 + 5, 4)} – וכך בלי סוף.`]]);
+}
+// רמה 3 – כמה מספרים יש ביניהם / מי צודק (שאלת הבנה)
+function genDnHowMany() {
+  const a = R(101, 998), x = dnM(a, 3), y = dnM(a + 1, 3), [g, b] = ftName();
+  return g6Choice({ text: `${g} אמרה: "בין ${x} ל-${y} אין אף מספר".<br>${b} אמר: "יש ביניהם 9 מספרים".<br><b>כמה מספרים יש באמת בין ${x} ל-${y}?</b>`, concept: true,
+    hint: `מוסיפים אפס: ${dnM(a * 10, 4)} ו-${dnM(a * 10 + 10, 4)}. ואפשר להוסיף עוד אפס…`,
+    exp: `אינסוף. ${dnM(a * 10, 4)} … ${dnM(a * 10 + 10, 4)} נותן 9, אבל בין כל שניים מהם יש עוד – ${dnM(a * 100 + 5, 5)} וכן הלאה.` },
+    'אינסוף מספרים', [['אין אף מספר', `יש: ${dnM(a * 10 + 5, 4)} נמצא ביניהם.`], ['בדיוק 9', `9 הם רק המספרים עם 4 ספרות אחרי הנקודה. יש גם ${dnM(a * 100 + 55, 5)} …`], ['בדיוק 99', 'גם עם 5 ספרות אחרי הנקודה זה לא נגמר – אפשר תמיד להוסיף עוד ספרה.']]);
+}
+const SIDE_DENSE = GRADE === 6 ? {
+  id: 'decDense', name: 'צפיפות – מה יש בין לבין?', icon: '🔍', color: '#1e8a8a', side: true,
+  desc: 'בין כל שני מספרים יש עוד מספרים: אפס בסוף, הישר שנמתח, שברים ועשרוניים, בדיוק באמצע',
+  levels: {
+    1: [genDnPick, genDnWrite, genDnLine, genDnPick, genDnWrite],
+    2: [genDnHund, genDnFrac, () => genDnTF(), genDnHund, genDnFrac],
+    3: [genDnMid, genDnFracDec, genDnNext, genDnHowMany, genDnMid]
+  },
+  // בבדיקת השליטה – השאלה האחרונה תמיד שאלת הבנה (לא מסיקים שליטה מחישוב בלבד)
+  concept: lv => lv === 3 ? pick([genDnNext, genDnHowMany])() : genDnTF(),
+  tips: ['בין כל שני מספרים יש תמיד עוד מספרים – לזה קוראים צפיפות.', 'אפס בסוף לא משנה את הערך: 0.3 = 0.30 = 0.300. כך "מפנים מקום" למספרים חדשים.', 'גם בשברים: מרחיבים (פי 2, פי 10) ומוצאים שבר באמצע.', 'בדיוק באמצע: (א + ב) : 2.', 'אין "המספר הבא" אחרי מספר עשרוני.']
+} : null;
+if (SIDE_DENSE) {
+  SIDE_TOPICS.push(SIDE_DENSE); TOPIC.decDense = SIDE_DENSE; CAT_OF.decDense = 'dec';
+  LEVEL_DESC.decDense = ['מספר בין שתי מאיות "צמודות" (0.39 ו-0.4), הישר שנמתח', 'בין שתי אלפיות, שבר בין שני שברים, נכון או לא נכון', 'בדיוק באמצע, בין שבר לעשרוני, אין "המספר הבא"'];
+  const dl = TOOL_CARDS.find(c => c.id === 'dlTool'); if (dl) dl.topics.push('decDense');
+  Object.assign(LESSONS, {
+    decDense: {
+      id: 'decDense', name: 'צפיפות – מה יש בין לבין?', icon: '🔍', color: '#1e8a8a', topic: 'decDense',
+      desc: 'מה בא אחרי 0.3? אפס בסוף, הישר שנמתח, שברים, בדיוק באמצע וטעויות נפוצות',
+      practice: [genDnPick, genDnWrite, genDnLine, genDnHund, genDnFrac, () => genDnTF(), genDnMid, genDnNext],
+      cards: [
+        {
+          title: 'מה יש בין 0.39 ל-0.4? 🤔',
+          html: `<p>בין ${M('0.3')} ל-${M('0.4')} כבר יודעים: ${M('0.31')}, ${M('0.32')} … ${M('0.39')}.</p>
+            <p>ועכשיו קצת יותר קשה: ${M('0.39')} ו-${M('0.4')} נראים "צמודים" – אין ביניהם אף מאית.</p>
+            <p><b>לפני שממשיכים – מה אתם חושבים?</b> בחרו תשובה. אין בעיה לטעות, נגלה ביחד בכרטיסיות הבאות.</p>`,
+          try: { type: 'choice', q: `כמה מספרים יש בין ${M('0.39')} ל-${M('0.4')}?`, choices: ['אין אף מספר – הם צמודים', 'בדיוק 9', 'הרבה מאוד – בלי סוף'], ans: 2,
+            hint: 'מה קורה אם כותבים את שניהם עם שלוש ספרות אחרי הנקודה?',
+            exp: `בין ${M('0.39')} ל-${M('0.4')} יש <b>אינסוף</b> מספרים. בכרטיסיות הבאות נראה למה.`,
+            traps: [{ c: 'אין אף מספר – הם צמודים', m: `אין ביניהם מאית, אבל יש אלפיות: ${M('0.395')} למשל.` }, { c: 'בדיוק 9', m: `${M('0.391')} … ${M('0.399')} – אלה 9 מספרים עם שלוש ספרות. אבל יש גם ${M('0.3955')}…` }] }
+        },
+        {
+          title: 'מוסיפים אפס בסוף – גם כשנראה שאין מקום',
+          html: `<p>אפס בסוף מספר עשרוני <b>לא משנה את הערך</b>: 4 עשיריות = 40 מאיות = 400 אלפיות.</p>
+            <div class="center">${pvdTable('0.4')}${pvdTable('0.400')}</div>
+            <p>אז ${M('0.39 = 0.390')} ו-${M('0.4 = 0.400')}. ועכשיו רואים מה ביניהם:</p>
+            <p class="center">${M('0.390 < 0.391 < 0.392 < … < 0.399 < 0.400')}</p>
+            <p>ואם גם הם נראים צמודים – מוסיפים עוד אפס: בין ${M('0.399')} ל-${M('0.400')} יש ${M('0.3991')}, ${M('0.3992')} ועד ${M('0.3999')}.</p>
+            <div class="rule">💡 כדי למצוא מספר בין שני מספרים עשרוניים – <b>כותבים את שניהם עם אותו מספר ספרות אחרי הנקודה</b> (מוסיפים אפסים), ואם צריך – עוד ספרה אחת.</div>`,
+          try: { type: 'num', q: `כתבו מספר שנמצא בין ${M('2.99')} ל-${M('3')}:`, ans: 2.995, check: v => v > 2.99 + 1e-9 && v < 3 - 1e-9,
+            hint: `${M('3 = 3.000')} ו-${M('2.99 = 2.990')}. מה ביניהם?`, exp: `למשל ${M('2.995')} – וגם ${M('2.991')} … ${M('2.999')}.`,
+            traps: [{ v: 2.99, m: 'המספר צריך להיות <b>בין</b> – לא שווה לאחד מהם.' }, { v: 3, m: 'המספר צריך להיות <b>בין</b> – לא שווה לאחד מהם.' }, { v: 3.01, m: `${M('3.01')} גדול מ-${M('3')}. חפשו מספר שקטן מ-3 וגדול מ-${M('2.99')}.` }, { v: 2.1, m: `${M('2.1')} קטן מ-${M('2.99')}.` }] }
+        },
+        {
+          title: 'הישר שנמתח 🔍',
+          html: `<p>בחרו קטע על הישר ולחצו "מתקרבים" – הקטע נמתח לכל הרוחב, ומופיעות בו שנתות חדשות. <b>נסו להתקרב שלוש פעמים</b> – עד האלפיות ואפילו יותר.</p>
+            <div data-zl></div>
+            <div class="rule">💡 אפשר להתקרב <b>בלי סוף</b>: עשיריות → מאיות → אלפיות → … ובכל פעם מופיעים מספרים חדשים.</div>`,
+          setup(root) { zoomLab(root.querySelector('[data-zl]'), { mode: 'dec', only: true }); },
+          try: { type: 'num', q: `התקרבנו לקטע בין ${M('0.399')} ל-${M('0.4')}. כתבו מספר שנמצא בו:`, ans: 0.3995, check: v => v > 0.399 + 1e-9 && v < 0.4 - 1e-9,
+            hint: `${M('0.399 = 0.3990')} ו-${M('0.4 = 0.4000')}.`, exp: `למשל ${M('0.3995')} – וגם ${M('0.3991')} … ${M('0.3999')}.`,
+            traps: [{ v: 0.399, m: 'המספר צריך להיות <b>בין</b> – לא שווה לאחד מהם.' }, { v: 0.4, m: 'המספר צריך להיות <b>בין</b> – לא שווה לאחד מהם.' }, { v: 0.3910, m: `${M('0.391')} קטן מ-${M('0.399')}.` }] }
+        },
+        {
+          title: 'אין "המספר הבא" – צפיפות',
+          html: `<p>אחרי ${M('7')} בא ${M('8')}. אבל מה המספר <b>הכי קרוב</b> ל-${M('1')} שעדיין קטן ממנו?</p>
+            <ul><li>${M('0.99')}? לא – ${M('0.999')} קרוב יותר.</li><li>${M('0.999')}? לא – ${M('0.9999')} קרוב יותר.</li><li>${M('0.9999')}? לא – ${M('0.99999')} קרוב יותר…</li></ul>
+            <p>כל מספר שנבחר – תמיד יש מספר שקרוב עוד יותר ל-${M('1')}.</p>
+            <div class="rule">💡 <b>בין כל שני מספרים יש תמיד עוד מספרים.</b> לכן אין "המספר הבא" (ואין "המספר הקודם") של מספר עשרוני. לזה קוראים <b>צפיפות</b>.</div>`,
+          try: { type: 'choice', q: `מהו המספר הקטן ביותר שגדול מ-${M('0.25')}?`, choices: [M('0.26'), M('0.251'), M('0.2501'), 'אין מספר כזה'], ans: 3,
+            hint: 'בחרו מספר – ובדקו: יש מספר קטן ממנו שגם גדול מ-0.25?', exp: `אין כזה – לכל מספר שגדול מ-${M('0.25')} יש מספר קטן ממנו (למשל באמצע ביניהם).`,
+            traps: [{ c: M('0.26'), m: `${M('0.255')} קטן מ-${M('0.26')} וגדול מ-${M('0.25')}.` }, { c: M('0.251'), m: `${M('0.2505')} קטן מ-${M('0.251')} וגדול מ-${M('0.25')}.` }, { c: M('0.2501'), m: `${M('0.25005')} קטן מ-${M('0.2501')} וגדול מ-${M('0.25')}.` }] }
+        },
+        {
+          title: 'בדיוק באמצע',
+          html: `<p>איזה מספר נמצא <b>בדיוק באמצע</b> בין ${M('0.39')} ל-${M('0.4')}?</p>
+            <p><b>דרך 1 – אפס בסוף:</b> ${M('0.390')} ו-${M('0.400')}. כמו האמצע בין 390 ל-400, שהוא 395 ← ${M('0.395')}.</p>
+            <p><b>דרך 2 – חיבור וחלוקה ב-2:</b> ${M('(0.39 + 0.4) : 2 = 0.79 : 2 = 0.395')}</p>
+            <p>ובין ${M('1.25')} ל-${M('1.3')}? ${M('1.250')} ו-${M('1.300')} ← באמצע ${M('1.275')}.</p>
+            <div class="rule">💡 <b>האמצע בין שני מספרים = (הראשון + השני) : 2.</b> ואחרי שמצאנו אמצע – אפשר למצוא אמצע חדש, וכך בלי סוף.</div>`,
+          try: { type: 'num', q: `איזה מספר נמצא בדיוק באמצע בין ${M('2.99')} ל-${M('3')}?`, ans: 2.995,
+            hint: `${M('2.990')} ו-${M('3.000')} – מה באמצע?`, exp: `${M('(2.99 + 3) : 2 = 5.99 : 2 = 2.995')}`,
+            traps: [{ v: 5.99, m: 'חיברתם – עכשיו מחלקים ב-2.' }, { v: 2.95, m: `${M('2.95')} קטן מ-${M('2.99')}. כתבו ${M('2.990')} ו-${M('3.000')}.` }, { v: 2.9905, m: `${M('2.9905')} קרוב מאוד ל-${M('2.99')}, לא באמצע.` }] }
+        },
+        {
+          title: 'גם בשברים 🍕',
+          html: `<p>בין ${M(F(2, 5))} ל-${M(F(3, 5))} "אין כלום"? <b>מרחיבים</b> – כמו להוסיף אפס בסוף:</p>
+            <p class="center">${MX(M(`${F(2, 5)} = ${F(4, 10)}`))} &nbsp; ו- &nbsp; ${MX(M(`${F(3, 5)} = ${F(6, 10)}`))} &nbsp; ← ביניהם ${M(F(5, 10))}</p>
+            <p>מרחיבים שוב (פי 2): ${M(F(8, 20))} … ${M(F(12, 20))} ← ביניהם ${M(F(9, 20))}, ${M(F(10, 20))}, ${M(F(11, 20))}.</p>
+            <div data-zlf></div>
+            <div class="rule">💡 גם <b>בין כל שני שברים יש עוד שברים</b>: מרחיבים את שניהם ומחפשים מה ביניהם.</div>`,
+          setup(root) { zoomLab(root.querySelector('[data-zlf]'), { mode: 'frac', only: true }); },
+          try: { type: 'choice', q: `איזה שבר נמצא בין ${M(F(1, 4))} ל-${M(F(2, 4))}?`, choices: [M(F(3, 4)), M(F(3, 8)), M(F(1, 8)), 'אין שבר ביניהם'], ans: 1,
+            hint: `מרחיבים פי 2: ${M(F(2, 8))} ו-${M(F(4, 8))}.`, exp: `${MX(M(`${F(1, 4)} = ${F(2, 8)}`))}, ${MX(M(`${F(2, 4)} = ${F(4, 8)}`))} ← ביניהם ${M(F(3, 8))}.`,
+            traps: [{ c: M(F(3, 4)), m: `${M(F(3, 4))} גדול מ-${M(F(2, 4))}.` }, { c: M(F(1, 8)), m: `${M(F(1, 8))} קטן מ-${M(F(1, 4))} (${MX(M(`${F(1, 4)} = ${F(2, 8)}`))}).` }, { c: 'אין שבר ביניהם', m: `יש – מרחיבים פי 2: ${M(F(2, 8))} ו-${M(F(4, 8))}, וביניהם ${M(F(3, 8))}.` }] }
+        },
+        {
+          title: 'שבר ומספר עשרוני יחד',
+          html: `<p>מה יש בין ${M(F(1, 4))} ל-${M('0.3')}? קודם כותבים את שניהם <b>באותה צורה</b>:</p>
+            <p class="center">${MX(M(`${F(1, 4)} = 0.25`))} &nbsp; ו- &nbsp; ${M('0.3 = 0.30')}</p>
+            <p>ביניהם: ${M('0.26')}, ${M('0.27')}, ${M('0.28')}, ${M('0.29')} – ועוד אינסוף.</p>
+            <div class="rule">💡 משווים שבר למספר עשרוני – הופכים את השבר לעשרוני (או את העשרוני לשבר), ורק אז מחפשים מה ביניהם.</div>`,
+          try: { type: 'num', q: `כתבו מספר עשרוני שנמצא בין ${M(F(1, 2))} ל-${M('0.6')}:`, ans: 0.55, check: v => v > 0.5 + 1e-9 && v < 0.6 - 1e-9,
+            hint: `${MX(M(`${F(1, 2)} = 0.5`))}. מה בין ${M('0.50')} ל-${M('0.60')}?`, exp: `${MX(M(`${F(1, 2)} = 0.50`))}, ולכן למשל ${M('0.55')}.`,
+            traps: [{ v: 0.5, m: `${MX(M(`${F(1, 2)} = 0.5`))} – המספר צריך להיות <b>בין</b>, לא שווה.` }] }
+        },
+        {
+          title: 'זהירות – טעויות נפוצות ⚠️',
+          html: `<ul>
+              <li>❌ "${M('0.35')} גדול מ-${M('0.4')}, כי 35 גדול מ-4." ✅ משווים מקום אחרי מקום: ${M('0.4 = 0.40')}, ו-${M('0.40 > 0.35')}.</li>
+              <li>❌ "בין ${M('0.3')} ל-${M('0.4')} יש רק 9 מספרים." ✅ 9 הם רק אלה עם שתי ספרות. יש גם ${M('0.315')}, ${M('0.3155')} … אינסוף.</li>
+              <li>❌ "בין ${M('0.99')} ל-${M('1')} אין מספר." ✅ ${M('1 = 1.000')}, וביניהם ${M('0.995')}.</li>
+              <li>❌ "בין ${M(F(2, 5))} ל-${M(F(3, 5))} אין שבר." ✅ מרחיבים: ${M(F(4, 10))} … ${M(F(6, 10))} ← ${M(F(5, 10))}.</li>
+            </ul>`,
+          try: { type: 'choice', q: `דני אמר: "${M('0.305')} גדול מ-${M('0.31')}, כי יש לו יותר ספרות". מה נכון?`, choices: [`${M('0.305')} גדול יותר`, `${M('0.31')} גדול יותר`, 'הם שווים'], ans: 1,
+            hint: `כתבו את שניהם עם 3 ספרות אחרי הנקודה.`, exp: `${M('0.31 = 0.310')}, ו-${M('0.310 > 0.305')}. מספר הספרות לא קובע.`,
+            traps: [{ c: `${M('0.305')} גדול יותר`, m: `לא סופרים ספרות: ${M('0.31 = 0.310')}, וזה יותר מ-${M('0.305')}.` }, { c: 'הם שווים', m: `${M('0.31 = 0.310')}, לא ${M('0.305')}.` }] }
+        },
+        {
+          title: 'כללים לזכור ומשימה למחברת 📌',
+          html: `<ul>
+              <li>🔍 <b>צפיפות:</b> בין כל שני מספרים (עשרוניים או שברים) יש תמיד עוד מספרים – אינסוף.</li>
+              <li>0️⃣ <b>אפס בסוף</b> לא משנה את הערך, ו"מפנה מקום": ${M('0.4 = 0.40 = 0.400')} – ולכן גם בין ${M('0.39')} ל-${M('0.4')} יש מספרים.</li>
+              <li>🍕 <b>בשברים</b> – מרחיבים את שניהם ומחפשים מה ביניהם.</li>
+              <li>⚖️ <b>באמצע:</b> (הראשון + השני) : 2.</li>
+              <li>🚫 <b>אין "המספר הבא"</b> אחרי מספר עשרוני.</li>
+            </ul>
+            <div class="card nbtask"><b>✏️ משימה למחברת (לכולם):</b>
+              <ol><li>כתבו 5 מספרים בין ${M('0.79')} ל-${M('0.8')}.</li><li>כתבו 3 מספרים בין ${M('4.999')} ל-${M('5')}.</li><li>כתבו שבר בין ${M(F(1, 3))} ל-${M(F(2, 3))}.</li><li>הסבירו במשפט אחד: למה אפשר להמשיך למצוא מספרים בלי סוף?</li></ol>
+              <div class="lbtns"><button type="button" class="secondary" data-act="nbsol">👁️ סיימתי – תשובות לדוגמה</button></div>
+              <div class="reveal hidden explain">
+                1. למשל ${M('0.791')}, ${M('0.793')}, ${M('0.795')}, ${M('0.7955')}, ${M('0.799')} (כל מספר שגדול מ-${M('0.79')} וקטן מ-${M('0.8')}).<br>
+                2. למשל ${M('4.9991')}, ${M('4.9995')}, ${M('4.99999')}.<br>
+                3. מרחיבים: ${M(F(2, 6))} ו-${M(F(4, 6))} ← ${M(F(3, 6))} (או ${M(F(4, 9))}, ${M(F(5, 9))}…).<br>
+                4. למשל: "תמיד אפשר להוסיף אפס בסוף ולמצוא מספר באמצע – ואז שוב."<br>
+                <b>בדקו את עצמכם:</b> כל מספר שכתבתם באמת בין השניים? אם לא – תקנו בצבע אחר.
+              </div>
+            </div>
+            <p class="center"><b>כל הכבוד! סיימתם את כרטיסיות הצפיפות 🎉 עכשיו – לתרגול.</b></p>`,
+          setup(root) { const b = root.querySelector('[data-act="nbsol"]'); if (b) b.onclick = () => reveal(root); }
+        }
+      ]
+    }
+  });
+  const dei = LESSON_ORDER.indexOf('dec');
+  LESSON_ORDER.splice(dei >= 0 ? dei + 1 : LESSON_ORDER.length, 0, 'decDense');
+}
 function dfgPlay() {
   const G = Math.max(3, Math.min(6, GRADE)), END = Date.now() + 60000;
   const g = { score: 0, right: 0, wrong: 0, streak: 0, n: 0, F: null, used: new Set(), miss: [] };
@@ -25432,6 +25709,9 @@ function pkSetup() {
     menu.querySelectorAll('[data-pkgo]').forEach(b => b.classList.toggle('on', b.dataset.pkgo === id));
     try { sessionStorage.setItem('math-pk', id); } catch (e) { /* לא חובה */ }
     if (out.innerHTML) { out.innerHTML = ''; }
+    document.querySelectorAll('.wsgate-msg').forEach(x => x.remove());
+    const one = ['tzcard', 'palcard', 'cubcard', 'magcard', 'lgcard', 'grwcard'].includes(id);
+    if ($('wv')) { $('wv').disabled = one; const n = $('wvOne'); if (n) n.hidden = !one; }
     if (id === 'palcard' && !$('ppGo')) palPrint($('palPForm'), out);
     if (id === 'cubcard' && !$('cpGo')) cubPrint($('cubPForm'), out);
     if (id === 'magcard' && !$('mpGo')) magPrint($('magPForm'), out);
@@ -25472,6 +25752,7 @@ function printBuilder() {
         </label>
         <label>מספר נוסחים:
           <select id="wv"><option>1</option><option>2</option><option>3</option></select>
+          <span id="wvOne" class="wv-one" hidden>בדף הזה נוסח אחד</span>
         </label>
         <label class="chk"><input type="checkbox" id="wkey" checked> דף תשובות למורה (בסוף)</label>
         </div>
@@ -25975,17 +26256,22 @@ function wsGate(fn) {
   let u = {};
   try { u = JSON.parse(localStorage.getItem('math-ws-day')) || {}; } catch (e) { /* לא חובה */ }
   const used = u.d === today ? (u.n || 0) : 0;
-  if (bookOk() || used < WS_PER_DAY) {
+  if (bookOk() || teacherCred() || used < WS_PER_DAY) {
     try { localStorage.setItem('math-ws-day', JSON.stringify({ d: today, n: used + 1 })); } catch (e) { /* לא חובה */ }
     return fn();
   }
-  $('wmsg').innerHTML = `<span class="wslock">🔒 היום כבר נוצרו ${WS_PER_DAY} דפי עבודה במכשיר הזה. מחר אפשר ליצור עוד – או להקליד קוד.
+  // ההודעה מופיעה בכרטיס שפתוח עכשיו (לא רק בכרטיס הנושאים)
+  document.querySelectorAll('.wsgate-msg').forEach(x => x.remove());
+  let box = $('wmsg');
+  const vis = document.querySelector('.pk-card:not([hidden])');
+  if (vis && !vis.contains(box)) { box = document.createElement('div'); box.className = 'wsgate-msg'; vis.appendChild(box); }
+  box.innerHTML = `<span class="wslock">🔒 היום כבר נוצרו ${WS_PER_DAY} דפי עבודה במכשיר הזה. מחר אפשר ליצור עוד – או להקליד קוד.
     <span class="bkcoderow"><input id="wspass" class="tinput" type="password" inputmode="numeric" placeholder="קוד" autocomplete="off"><button class="secondary" type="button" id="wsopen">פתיחה</button></span>
     <span id="wslmsg"></span></span>`;
   const go = () => {
     if (codeHash('book:' + $('wspass').value.trim()) !== BOOK_HASH) { $('wslmsg').textContent = 'הקוד לא נכון.'; return; }
     try { localStorage.setItem('math-book-key', BOOK_HASH); } catch (e) { /* לא חובה */ }
-    $('wmsg').textContent = '';
+    box.textContent = '';
     fn();
   };
   $('wsopen').onclick = go;

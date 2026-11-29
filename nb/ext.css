@@ -26,6 +26,7 @@
   }
   html.nbext.pg-sudoku .top { display: none !important; } /* mathinclass + שם הדף – כבר בכותרת המעטפת */
   html.nbext.pg-sudoku footer.credit { display: none; }
+  html.nbext.pg-sudoku #bk, html.nbext.pg-sudoku #gBack { display: none !important; } /* "למרכז הסודוקו" – בכפתור החזרה של המעטפת */
 
   /* ---------- גופים ומעגל ---------- */
   html.nbext.pg-geo6 { --bg: #fff; --grid: #F3F5F7; --ink: #253B49; --muted: #4A5D6A; --line: #DCE2E6; --accent: #2F5670; --accent-dark: #24465C; --accent-soft: #E4EDF4; }
