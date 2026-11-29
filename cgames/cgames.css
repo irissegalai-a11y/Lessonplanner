@@ -157,3 +157,4 @@
 @media (max-width: 820px) { .hk-grid { grid-template-columns: 1fr; } .hk-side .hk-menorah { max-width: 340px; } .hk-q { font-size: 1.2rem; } }
 .hk-main .fb { display: block; }
 .wrap:has(.hk-grid) { max-width: min(1500px, 96vw); }
+.hk-spinnote { text-align: center; font-weight: 600; margin: 6px 0 2px; }

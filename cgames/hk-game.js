@@ -55,7 +55,9 @@
   // ph: 0 – פתיחת הלילה (סביבון במשחק מלא) · 1 – השאלה · 2 – הפתרון והסימון
   U.RENDER.hk = function hkDraw() {
     stopT(); navPush('cls');
-    const G = U.cg, it = G.items[G.k], full = U.FULL(), D = G.dr != null ? HK.DREIDEL[G.dr] : null, big = D && D.eff === 'big';
+    const G = U.cg, full = U.FULL();
+    if (G.ph === 0 && !full) G.ph = 1; // משחק פשוט – בלי סביבון, ישר לשאלה
+    const it = G.items[G.k], D = G.dr != null ? HK.DREIDEL[G.dr] : null, big = D && D.eff === 'big';
     const secs = G.secs ? (D && D.eff === 'half' ? Math.round(G.secs / 2) : G.secs) : 0, last = G.k + 1 >= G.items.length;
     const pts = big ? 2 : 1, showHint = G.hint || (D && D.eff === 'hint');
     const lit = litNow(G), title = `לילה ${G.nights[G.k]}${G.nights.length < 8 ? ` (סבב ${G.k + 1} מתוך ${G.nights.length})` : ' מתוך 8'}`;
@@ -66,14 +68,14 @@
         <div class="card hk-side">
           <h2 class="hk-h">החנוכייה של הכיתה</h2>
           ${menorah(lit)}
-          <div class="muted center">${lit} נרות דולקים + שמש</div>
+          <div class="muted center">${lit === 1 ? 'נר אחד דולק' : `${lit} נרות דולקים`} + שמש</div>
           <div class="cg-meter hk-coop"><span>🤝 יעד כיתתי: ${G.coop} מתוך ${G.goal} תשובות נכונות ${G.miracle ? '– ✨ נס! כל קבוצה קיבלה נר בונוס' : '→ נס: נר בונוס לכולם'}</span><i style="--p:${coopP}%"></i></div>
         </div>
         <div class="card hk-main">
           <div class="md-head"><b>${it.icon} ${title} · ${it.name}</b><span class="muted">${it.topic}${it.lv !== G.lv ? ` · ${HK.LV_NAME[it.lv]}` : ''}</span></div>
           ${G.ph === 0 ? `<p class="hk-story">${it.story}</p>
-            ${full ? `<div class="hk-spin">${dreidelSvg(D ? D.l : '')}${D ? drBox : `<button class="race-go" id="hkSpin">🌀 מסובבים סביבון</button>`}</div>` : ''}
-            ${!full || D ? `<div class="actions" style="justify-content:center"><button class="race-go" id="hkShow">לשאלה ←</button></div>` : ''}`
+            <p class="hk-spinnote">קודם מסובבים סביבון – הוא קובע מה מיוחד בלילה הזה. מיד אחריו תופיע השאלה.</p>
+            <div class="hk-spin">${dreidelSvg('')}<button class="race-go" id="hkSpin">🌀 מסובבים סביבון</button></div>`
           : `${drBox}<p class="hk-story">${it.story}</p><div class="hk-q">${it.q}</div>${it.fig ? `<div class="hk-figw">${it.fig}</div>` : ''}
             ${G.ph === 1 && it.est ? `<p class="hk-est">✍️ <b>קודם אומדן:</b> ${it.est}</p>` : ''}
             ${showHint && G.ph === 1 ? `<div class="fb hint"><b>💡 רמז:</b> ${it.hint}</div>` : ''}
@@ -93,9 +95,8 @@
     if ($('hkSpin')) $('hkSpin').onclick = () => {
       const b = $('hkSpin'); b.disabled = true; const svg = app.querySelector('.hk-dr'); svg.classList.add('spin');
       const r = Math.floor(Math.random() * 4);
-      setTimeout(() => { U.cgPush(); G.dr = r; if (HK.DREIDEL[r].eff === 'big') { if (G.lv < 3) G.items[G.k] = HK.item(G.nights[G.k], G.lv + 1); } U.cgSave(); U.RENDER.hk(); }, 1300);
+      setTimeout(() => { U.cgPush(); G.dr = r; G.ph = 1; G.tLeft = null; if (HK.DREIDEL[r].eff === 'big') { if (G.lv < 3) G.items[G.k] = HK.item(G.nights[G.k], G.lv + 1); } U.cgSave(); U.RENDER.hk(); }, 1300);
     };
-    if ($('hkShow')) $('hkShow').onclick = () => { G.ph = 1; G.tLeft = null; U.cgSave(); U.RENDER.hk(); };
     if ($('hkHint')) $('hkHint').onclick = () => { G.hint = true; U.cgSave(); U.RENDER.hk(); };
     if ($('hkT')) $('hkT').onclick = () => {
       if (tmr) { stopT(); return; }
