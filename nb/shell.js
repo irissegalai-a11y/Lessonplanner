@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '281128o';
+  const SKIN_V = '281129a';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -442,16 +442,7 @@
   const backCrumb = g => g.startsWith('nb:') ? `<button type="button" data-cat="${g.slice(3)}">${esc((data.tiles.find(t => t.id === g.slice(3)) || {}).name || '')}</button>` : `<button type="button" data-nav="${g}">${esc(GATE_T[g] || '')}</button>`;
   // מרכז ההדפסה – נקודת כניסה אחת לכל המקומות (התפריט, אזור המורה, מחברת). topics – נושאים שיסומנו מראש
   function openPrint(topics, from) {
-    // כיתה ו' – מרכז ההדפסה החדש (print6.html, דף נפרד עם חזרה לספרייה); שאר הכיתות – דף ההדפסה הקיים
-    if (GRADE === 6) {
-      const q = new URLSearchParams();
-      if (topics && topics.length) q.set('topic', topics.join(','));
-      if (from && from.startsWith('nb:')) q.set('cat', from.slice(3));
-      if (from === 'teach') q.set('from', 'teacher');
-      if (stageModes.includes(mode.v) && !leaveStage(true)) return;
-      location.href = 'print6.html' + (q.toString() ? '?' + q : '');
-      return;
-    }
+    // כל הכיתות – דף ההדפסה הקיים (math6.html?print). מרכז ההדפסה החדש (print6.html) שמור בענף claude/print-center-saved ולא מקושר (איריס 28.11)
     if (stageModes.includes(mode.v) && !leaveStage(true)) return;
     mode = { v: 'ext', name: 'הדפסה', from, cat: null };
     $('#loading').hidden = false;
