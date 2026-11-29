@@ -532,3 +532,5 @@ details.tocbox[open] > summary .ico.tg { transform: rotate(180deg); }
   html[data-grade="1"] .top, html[data-grade="2"] .top, html[data-grade="3"] .top { --fs-xs: 0.8125rem; --fs-s: 0.9375rem; --fs-m: 1rem; }
 }
 @media (max-width: 400px) { .top { padding-inline: 8px; } .top .acts { gap: 4px; } }
+/* חותמת הגרסה בתחתית הספרייה – כדי לזהות איזו גרסה נטענה בפועל */
+.verline { margin: 18px 0 4px; text-align: center; font-size: .78rem; color: var(--ink-3, #8a8a8a); }
