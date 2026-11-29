@@ -1,0 +1,36 @@
+/* מריצים את כל הבדיקות לפני כל פרסום: node tests/run-all.js [--quick]
+ * --quick: פחות שאלות לכל מחולל ובלי ניווט בטלפון (לבדיקה מהירה בזמן עבודה). לפני פרסום – בלי --quick.
+ * יוצא עם קוד 1 אם משהו נכשל. סיכום נשמר ב-tests/out/summary.txt */
+'use strict';
+const { spawnSync } = require('child_process');
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const quick = process.argv.includes('--quick');
+// [שם, קובץ, ארגומנטים, איך מזהים כישלון כשהסקריפט לא מחזיר קוד יציאה]
+const RUNS = [
+  ['מתמטיקה: נכונות, התאמה לכיתה, מחוללים, רגרסיה', 'tests/suites/math.test.js', [quick ? '--n=15' : '--n=120']],
+  ['הרשאות וגישה ישירה לכתובות', 'tests/suites/auth.test.js', []],
+  ['פרטיות ואיסוף נתונים', 'tests/suites/privacy.test.js', []],
+  ['ניווט ותצוגה, מחשב וטלפון, RTL', 'tests/suites/tech.test.js', quick ? ['--quick'] : []],
+  ['הדפסה', 'tests/suites/print.test.js', []],
+  ['גופים – מנוע תלת-ממד', 'geo6/tests/qa-engine.js', [], /FAILURES/],
+  ['גופים – מחוללים', 'geo6/tests/qa-gen.js', [quick ? '60' : '300']],
+  ['משחקי כיתה – תוכן', 'cgames/tests/qa-content.js', [quick ? '60' : '300']],
+  ['סודוקו – מאמן', 'sudoku/tests/qa-coach.js', [quick ? '5' : '20'], /bad [1-9]/],
+];
+const lines = [], t0 = Date.now(); let bad = 0;
+for (const [name, file, args, failRe] of RUNS) {
+  const t = Date.now();
+  const r = spawnSync(process.execPath, [file, ...args], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20, timeout: 30 * 60e3 });
+  const out = (r.stdout || '') + (r.stderr || '');
+  const failed = r.status !== 0 || (failRe && failRe.test(out));
+  if (failed) bad++;
+  const line = `${failed ? '✘' : '✔'} ${name} (${Math.round((Date.now() - t) / 1000)} שנ')`;
+  console.log(line); lines.push(line);
+  if (failed) { const tail = out.trim().split('\n').slice(-25).join('\n'); console.log(tail); lines.push(tail); }
+}
+const sum = `${bad ? '✘' : '✔'} סה"כ: ${RUNS.length - bad}/${RUNS.length} חבילות עברו · ${Math.round((Date.now() - t0) / 60000)} דק'${quick ? ' (מהיר)' : ''}`;
+console.log('\n' + sum); lines.push('', sum);
+fs.mkdirSync(path.join(ROOT, 'tests/out'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'tests/out/summary.txt'), lines.join('\n') + '\n');
+process.exit(bad ? 1 : 0);

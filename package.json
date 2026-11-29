@@ -1,0 +1,14 @@
+{
+  "name": "mathinclass",
+  "private": true,
+  "description": "MathInClass – static site; this file only names the test commands (no dependencies to install).",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "test:quick": "node tests/run-all.js --quick",
+    "test:math": "node tests/suites/math.test.js",
+    "test:auth": "node tests/suites/auth.test.js",
+    "test:privacy": "node tests/suites/privacy.test.js",
+    "test:tech": "node tests/suites/tech.test.js",
+    "test:print": "node tests/suites/print.test.js"
+  }
+}

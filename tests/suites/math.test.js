@@ -72,6 +72,20 @@ const DEC = /(^|[^\d.,])\d+\.\d+(?!\.)/; // מספר עשרוני בנוסח
 
 (async () => {
   const R = H.reporter('מתמטיקה (בודק בלתי תלוי, כיתה ורמה, מחוללים, רגרסיה)');
+  // בדיקת הבודק: טעויות שתולות חייבות להיתפס, ותשובות נכונות חייבות לעבור
+  const PLANT = [
+    ['פתרו: <span class="m">29 × 6 =</span>', 'num', 174, true], ['פתרו: <span class="m">29 × 6 =</span>', 'num', 175, false],
+    ['פתרו: 7 + 3 × 2 =', 'num', 13, true], ['פתרו: 7 + 3 × 2 =', 'num', 20, false],
+    ['השלימו: 13 × <span class="box">?</span> = 663', 'num', 52, false],
+    ['פתרו: <span class="m">5 × <span class="fr"><span>1</span><span>5</span></span> =</span>', 'frac', { n: 6, d: 5 }, false],
+    ['העובדה: 3 × 8 = 25 · פתרו בעזרתה: 3 × 7 =', 'num', 21, false],
+    ['עגלו את המספר 835 לעשרות הקרובות.', 'num', 830, false],
+    ['מה הערך של הספרה 5 במספר 5,825?', 'num', 5000, false],
+    ['לפניכם סדרת כפל.<br>7 ,  21 ,  63 ,  189 ,  <span class="box">?</span>', 'num', 560, false],
+    ['כתבו את המספר החסר: 3 ק"מ ו-295 מ\' = <span class="box">?</span> מ\'', 'num', 3295, true],
+    ['כתבו את המספר החסר: 3 ק"מ ו-295 מ\' = <span class="box">?</span> מ\'', 'num', 3290, false]
+  ];
+  PLANT.forEach(([text, type, ans, good]) => { const v = O.verify({ text, type, ans }); R.ok(v && v.ok === good, `הבודק עצמו: «${O.plain(text)}» = ${JSON.stringify(ans)} היה צריך ${good ? 'לעבור' : 'להיכשל'} (${v ? v.kind + ' ' + v.ok : 'לא זוהה'})`); });
   const srv = await H.serve(), b = await H.browser();
   const baseOld = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : null;
   const baseNew = {};
@@ -114,6 +128,11 @@ const DEC = /(^|[^\d.,])\d+\.\d+(?!\.)/; // מספר עשרוני בנוסח
       let v = null; try { v = O.verify(q); } catch (e) { v = null; }
       if (v) { c.verified++; c.kinds[v.kind] = (c.kinds[v.kind] || 0) + 1; R.ok(v.ok, `${where}: ${v.why} · «${O.plain(q.text).slice(0, 90)}»`, `${where}|${v.kind}`); }
       else { const k = q.id; c.unverified[k] = (c.unverified[k] || 0) + 1; }
+      // ניסוח (עברית): "1 עוגיות", "ה זוגי", שם של ילד/ה עם "/ה"
+      const pt = O.plain(q.text);
+      R.ok(!/(^|[^\d.,])1 (?!מ|ס"|ק"|גר|ליטר|%)[א-ת]{2,}(ים|ות)(?![א-ת])/.test(pt), `${where}: ניסוח "1 + רבים" – «${pt.slice(0, 80)}»`, where + '|one');
+      R.ok(!/ה זוגי|ה אי-זוגי| ה ראשוני/.test(pt), `${where}: ניסוח "ה זוגי" – «${pt.slice(0, 80)}»`, where + '|he');
+      R.ok(!/(^|[\s.,])([א-ת]{3,})\s+[א-ת]+\/ה(?![א-ת])/.test(pt.replace(/(את|אתה|את\/ה|כל אחד|התלמיד|תלמיד|מי|לך|הילד)\s+[א-ת]+\/ה/g, '')) || !/(דני|נועה|מאיה|שירה|נועם|יואב|רוני|דנה|רון|תמר|אורי|עומר|יעל|איתי|ליה|גיא|הילה|מיכל|אביב|נוי|עידו|אלה|אדם|שקד)\s+[א-ת]+\/ה/.test(pt), `${where}: שם של ילד/ה עם "/ה" – «${pt.slice(0, 80)}»`, where + '|nm');
       // התאמה לכיתה (כללי תכנית הלימודים)
       const txt = O.plain(q.text) + ' ' + (q.choices || []).map(O.plain).join(' ') + ' ' + (typeof q.ans === 'number' ? q.ans : '');
       if (g <= 4) R.ok(!DEC.test(txt), `${where}: מספר עשרוני בכיתה ${g} – «${O.plain(q.text).slice(0, 80)}»`, where + '|dec');
