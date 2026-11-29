@@ -103,9 +103,10 @@ body.on-hub { background: #fbf7ee; }
     hub.innerHTML = `<div class="hub-top"><a href="${back}">→ חזרה לאתר</a></div>
       <header class="hero">${HK.art.hanukkiya({ w: 30, lit: 8 })}
         <div><h1>מדליקים את החשיבה</h1><p>שמונה ימים של מתמטיקה בחנוכה · כיתה ו'<br>בוחרים דף ורמה, ומדפיסים.</p></div></header>
-      ${boardCard()}<div class="grid">${LIST.filter(c => HK.SHEETS[c.id]).concat(LIST.filter(c => !HK.SHEETS[c.id])).map(card).join('')}</div>
+      ${boardCard()}${gameCard()}<div class="grid">${LIST.filter(c => HK.SHEETS[c.id]).concat(LIST.filter(c => !HK.SHEETS[c.id])).map(card).join('')}</div>
       <p class="note">${TEACHER ? 'מורה: הפתרונות מופיעים רק במכשיר עם קוד מורה.' : 'רמה 1 – מבססים · רמה 2 – מיישמים · רמה 3 – מאתגרים. אפשר להתחיל בכל רמה.'}</p>`;
     hub.querySelectorAll('[data-s]').forEach(b => b.onclick = () => show(b.dataset.s, b.dataset.lv, b.dataset.sol === '1'));
+    hub.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.href = b.dataset.go; });
   }
   function boardCard() {
     if (!HK.SHEETS.board) return '';
@@ -113,6 +114,13 @@ body.on-hub { background: #fbf7ee; }
       <p class="tp">לוח 3×3: אתגר שמונת הנרות במרכז (חובה), ועוד 5 דפים לבחירה.</p>
       <div class="lv"><button type="button" data-s="board" data-lv="1">ללוח הבחירה<small>2 עמודים להדפסה</small></button>
       ${TEACHER ? '<button type="button" class="sol" data-s="board" data-lv="1" data-sol="1">תשובות למורה</button>' : ''}</div></div></div>`;
+  }
+  // משחק כיתתי "שמונה לילות של חשיבה" – רק למורה (נפתח באתר במצב מורה)
+  function gameCard() {
+    if (!TEACHER) return '';
+    return `<div class="grid" style="padding-bottom:0"><div class="sc board"><span class="no">🎲</span><h2>שמונה לילות של חשיבה</h2>
+      <p class="tp">למורה – משחק לכל הכיתה, בקבוצות, על הלוח.</p>
+      <div class="lv"><button type="button" data-go="../math6.html?grade=6&amp;cg=hk">למשחק הכיתתי<small>נפתח באתר, במצב מורה</small></button></div></div></div>`;
   }
   function card(c) {
     if (!c.id || !HK.SHEETS[c.id]) return `<div class="sc soon"><span class="no">${c.no}</span><h2>${esc(c.title)}</h2><p class="tp">${esc(c.tp)}</p><span class="tag">בקרוב</span></div>`;
