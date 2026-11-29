@@ -61,6 +61,15 @@ const H = require('../lib/harness');
     R.ok(want.test(rel(p.url())), `קישור ישיר ${url} → ${rel(p.url())}`);
     await ctx.close();
   }
+  // 5ב. אתר שנפתח לבד מקישור ישיר – כשחוזרים ממנו לדף הבית/לאזור עוברים למחברות (ולא לאתר הישן)
+  for (const [url, tab, want] of [['/math6.html?grade=6&topic=frac', null, '/nb6.html?grade=6'], ['/math6.html?grade=6&cg=hk', 'teach', '/nb6.html?grade=6#g-teach'],
+    ['/math6.html?grade=3&go=cub', 'games', '/nb6.html?grade=3#g-games'], ['/math6.html?grade=6&old', null, '/math6.html?grade=6&old'], ['/math6.html?grade=6&cg=hk', 'sub:games', '/nb6.html?grade=6#g-games']]) {
+    const { ctx, p } = await go(url, OLD); await p.waitForTimeout(900);
+    await p.evaluate(t => { if (t && t.startsWith('sub:')) return classSub(t.slice(4)); if (t) homeTab = t; home(); }, tab).catch(() => {});
+    await p.waitForTimeout(1200);
+    R.ok(rel(p.url()) === want, `חזרה לדף הבית מ-${url}${tab ? ' (' + tab + ')' : ''} → ${rel(p.url())} (צפוי ${want})`);
+    await ctx.close();
+  }
   // 6. בתוך המחברות אתר התרגול נטען במסגרת ולא מפנה החוצה
   {
     const { ctx, p } = await go('/nb6.html?grade=5', OLD); await p.waitForTimeout(1500);
