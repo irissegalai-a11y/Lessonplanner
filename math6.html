@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
+<script>
+// כתובת ישנה (סימנייה / היסטוריה / אייקון במסך הבית) לדף הבית של כיתה – לספריית המחברות. רק כשהדף פתוח לבד (לא בתוך המחברות/קורס),
+// ורק בלי פרמטרים נוספים או # (משחק, מבדק, ?print, ?teacher… נשארים באתר הזה). לא מוחקים שום נתון שמור
+(function () { try {
+  if (window.top !== window) return;
+  var p = new URLSearchParams(location.search), k = [];
+  p.forEach(function (v, key) { if (key !== 'grade') k.push(key); });
+  if (k.length || location.hash) return;
+  var g = p.get('grade'); if (['1', '2', '3', '4', '5'].indexOf(g) < 0) g = '6';
+  try { localStorage.setItem('nb-grade', g); localStorage.setItem('math-grade', g); } catch (e) {}
+  location.replace('nb6.html?grade=' + g);
+} catch (e) {} })();
+</script>
 <style>:root { color-scheme: only light; }.nbsheet .nbtimer { font-size: 2.4rem; font-weight: 800; text-align: center; letter-spacing: 2px; margin: 8px auto; padding: 4px 18px; border-radius: 14px; background: #eef2ff; width: max-content; direction: ltr; }
 .nbsheet .nbtimer.low { background: #fde8e8; color: #b42318; }
 .nbsheet ol.nbq { font-size: 1.25rem; line-height: 2.2; padding-inline-start: 28px; }
@@ -13548,6 +13561,19 @@ window.addEventListener('popstate', e => {
   } finally { navPopping = false; }
 });
 
+// האתר נפתח לבד מקישור ישיר (משחק, נושא, ?teacher…): כשחוזרים ממנו לדף הבית – עוברים לספריית המחברות (העיצוב החדש),
+// לאותו אזור (אזור המורה / משחקים / קורסים). לא בתוך המחברות/קורס, לא בדף ההדפסה, ולא עם ?old (בדיקות). הטעינה הראשונה לא נחשבת
+let nbBootUntil = Infinity;
+window.addEventListener('load', () => { nbBootUntil = Date.now() + 800; });
+function nbLeave(to, clsTab) {
+  try {
+    if (Date.now() < nbBootUntil || window.top !== window || URLP.has('old') || URLP.has('print') || NEUTRAL) return false;
+    const h = to || { teach: '#g-teach', class: '#g-teach', games: '#g-games', kefel: '#g-kefel', coach: '#courses' }[homeTab] || '';
+    try { localStorage.setItem('nb-grade', String(GRADE)); if (clsTab) sessionStorage.setItem('nb-gtab', 'class'); } catch (e) { /* לא חובה */ }
+    location.href = 'nb6.html?grade=' + GRADE + h;
+    return true;
+  } catch (e) { return false; }
+}
 function home() {
   if (EMBED) { embedPost('home'); return; }
   if (typeof actEnd === 'function') { actEnd(); trackLast = ''; }
@@ -13559,6 +13585,7 @@ function home() {
   lessonView = null;
   stopSpeak();
   if (topicBack) { const id = topicBack; topicBack = null; return topicHome(id); }
+  if (nbLeave()) return;
   const name = store.name || '';
   const calm = document.documentElement.classList.contains('calm');
   // תפריט הצד – בשלוש קטגוריות: לומדים ומתרגלים · משחקים ומבחנים · למורה
@@ -25219,6 +25246,8 @@ if (GRADE >= 5) OP_SPECIAL.push({ id: 'cmp3', src: 'הוכן במיוחד לשי
 
 // לשונית "בכיתה": כל כפתור פותח מסך קטן משלו, כדי שהלשונית תישאר פשוטה
 function classSub(kind) {
+  // מחוץ למחברות (קישור ישיר, למשל משחק החנוכה): "משחק לכל הכיתה" נפתח בעיצוב החדש – לשונית 'בכיתה' במשחקים
+  if (nbLeave(kind === 'games' ? '#g-games' : '#g-teach', kind === 'games')) return;
   stopRace(); stopMemory(); stopJeoTimer(); state = null; lessonView = null; navPush('cls');
   const T = { open: ['bulb', 'פתיח שיעור'], games: ['grid', 'משחק לכל הכיתה'], print: ['printer', 'דפים להדפסה'] }[kind];
   const body = kind === 'open' ? `
