@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), path = require('path');
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let fails = 0;
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  for (const s of ['s3', 's6', 's7']) for (const bw of ['', '&bw=1']) {
+  for (const s of ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 'board']) for (const bw of ['', '&bw=1']) {
     await p.goto('file://' + path.resolve(__dirname, '../preview.html') + `?s=${s}&lv=1,2,3&sol=both${bw}`);
     await p.waitForSelector('html[data-ready]'); await p.emulateMedia({ media: 'print' });
     const r = await p.evaluate(() => {
