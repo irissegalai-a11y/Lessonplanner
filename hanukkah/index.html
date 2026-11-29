@@ -61,6 +61,8 @@ body.on-hub { background: #fbf7ee; }
 <div class="hub" id="hub"></div>
 <div class="bar" id="bar" hidden></div>
 <main id="pages" hidden></main>
+<script src="../auth-config.js"></script>
+<script src="../auth.js"></script>
 <script src="core.js"></script>
 <script src="sheets/s3-sufganiyot.js"></script>
 <script src="sheets/s7-dreidel-race.js"></script>
@@ -70,11 +72,9 @@ body.on-hub { background: #fbf7ee; }
   'use strict';
   const P = new URLSearchParams(location.search);
   const GRADE = 6;
-  // מורה = יש במכשיר קוד מורה (כמו teacherOn() באתר). הסתרת הפתרונות היא בממשק בלבד.
-  const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const iris = ls('math-book-key') === 'e1050f14' || ls('math-teacher-key') === '3d9bf467';
-  const staff = !iris && ls('math-role') === 't' && ls('math-staff-key') === '1a9e025e';
-  const TEACHER = (iris || staff) && ls('math-role') !== 's' && ls('math-preview') !== '1';
+  // מורה = כמו teacherOn() באתר, דרך מנגנון ההרשאות המשותף (auth.js). קוד החוברות לבדו לא פותח פתרונות מורה.
+  // הסתרת הפתרונות היא בממשק בלבד.
+  const TEACHER = !!(window.MIC_AUTH && MIC_AUTH.teacherOn());
   const LV = { 1: 'מבססים', 2: 'מיישמים', 3: 'מאתגרים' };
   const LIST = [
     { no: 1, title: 'כמה נרות מדליקים?', tp: 'סדרות, סכומים מצטברים ותכנון קנייה' },

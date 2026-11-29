@@ -21,7 +21,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   R.ok(v1.equals(v2), 'math6.html שונה מ-math6-v2.html (צריך cp)');
   R.ok(/גרסה 12\.10 [א-ת]+/.test(v2.toString()), 'אין חותמת גרסה באתר');
   // 1. כל הדפים: שגיאות, גלילה לרוחב, RTL, קישורים פנימיים
-  const PAGES = ['/index.html', '/math.html?choose', '/privacy.html', '/set-codes.html', '/coach.html?grade=6', '/geo6.html', '/sudoku.html?grade=4', '/euler.html', '/groups.html', '/print6.html', ...GRADES.map(g => `/nb6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}&print`)];
+  const PAGES = ['/index.html', '/math.html?choose', '/privacy.html', '/set-codes.html', '/coach.html?grade=6', '/geo6.html', '/sudoku.html?grade=4', '/euler.html', '/groups.html', '/print6.html', '/hanukkah/index.html', ...GRADES.map(g => `/nb6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}&print`)];
   const links = new Set();
   for (const role of ['student', 'teacher']) for (const width of [1280, 390]) {
     for (const url of PAGES) {
@@ -34,13 +34,13 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
       R.ok(p.errors.length === 0, `${where}: שגיאות JS – ${p.errors.slice(0, 2).join(' | ')}`);
       const ov = await p.evaluate(overflow); R.ok(!ov, `${where}: גלילה לרוחב (${ov}px)`, `${url}|${width}|ov`);
       if (!/index/.test(url)) R.ok(await p.evaluate(rtl), `${where}: הדף לא מימין לשמאל`);
-      if (role === 'student' && width === 1280) (await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))).forEach(h => links.add(h));
+      if (role === 'student' && width === 1280) (await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))).forEach(h => links.add(!h || /^(https?:|mailto:|tel:|#|javascript:|data:|\/\/)/.test(h) ? h : path.posix.join(path.posix.dirname(url.split('?')[0]), h)));
       await ctx.close();
     }
   }
   for (const h of links) {
     if (!h || /^(https?:|mailto:|tel:|#|javascript:|data:)/.test(h)) continue;
-    const f = h.split('#')[0].split('?')[0]; if (!f) continue;
+    const f = h.split('#')[0].split('?')[0]; if (!f || f.endsWith('/')) continue;
     R.ok(fs.existsSync(path.join(H.ROOT, f)), `קישור לקובץ שלא קיים: ${h}`);
   }
   // 2. ניווט באתר: כל קטגוריה, כל נושא → תרגול → תשובה נכונה מתקבלת (תלמיד, מחשב + טלפון)
