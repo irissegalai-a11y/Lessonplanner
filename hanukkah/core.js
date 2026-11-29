@@ -283,6 +283,6 @@
   HK.sym = h => h.replace(/[★✓✗▢]/g, c => SYM[c]);
   HK.render = (sheet, lv, o = {}) => {
     const pages = (o.sol ? sheet.sol : sheet.levels)[lv];
-    return HK.sym(pages.map((body, i) => HK.page({ sheet: sheet.id, sheetNo: sheet.no, title: sheet.title, lv, n: i + 1, of: pages.length, who: !o.sol && i === 0, body, sol: o.sol, art: sheet.art && sheet.art() })).join(''));
+    return HK.sym(pages.map((body, i) => HK.page({ sheet: sheet.id, sheetNo: sheet.no, title: sheet.title, lv: sheet.noLevel ? 0 : lv, foot: sheet.foot, n: i + 1, of: pages.length, who: !o.sol && i === 0, body, sol: o.sol, art: sheet.art && sheet.art() })).join(''));
   };
 })(typeof window !== 'undefined' ? window : globalThis);
