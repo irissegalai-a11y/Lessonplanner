@@ -82,8 +82,8 @@
     if (s === 'teach') return nav('teach', () => window.SBK.open(app, { back: () => route('home') }));
     return nav('home', homeScreen);
   }
-  $('toSite').href = 'math6.html' + (GRADE ? '?grade=' + encodeURIComponent(GRADE) : '');
-  $('toSite').addEventListener('click', () => { try { sessionStorage.setItem('math-cat', 'exc'); } catch (e) { /* לא חובה */ } });
+  // חזרה לאתר – לעיצוב החדש, ישר למחברת המצוינות (שם נמצא מרכז הסודוקו)
+  ['toSite', 'toSite2'].forEach(id => { const a = $(id); if (!a) return; a.href = 'nb6.html' + (GRADE ? '?grade=' + encodeURIComponent(GRADE) : '') + '#nb-exc'; a.addEventListener('click', () => { try { sessionStorage.setItem('math-cat', 'exc'); } catch (e) { /* לא חובה */ } }); });
 
   /* ---------- בית ---------- */
   function homeScreen() {

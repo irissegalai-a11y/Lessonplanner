@@ -97,6 +97,31 @@ body { overflow: hidden; background: #E9EDF0; }
 .nb-art svg { width: 100%; max-width: 300px; height: auto; max-height: 150px; }
 .pg h2 { font-size: var(--fs-l); margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
 .acts4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+/* "מה נלמד במחברת הזאת?" – מיומנויות מהאתר ופעילויות של הנושא בלבד */
+.skills { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.skills li { position: relative; padding-inline-start: 18px; line-height: 1.45; }
+.skills li::before { content: ''; position: absolute; inset-inline-start: 2px; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--cv); }
+.skills b { font-weight: 700; } .skills li span { color: var(--ink-2); font-size: var(--fs-s); } .skills li b + span::before { content: ' – '; }
+.act.cont { width: 100%; margin-bottom: 14px; min-height: 0; background: color-mix(in srgb, var(--cv) 14%, #fff); border-color: color-mix(in srgb, var(--cv) 55%, #fff); }
+.agroups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.agrp { border: 1px solid var(--rule); border-radius: 12px; padding: 10px; background: var(--page); }
+.agrp.wide { grid-column: 1 / -1; }
+.agh { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--fs-s); margin-bottom: 8px; }
+.agh .ai { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: 0 0 26px; background: color-mix(in srgb, var(--cv) 45%, #fff); }
+.agh small { font-weight: 400; font-size: var(--fs-xs); color: var(--ink-2); }
+.agh small::before { content: ' · '; }
+.achips { display: flex; flex-wrap: wrap; gap: 6px; }
+.achips .chip { min-height: 34px; padding: 3px 12px; }
+.achips .chip { text-align: right; white-space: normal; }
+/* כותרת המחברת והאיור באותה שורה – פחות שטח ריק, והפעילויות נראות מיד */
+.spread .nbhead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.spread .nbhead .nbt { flex: 1; }
+.spread .nbhead .nbt-sub { margin-bottom: 0; }
+.spread .nbhead .nb-art { flex: 0 0 170px; margin: 0; padding: 6px; }
+.spread .nbhead .nb-art svg { max-height: 96px; }
+.nbacts h2 { margin-top: 0; }
+.agt { font-size: var(--fs-m); margin: 4px 0 10px; }
+@media (max-width: 520px) { .agroups { grid-template-columns: 1fr; } }
 .act { display: flex; align-items: flex-start; gap: 10px; text-align: right; padding: 12px; min-height: 64px; border-radius: var(--r-m); border: 1px solid var(--rule); background: var(--page); }
 .act:hover { border-color: var(--ink-3); box-shadow: var(--sh-1); }
 .act .ai { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 36px; background: color-mix(in srgb, var(--cv) 45%, #fff); }
@@ -111,6 +136,14 @@ body { overflow: hidden; background: #E9EDF0; }
 .toc .ds { grid-column: 2; font-size: var(--fs-xs); color: var(--ink-2); }
 .toc .meter { grid-column: 2; }
 .toc .go { grid-row: 1 / span 2; grid-column: 3; color: var(--ink-3); }
+/* נושא בתוכן העניינים: כרטיס אחד עם קיצורים ישירים – תרגול ברמה המומלצת ובדיקת שליטה */
+.toc li.tli { border: 1px solid var(--rule); border-radius: var(--r-m); background: rgba(255,255,255,.92); }
+.toc li.tli:hover { border-color: var(--ink-3); }
+.toc li.tli .it { border: 0; background: none; box-shadow: none; padding-bottom: 4px; }
+.tacts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 56px 10px 12px; }
+.tacts .mini { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 2px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--page); font-size: var(--fs-xs); font-weight: 600; color: var(--ink); }
+.tacts .mini:hover { border-color: var(--ink-3); background: color-mix(in srgb, var(--cv) 18%, #fff); }
+.tacts .mini .ico { width: 15px; height: 15px; }
 .toc-sub { font-size: var(--fs-s); font-weight: 700; color: var(--ink-2); margin: 16px 2px 8px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 details.tocbox > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--fs-l); min-height: 44px; }
@@ -211,6 +244,9 @@ details.tocbox[open] > summary .ico.tg { transform: rotate(180deg); }
   .spread { display: flex; flex-direction: column; margin-left: 0; gap: 14px; }
   .spread .pg.r { display: contents; }
   .spread .pg + .pg { margin-top: 0; }
+  /* כותרת → מה נלמד ופעילויות בנושא → תוכן העניינים */
+  .spread .pg.l { display: contents; }
+  .nbacts { order: 2 !important; } .spread details.tocbox { order: 4; background: var(--grid-bg), var(--page); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; }
   .nbhead, .nbacts { background: var(--grid-bg), var(--page); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; }
   .nbhead { order: 1; display: flex; align-items: center; gap: 12px; }
   .nbhead .nb-art { flex: 0 0 132px; margin: 0; padding: 6px; }
