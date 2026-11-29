@@ -10,20 +10,19 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* לא חובה */ } } };
   const raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  // אותם מפתחות תפקידים כמו באתר ובמאמן
-  const irisOk = () => raw('math-book-key') === 'e1050f14' || raw('math-teacher-key') === '3d9bf467';
-  const staffOn = () => !irisOk() && raw('math-role') === 't' && raw('math-staff-key') === '1a9e025e';
-  const teacher = () => (irisOk() || staffOn()) && raw('math-role') !== 's' && raw('math-preview') !== '1';
+  // אותו מנגנון הרשאות כמו באתר ובמאמן (auth.js). קוד החוברות לא נותן מצב מורה
+  const MA = window.MIC_AUTH;
+  const irisOk = () => !!MA && MA.isAdmin();
+  const staffOn = () => !!MA && MA.isStaff();
+  const teacher = () => !!MA && MA.teacherOn();
   const VER = document.querySelector('.ver') ? document.querySelector('.ver').textContent.replace(/[^\d.]/g, '') : '';
 
   /* ---------- דיווח לאתר הבקרה (אותו טופס כמו האתר) ---------- */
   const TRACK = { form: 'https://docs.google.com/forms/d/e/1FAIpQLScbU-3oB6Sx3hsec4cxoQQUWUfSnuvGH8X7DOKLR5hldhe6CA/formResponse', f: { device: 'entry.218291459', grade: 'entry.2065505054', name: 'entry.1804780443', action: 'entry.285567241', detail: 'entry.1501454704' } };
-  const storeName = () => { try { return (JSON.parse(localStorage.getItem('math6-practice-v2') || '{}').name || '').trim(); } catch (e) { return ''; } };
-  let NAME = storeName();
   function track(action, detail) {
     if (!TRACK.form || URLP.has('notrack') || irisOk() || URLP.get('exit') === 'o') return;
     try {
-      const nm = staffOn() ? 'מורה: ' + (NAME || 'ללא שם') : NAME;
+      const nm = staffOn() ? 'מורה' : ''; // פרטיות (29.11): בלי שמות
       const body = new URLSearchParams({ [TRACK.f.device]: 'גופים v' + VER, [TRACK.f.grade]: '6', [TRACK.f.name]: nm, [TRACK.f.action]: 'גופים: ' + action, [TRACK.f.detail]: String(detail).slice(0, 200) });
       fetch(TRACK.form, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
     } catch (e) { /* לא חובה */ }
@@ -401,12 +400,11 @@
   function exitQs() { return G6.EXIT_SLOTS.map(([id, l]) => { const u = unitById(id), q = G6.pick(u.gens[l])(); q.lv = l; return q; }); }
   function exitView() {
     app.innerHTML = `<div class="wrap"><div class="crumbs"><a href="#" data-ch>פרק 1 – מנסרה</a> › כרטיס יציאה</div><h1>🎫 כרטיס יציאה – מנסרה</h1>
-      <article class="card"><p>${G6.EXIT_SLOTS.length} שאלות מכל שיעורי הפרק. <b>ניסיון אחד לכל שאלה, בלי רמזים.</b> בסוף תראו מה כדאי לחזור עליו${teacher() ? '' : ', והתוצאה תישלח למורה'}.</p>
-      <label class="nm-l">שם מלא: <input id="exNm" value="${esc(NAME)}" autocomplete="off" maxlength="40"></label><button type="button" class="btn" data-start>מתחילים ←</button></article></div>`;
+      <article class="card"><p>${G6.EXIT_SLOTS.length} שאלות מכל שיעורי הפרק. <b>ניסיון אחד לכל שאלה, בלי רמזים.</b> בסוף תראו מה כדאי לחזור עליו${teacher() ? '' : ', והציון יישלח לסטטיסטיקה – בלי שם'}.</p>
+      <p class="small">🔒 נשלחים רק הציון ומספרי השיעורים לחזרה – בלי שם ובלי התשובות.</p><button type="button" class="btn" data-start>מתחילים ←</button></article></div>`;
     app.querySelector('[data-ch]').onclick = e => { e.preventDefault(); go({ v: 'chapter' }); };
     app.querySelector('[data-start]').onclick = () => {
-      const nm = $('exNm').value.trim(); if (!nm && !teacher()) { $('exNm').focus(); $('exNm').classList.add('need'); return; }
-      NAME = nm || NAME; const qs = exitQs();
+      const qs = exitQs();
       app.querySelector('.card').outerHTML = '<section id="pbody"></section>';
       runRound(null, $('pbody'), 0, qs, { exam: true, title: 'כרטיס יציאה', onFinish: (res) => {
         const n = res.filter(r => r.first).length, miss = [...new Set(qs.filter((q, i) => !res[i].first).map(q => unitById(q.skill).no))];

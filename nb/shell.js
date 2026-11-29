@@ -621,7 +621,9 @@
     const match = c => (crsFilter === 'all' || c.cat === crsFilter) && (!crsQ || (c.title + ' ' + c.sub).includes(crsQ));
     const sort = a => a.slice().sort((x, y) => (y.active - x.active) || (y.ok - x.ok));
     const mine = sort(all.filter(c => c.fits && match(c))), other = sort(all.filter(c => !c.fits && match(c)));
-    const tname = id => (data.tiles.find(t => t.id === id) || {}).name || id;
+    // שם הקטגוריה מהאתר; כשאין בכיתה הזו אריח כזה – שם קבוע (לא המזהה הגולמי "frac"/"dec")
+    const CAT_NAMES = { nat: 'מספרים טבעיים', dec: 'מספרים עשרוניים', frac: 'שברים', geo: 'גאומטריה', pct: 'אחוזים', data: 'חקר נתונים', word: 'שאלות מילוליות', exc: 'מצוינות', sol: 'גופים ומעגל' };
+    const tname = id => (data.tiles.find(t => t.id === id) || {}).name || CAT_NAMES[id] || 'נוספים';
     return `<div class="vhead"><h1>${ic('cap')} ספריית הקורסים שלי</h1></div>
       <div class="filters" role="group" aria-label="סינון לפי נושא">
         <button type="button" class="chip" data-cf="all" aria-pressed="${crsFilter === 'all'}">הכל</button>
@@ -629,7 +631,7 @@
         <span class="search2">${ic('search', 's')}<input id="cq" type="search" placeholder="חיפוש קורס…" value="${esc(crsQ)}" aria-label="חיפוש קורס"></span>
       </div>
       <p class="champ-note" style="margin:-4px 2px 12px">כבר התחלתם קורס במכשיר אחר? נכנסים לקורס ומקלידים את קוד ההמשך מהמחברת.</p>
-      <div class="clist">${mine.map(courseCard).join('') || '<div class="paper" style="padding:16px">לא נמצא קורס כזה.</div>'}</div>
+      <div class="clist">${mine.map(courseCard).join('') || `<div class="paper" style="padding:16px">${crsFilter === 'all' && !crsQ ? 'עוד אין קורסים לכיתה הזו. אפשר לראות קורסים לכיתות אחרות.' : 'לא נמצא קורס כזה.'}</div>`}</div>
       ${other.length ? (crsAll ? `<h2 class="sect-h">קורסים לכיתות אחרות</h2><div class="clist">${other.map(courseCard).join('')}</div>` : `<div style="margin-top:16px"><button type="button" class="btn sec" id="allc">להציג גם קורסים לכיתות אחרות (${other.length})</button></div>`) : ''}
       ${data.teacher ? `<div style="margin-top:16px"><button type="button" class="btn sec" data-course="">${ic('printer', 's')} קטלוג הקורסים המלא למורה (מבדקי אמצע וסיכום להדפסה)</button></div>` : ''}`;
   }

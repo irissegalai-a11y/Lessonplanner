@@ -484,11 +484,17 @@
   }
   function lockMsg(per) {
     msg(`היום כבר הודפסו ${per} דפים במכשיר הזה. מחר אפשר להדפיס עוד – או להקליד קוד. (יצירה, שינוי הגדרות ותצוגה מקדימה – בלי הגבלה.)
-      <div class="row"><input id="lkIn" type="password" inputmode="numeric" placeholder="קוד" autocomplete="off" aria-label="קוד"><button type="button" class="btn s" id="lkGo">פתיחה</button><span id="lkM"></span></div>`, 'warn');
+      <div class="row"><input id="lkIn" type="password" placeholder="קוד" autocomplete="off" aria-label="קוד"><button type="button" class="btn s" id="lkGo">פתיחה</button><span id="lkM"></span></div>`, 'warn');
     const go = () => {
-      if (W.codeHash('book:' + $('lkIn').value.trim()) !== W.BOOK_HASH) { $('lkM').textContent = 'הקוד לא נכון.'; return; }
-      try { localStorage.setItem('math-book-key', W.BOOK_HASH); } catch (e) { /* לא חובה */ }
-      msg('הקוד נקלט. אפשר להדפיס.'); doPrint();
+      // אותו מנגנון כמו באתר (auth.js) – קוד החוברות פותח רק הדפסה
+      const A = window.MIC_AUTH || W.MIC_AUTH;
+      if (!A) { $('lkM').textContent = 'לא הצלחנו לבדוק את הקוד.'; return; }
+      $('lkM').textContent = 'בודקים…';
+      A.verify($('lkIn').value, ['book']).then(r => {
+        if (r !== 'book') { $('lkM').textContent = 'הקוד לא נכון.'; return; }
+        try { W.MIC_AUTH && W.MIC_AUTH.reset(); } catch (e) { /* לא חובה */ }
+        msg('הקוד נקלט. אפשר להדפיס.'); doPrint();
+      });
     };
     $('lkGo').onclick = go; $('lkIn').onkeydown = e => { if (e.key === 'Enter') go(); }; $('lkIn').focus();
   }
