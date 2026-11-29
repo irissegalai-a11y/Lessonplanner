@@ -13,6 +13,7 @@ const RUNS = [
   ['פרטיות ואיסוף נתונים', 'tests/suites/privacy.test.js', []],
   ['ניווט ותצוגה, מחשב וטלפון, RTL', 'tests/suites/tech.test.js', quick ? ['--quick'] : []],
   ['הדפסה', 'tests/suites/print.test.js', []],
+  ['מסלולי כניסה, קישורים ישנים וחותמת גרסה', 'tests/suites/routes.test.js', []],
   ['גופים – מנוע תלת-ממד', 'geo6/tests/qa-engine.js', [], /FAILURES/],
   ['גופים – מחוללים', 'geo6/tests/qa-gen.js', [quick ? '60' : '300']],
   ['משחקי כיתה – תוכן', 'cgames/tests/qa-content.js', [quick ? '60' : '300']],

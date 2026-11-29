@@ -94,7 +94,7 @@ const DEC = /(^|[^\d.,])\d+\.\d+(?!\.)/; // מספר עשרוני בנוסח
   for (const g of GRADES) {
     const ctx = await H.context(b, { storage: H.STUDENT });
     const p = await H.page(ctx);
-    await p.goto(`${srv.url}/math6.html?grade=${g}`);
+    await p.goto(`${srv.url}/math6.html?grade=${g}&old`);
     await p.waitForFunction(() => window.__math6 && typeof TOPIC === 'object', null, { timeout: 30000 });
     const { out, base, determ } = await p.evaluate(collect, { N });
     baseNew[g] = base;
