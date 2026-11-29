@@ -273,8 +273,16 @@
 
   /* ---------- בניית קובץ ---------- */
   // sheet = { id, no, title, levels: {1: [bodies...], 2: [...], 3: [...]}, sol: {1: [...], ...} } ; מחזיר HTML של העמודים
+  // סמלים שאין בגופן Heebo – כ-SVG, כדי שה-PDF יכיל רק גופני TrueType (גופן Type 3 מוצג ריק בחלק מהמציגים)
+  const SYM = {
+    '★': '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.12em"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3 6.1 20.5l1.3-6.5L2.5 9.4l6.6-.8z" fill="currentColor"/></svg>',
+    '✓': '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.12em"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '✗': '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.12em"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    '▢': '<span style="display:inline-block;width:.8em;height:.9em;border:.3mm solid currentColor;border-radius:.6mm;vertical-align:-.1em"></span>'
+  };
+  HK.sym = h => h.replace(/[★✓✗▢]/g, c => SYM[c]);
   HK.render = (sheet, lv, o = {}) => {
     const pages = (o.sol ? sheet.sol : sheet.levels)[lv];
-    return pages.map((body, i) => HK.page({ sheet: sheet.id, sheetNo: sheet.no, title: sheet.title, lv, n: i + 1, of: pages.length, who: !o.sol && i === 0, body, sol: o.sol, art: sheet.art && sheet.art() })).join('');
+    return HK.sym(pages.map((body, i) => HK.page({ sheet: sheet.id, sheetNo: sheet.no, title: sheet.title, lv, n: i + 1, of: pages.length, who: !o.sol && i === 0, body, sol: o.sol, art: sheet.art && sheet.art() })).join(''));
   };
 })(typeof window !== 'undefined' ? window : globalThis);
