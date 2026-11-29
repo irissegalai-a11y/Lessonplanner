@@ -17,6 +17,8 @@ const roleState = () => ({
 (async () => {
   const R = H.reporter('הרשאות והפרדת תפקידים');
   const srv = await H.serve(), b = await H.browser();
+  // מצב תאימות נבדק עם קובץ הגדרות ריק (בלי קשר למה שמוגדר באתר החי)
+  const EMPTY = { v: 1, salt: '', iter: 310000, admin: '', staff: '', book: '' };
   const open = async (url, o = {}) => {
     const ctx = await H.context(b, { config: o.config, storage: { local: Object.assign({ 'math-role': 's' }, o.local || {}), session: { 'math-noname': '1' } } });
     const p = await H.page(ctx);
@@ -73,7 +75,7 @@ const roleState = () => ({
   }
   // 3. מצב תאימות (לפני שהוגדרו קודים): סימון החוברות הישן כבר לא נותן מנהלת/מורה
   {
-    const { ctx, p } = await open('/math6.html?grade=6', { local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
+    const { ctx, p } = await open('/math6.html?grade=6', { config: EMPTY, local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
     const s = await p.evaluate(roleState);
     R.ok(!s.admin && !s.cred && !s.on && !s.tchClass, 'מצב תאימות: סימון החוברות נותן הרשאת מורה/מנהלת');
     R.ok(s.book, 'מצב תאימות: סימון החוברות כבר לא פותח חוברות');
@@ -83,7 +85,7 @@ const roleState = () => ({
     await ctx.close();
   }
   {
-    const { ctx, p } = await open('/math6.html?grade=6', { local: { 'math-teacher-key': LEGACY['math-teacher-key'] } });
+    const { ctx, p } = await open('/math6.html?grade=6', { config: EMPTY, local: { 'math-teacher-key': LEGACY['math-teacher-key'] } });
     const s = await p.evaluate(roleState);
     R.ok(s.admin, 'מצב תאימות: הסימון הישן של המנהלת הפסיק לעבוד (צריך לעבוד עד שמגדירים קודים)');
     await ctx.close();
@@ -91,7 +93,7 @@ const roleState = () => ({
   // 4. אותו מנגנון בכל הדפים
   const pages = [['/coach.html?grade=6', () => C.E.teacher()], ['/geo6.html', () => document.documentElement.className], ['/sudoku.html', () => 1], ['/hanukkah/index.html', () => 1]];
   for (const [url] of pages) {
-    const { ctx, p } = await open(url, { local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
+    const { ctx, p } = await open(url, { config: EMPTY, local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
     const t = await p.evaluate(() => window.MIC_AUTH ? window.MIC_AUTH.teacherOn() : 'אין auth.js');
     R.ok(t === false, `${url}: קוד החוברות נותן מצב מורה (${t})`);
     if (url.startsWith('/coach')) { const ct = await p.evaluate(() => window.COACH && COACH.E ? COACH.E.teacher() : null); R.ok(ct !== true, `${url}: מצב מורה במאמן עם קוד חוברות`); }
