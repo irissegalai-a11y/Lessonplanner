@@ -28,6 +28,8 @@ body.on-hub { background: #fbf7ee; }
 .sc .lv button small { display: block; font-weight: 500; font-size: 12px; color: #6b5a2e; }
 .sc .lv button:hover { background: #fbe6b4; }
 .sc .lv button.sol { flex-basis: 100%; background: #1f3a66; color: #fff; border-color: #1f3a66; }
+.sc.board { grid-column: 1 / -1; border-color: #d9ae4f; background: #fffaf0; }
+.sc.board .no { background: #b8862b; }
 .sc.soon { background: #f7f5f0; border-style: dashed; }
 .sc.soon h2, .sc.soon .no { opacity: .6; }
 .sc.soon .tag { margin-top: auto; align-self: flex-start; font-size: 13px; font-weight: 600; color: #8a6a1f; background: #f6ecd6; border-radius: 8px; padding: 3px 10px; }
@@ -64,9 +66,15 @@ body.on-hub { background: #fbf7ee; }
 <script src="../auth-config.js"></script>
 <script src="../auth.js"></script>
 <script src="core.js"></script>
+<script src="sheets/s1-candles.js"></script>
+<script src="sheets/s2-oil.js"></script>
 <script src="sheets/s3-sufganiyot.js"></script>
-<script src="sheets/s7-dreidel-race.js"></script>
+<script src="sheets/s4-fair.js"></script>
+<script src="sheets/s5-dreidel-secret.js"></script>
 <script src="sheets/s6-hanukkiyot.js"></script>
+<script src="sheets/s7-dreidel-race.js"></script>
+<script src="sheets/s8-maccabees.js"></script>
+<script src="sheets/board.js"></script>
 <script>
 (function () {
   'use strict';
@@ -77,14 +85,14 @@ body.on-hub { background: #fbf7ee; }
   const TEACHER = !!(window.MIC_AUTH && MIC_AUTH.teacherOn());
   const LV = { 1: 'מבססים', 2: 'מיישמים', 3: 'מאתגרים' };
   const LIST = [
-    { no: 1, title: 'כמה נרות מדליקים?', tp: 'סדרות, סכומים מצטברים ותכנון קנייה' },
-    { no: 2, title: 'נס פך השמן', tp: 'כפל וחילוק שברים, מספרים מעורבים' },
+    { no: 1, id: 's1', title: 'כמה נרות מדליקים?', tp: 'סדרות, סכומים מצטברים ותכנון קנייה' },
+    { no: 2, id: 's2', title: 'נס פך השמן', tp: 'כפל וחילוק שברים, מספרים מעורבים' },
     { no: 3, id: 's3', title: 'המתכון הסודי לסופגניות', tp: 'שבר מכמות, הגדלה והקטנה של מתכון, מספרים מעורבים' },
-    { no: 4, title: 'יריד חנוכה', tp: 'כסף, השוואת מבצעים, רווח ותקציב' },
-    { no: 5, title: 'הסוד המתמטי של הסביבון', tp: 'חקר נתונים ושבר מתוך הכלל' },
+    { no: 4, id: 's4', title: 'יריד חנוכה', tp: 'כסף, השוואת מבצעים, רווח ותקציב' },
+    { no: 5, id: 's5', title: 'הסוד המתמטי של הסביבון', tp: 'חקר נתונים ושבר מתוך הכלל' },
     { no: 6, id: 's6', title: 'תחרות בניית חנוכיות', tp: 'גופים: מנסרות ופירמידות, פאות, מקצועות וקדקודים, סימטרייה' },
     { no: 7, id: 's7', title: 'תחרות הסביבון המהיר', tp: 'מספרים עשרוניים: סדר, השוואה וישר המספרים' },
-    { no: 8, title: 'אתגר המכבים', tp: 'חשיבה לוגית, סדר פעולות וחידות' }
+    { no: 8, id: 's8', title: 'אתגר המכבים', tp: 'חשיבה לוגית, סדר פעולות וחידות' }
   ];
   const hub = document.getElementById('hub'), pages = document.getElementById('pages'), bar = document.getElementById('bar');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -95,9 +103,16 @@ body.on-hub { background: #fbf7ee; }
     hub.innerHTML = `<div class="hub-top"><a href="${back}">→ חזרה לאתר</a></div>
       <header class="hero">${HK.art.hanukkiya({ w: 30, lit: 8 })}
         <div><h1>מדליקים את החשיבה</h1><p>שמונה ימים של מתמטיקה בחנוכה · כיתה ו'<br>בוחרים דף ורמה, ומדפיסים.</p></div></header>
-      <div class="grid">${LIST.filter(c => HK.SHEETS[c.id]).concat(LIST.filter(c => !HK.SHEETS[c.id])).map(card).join('')}</div>
+      ${boardCard()}<div class="grid">${LIST.filter(c => HK.SHEETS[c.id]).concat(LIST.filter(c => !HK.SHEETS[c.id])).map(card).join('')}</div>
       <p class="note">${TEACHER ? 'מורה: הפתרונות מופיעים רק במכשיר עם קוד מורה.' : 'רמה 1 – מבססים · רמה 2 – מיישמים · רמה 3 – מאתגרים. אפשר להתחיל בכל רמה.'}</p>`;
     hub.querySelectorAll('[data-s]').forEach(b => b.onclick = () => show(b.dataset.s, b.dataset.lv, b.dataset.sol === '1'));
+  }
+  function boardCard() {
+    if (!HK.SHEETS.board) return '';
+    return `<div class="grid" style="padding-bottom:0"><div class="sc board"><span class="no">★</span><h2>לוח הבחירה – מאירים את המתמטיקה</h2>
+      <p class="tp">לוח 3×3: אתגר שמונת הנרות במרכז (חובה), ועוד 5 דפים לבחירה.</p>
+      <div class="lv"><button type="button" data-s="board" data-lv="1">ללוח הבחירה<small>2 עמודים להדפסה</small></button>
+      ${TEACHER ? '<button type="button" class="sol" data-s="board" data-lv="1" data-sol="1">תשובות למורה</button>' : ''}</div></div></div>`;
   }
   function card(c) {
     if (!c.id || !HK.SHEETS[c.id]) return `<div class="sc soon"><span class="no">${c.no}</span><h2>${esc(c.title)}</h2><p class="tp">${esc(c.tp)}</p><span class="tag">בקרוב</span></div>`;
@@ -118,9 +133,9 @@ body.on-hub { background: #fbf7ee; }
   function show(id, lv, sol) {
     const S = HK.SHEETS[id]; if (!S) return home();
     if (sol && !TEACHER) sol = false;
-    const lvs = lv === 'all' ? [1, 2, 3] : [+lv];
+    const lvs = (lv === 'all' ? [1, 2, 3] : [+lv]).filter(l => (sol ? S.sol : S.levels)[l]);
     document.body.classList.remove('on-hub'); hub.hidden = true; pages.hidden = false; bar.hidden = false;
-    const name = `דף ${S.no} · ${S.title} · ${sol ? 'פתרונות למורה' : 'רמה ' + lvs[0] + ' – ' + LV[lvs[0]]}`;
+    const name = S.noLevel ? S.title + (sol ? ' · תשובות למורה' : '') : `דף ${S.no} · ${S.title} · ${sol ? 'פתרונות למורה' : 'רמה ' + lvs[0] + ' – ' + LV[lvs[0]]}`;
     document.title = name;
     bar.innerHTML = `<button type="button" id="hkBack">→ לכל הדפים</button><span class="tt">${esc(name)}</span>
       <button type="button" id="hkBw" aria-pressed="false">שחור-לבן</button><button type="button" class="pr" id="hkPr">🖨️ הדפסה</button>
