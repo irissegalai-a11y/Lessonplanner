@@ -761,7 +761,7 @@
   }
 
   /* ---------------- כרטיסים באזור "משחק לכל הכיתה" ---------------- */
-  window.cgCardsHTML = () => `
+  window.cgCardsHTML = () => `${window.hkCardHTML ? hkCardHTML() : ''}
     <h3 class="games-sub">משחקים חדשים – חשיבה, הנמקה ואסטרטגיה</h3>
     <button class="game-card" id="hxGo"><span class="gc-ic" style="--gw:rgba(47,91,211,0.35)">⬢</span><span class="gc-nm">פיצוחים</span><span class="gc-ds">2 או 4 קבוצות על לוח משושים: כובשים בתשובה נכונה, בונים מסלול מצד לצד, חוסמים – ומפצחים חסימות.</span></button>
     <button class="game-card" id="mdGo"><span class="gc-ic" style="--gw:rgba(217,72,43,0.35)">🔍</span><span class="gc-nm">בלשי הטעויות</span><span class="gc-ds">פתרון של תלמיד דמיוני עם טעות אופיינית: איפה הטעות, למה, ואיך מתקנים? נקודות על איתור, הסבר ותיקון.</span></button>
@@ -769,6 +769,9 @@
     <button class="game-card" id="tgGo"><span class="gc-ic" style="--gw:rgba(226,179,87,0.6)">🎲</span><span class="gc-nm">מספר המטרה</span><span class="gc-ds">מגיעים למספר המטרה מהמספרים הנתונים. בונוס לדרך שאף קבוצה לא מצאה.</span></button>
     <button class="game-card" id="odGo"><span class="gc-ic" style="--gw:rgba(138,92,209,0.35)">🧩</span><span class="gc-nm">מה לא שייך?</span><span class="gc-ds">ארבעה פריטים – איזה לא שייך, ולמה? לעתים יש כמה תשובות נכונות, והנימוק הוא העיקר.</span></button>
     <button class="game-card" id="doGo"><span class="gc-ic" style="--gw:rgba(217,130,43,0.4)">🁫</span><span class="gc-nm">דומינו מתמטי</span><span class="gc-ds">שרשרת של ייצוגים שווים – על הלוח לכל הכיתה, או ערכת קלפים להדפסה לעבודה בקבוצות.</span></button>`;
-  window.cgCardsBind = () => { const on = (id, f) => { if ($(id)) $(id).onclick = f; }; on('hxGo', hxHome); on('mdGo', mdHome); on('esGo', esHome); on('tgGo', tgHome); on('odGo', odHome); on('doGo', doHome); };
+  window.cgCardsBind = () => { const on = (id, f) => { if ($(id)) $(id).onclick = f; }; if (window.hkCardBind) hkCardBind(); on('hxGo', hxHome); on('mdGo', mdHome); on('esGo', esHome); on('tgGo', tgHome); on('odGo', odHome); on('doGo', doHome); };
   Object.assign(window, { hxHome, mdHome, esHome, tgHome, odHome, doHome, cgDebug: () => ({ cg, bgx }) });
+  // ממשק משותף למשחקים בקבצים נפרדים (חנוכה – cgames/hk-game.js)
+  window.CGUI = { RENDER, cgSetup, cgBegin, tmBar, tmBind, tmEnd, topbar, bindTop, chips, bindChips, cgModal, cgPush, cgSave, stAdd, modeName,
+    get cg() { return cg; }, FULL: () => FULL() };
 })();
