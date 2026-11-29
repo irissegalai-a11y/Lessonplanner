@@ -94,4 +94,6 @@ function reporter(name) {
   };
 }
 const STUDENT = { local: { 'math-role': 's' }, session: { 'math-noname': '1' } };
-module.exports = { ROOT, serve, browser, context, page, testConfig, reporter, STUDENT };
+// קובץ הגדרות ריק = מצב תאימות; כך אפשר לבדוק מורה עם הסימון הישן בלי קודים אמיתיים
+const EMPTY_CFG = { v: 1, salt: '', iter: 310000, admin: '', staff: '', book: '' };
+module.exports = { EMPTY_CFG, ROOT, serve, browser, context, page, testConfig, reporter, STUDENT };

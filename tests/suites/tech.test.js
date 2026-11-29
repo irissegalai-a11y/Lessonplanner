@@ -26,7 +26,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   for (const role of ['student', 'teacher']) for (const width of [1280, 390]) {
     for (const url of PAGES) {
       if (role === 'teacher' && /privacy|set-codes|index/.test(url)) continue;
-      const ctx = await H.context(b, { width, mobile: width < 500, touch: width < 500, storage: role === 'teacher' ? TEACHER : H.STUDENT });
+      const ctx = await H.context(b, { config: H.EMPTY_CFG, width, mobile: width < 500, touch: width < 500, storage: role === 'teacher' ? TEACHER : H.STUDENT });
       const p = await H.page(ctx);
       try { await p.goto(srv.url + url, { waitUntil: 'load', timeout: 30000 }); } catch (e) { R.fail(`${url}: לא נטען – ${e.message}`); await ctx.close(); continue; }
       await p.waitForTimeout(/nb6/.test(url) ? 2200 : 900);
@@ -45,7 +45,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   }
   // 2. ניווט באתר: כל קטגוריה, כל נושא → תרגול → תשובה נכונה מתקבלת (תלמיד, מחשב + טלפון)
   for (const g of GRADES) for (const width of ARG.quick ? [1280] : [1280, 390]) {
-    const ctx = await H.context(b, { width, mobile: width < 500, touch: width < 500, storage: H.STUDENT });
+    const ctx = await H.context(b, { config: H.EMPTY_CFG, width, mobile: width < 500, touch: width < 500, storage: H.STUDENT });
     const p = await H.page(ctx);
     await p.goto(`${srv.url}/math6.html?grade=${g}`); await p.waitForFunction(() => window.__math6);
     const W = `כיתה ${g} · ${width}px`;
@@ -102,7 +102,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   }
   // 3. המעטפת (nb6): ספרייה → מחברת → חזרה; תלמיד ומורה
   for (const role of ['student', 'teacher']) for (const g of [GRADES[0], GRADES[GRADES.length - 1]]) for (const width of [1280, 390]) {
-    const ctx = await H.context(b, { width, mobile: width < 500, touch: width < 500, storage: role === 'teacher' ? TEACHER : H.STUDENT });
+    const ctx = await H.context(b, { config: H.EMPTY_CFG, width, mobile: width < 500, touch: width < 500, storage: role === 'teacher' ? TEACHER : H.STUDENT });
     const p = await H.page(ctx);
     await p.goto(`${srv.url}/nb6.html?grade=${g}`); await p.waitForTimeout(2500);
     const W = `מחברות כיתה ${g} · ${role === 'teacher' ? 'מורה' : 'תלמיד'} · ${width}px`;

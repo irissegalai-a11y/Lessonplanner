@@ -12,7 +12,7 @@ const TEACHER = { local: { 'math-role': 't', 'math-teacher-key': '3d9bf467' }, s
   const R = H.reporter('הדפסת דפי עבודה (כל הכיתות, כל נושא)');
   const srv = await H.serve(), b = await H.browser();
   for (const g of GRADES) {
-    const ctx = await H.context(b, { width: 1280, storage: TEACHER });
+    const ctx = await H.context(b, { config: H.EMPTY_CFG, width: 1280, storage: TEACHER });
     const p = await H.page(ctx);
     await p.goto(`${srv.url}/math6.html?grade=${g}&print`); await p.waitForTimeout(900);
     await p.evaluate(() => { window.print = () => {}; });
