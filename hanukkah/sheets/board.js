@@ -16,7 +16,7 @@
   const cell = c => c ? `<div style="border:.5mm solid var(--gold2);border-radius:3mm;background:var(--cream);padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1mm;min-height:68mm">
       <div style="display:flex;align-items:center;gap:2mm"><span class="tk-n" style="transform:none">${c[0]}</span><b style="color:var(--navy);font-size:11pt;line-height:1.25">${c[1]}</b></div>
       <div style="font-size:9.5pt;color:var(--muted)">${c[2]}</div>
-      <div style="font-size:9.5pt">רמה: <span class="check"><span>1</span><span>2</span><span>3</span></span></div>
+      <div style="font-size:9.5pt;white-space:nowrap">רמה: <span class="check" style="display:inline-flex;gap:1.5mm"><span>1</span><span>2</span><span>3</span></span></div>
       <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;font-size:9pt"><span>סיימתי: <span class="box" style="min-width:6mm;height:6mm"></span></span>${candle}</div></div>`
     : `<div style="border:.8mm solid var(--gold);border-radius:3mm;background:var(--goldsoft);padding:2.5mm 3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1mm;min-height:68mm">
       ${H.art.hanukkiya({ w: 30, lit: 8 })}<b style="font-family:'Frank Ruhl Libre','Heebo',serif;font-size:13pt;color:var(--navy)">אתגר שמונת הנרות</b>
