@@ -22,7 +22,7 @@ const decode = b => { try { return decodeURIComponent(String(b).replace(/\+/g, '
   // 1. אתר התרגול: כניסה, תרגול, סטטיסטיקה – בלי שם
   {
     const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
-    await p.goto(srv.url + '/math6.html?grade=5'); await p.waitForFunction(() => window.__math6); await p.waitForTimeout(400);
+    await p.goto(srv.url + '/math6.html?grade=5&old'); await p.waitForFunction(() => window.__math6); await p.waitForTimeout(400);
     await p.evaluate(n => { store.name = n; track('תרגול – סיום', 'בדיקה · 3/5'); }, NAME); await p.waitForTimeout(300);
     check('אתר התרגול – דיווח רגיל', ctx.sent);
     // 2. כרטיס יציאה: ציון וסוג שאלה בלבד
@@ -90,7 +90,7 @@ const decode = b => { try { return decodeURIComponent(String(b).replace(/\+/g, '
     await ctx.close();
   }
   // 7. אין שדה "שם מלא" באף דף
-  for (const url of ['/math.html?role', '/math6.html?grade=4', '/coach.html?grade=6&course=fmul', '/geo6.html']) {
+  for (const url of ['/math.html?role', '/math6.html?grade=4&old', '/coach.html?grade=6&course=fmul', '/geo6.html']) {
     const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
     await p.goto(srv.url + url); await p.waitForTimeout(900);
     const html = await p.content();

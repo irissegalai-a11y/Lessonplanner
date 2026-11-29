@@ -21,7 +21,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   R.ok(v1.equals(v2), 'math6.html שונה מ-math6-v2.html (צריך cp)');
   R.ok(/גרסה 12\.10 [א-ת]+/.test(v2.toString()), 'אין חותמת גרסה באתר');
   // 1. כל הדפים: שגיאות, גלילה לרוחב, RTL, קישורים פנימיים
-  const PAGES = ['/index.html', '/math.html?choose', '/privacy.html', '/set-codes.html', '/coach.html?grade=6', '/geo6.html', '/sudoku.html?grade=4', '/euler.html', '/groups.html', '/print6.html', '/hanukkah/index.html', ...GRADES.map(g => `/nb6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}&print`)];
+  const PAGES = ['/index.html', '/math.html?choose', '/privacy.html', '/set-codes.html', '/coach.html?grade=6', '/geo6.html', '/sudoku.html?grade=4', '/euler.html', '/groups.html', '/print6.html', '/hanukkah/index.html', ...GRADES.map(g => `/nb6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}&old`), ...GRADES.map(g => `/math6.html?grade=${g}&print`)];
   const links = new Set();
   for (const role of ['student', 'teacher']) for (const width of [1280, 390]) {
     for (const url of PAGES) {
@@ -47,7 +47,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   for (const g of GRADES) for (const width of ARG.quick ? [1280] : [1280, 390]) {
     const ctx = await H.context(b, { width, mobile: width < 500, touch: width < 500, storage: H.STUDENT });
     const p = await H.page(ctx);
-    await p.goto(`${srv.url}/math6.html?grade=${g}`); await p.waitForFunction(() => window.__math6);
+    await p.goto(`${srv.url}/math6.html?grade=${g}&old`); await p.waitForFunction(() => window.__math6);
     const W = `כיתה ${g} · ${width}px`;
     const cats = await p.evaluate(() => [...document.querySelectorAll('.tcat-one[data-cat]')].map(x => x.dataset.cat));
     R.ok(cats.length >= 4, `${W}: רק ${cats.length} קטגוריות בדף הבית`);

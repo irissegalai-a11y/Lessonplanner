@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '281129a';
+  const SKIN_V = '291129b';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -362,7 +362,8 @@
   }
   function libraryHTML() {
     return `<div class="vhead"><h1>${ic('library')} ספריית המחברות שלי</h1></div>
-      <div class="books">${data.tiles.map(coverHTML).join('')}${hanukkahHTML()}${champHTML()}</div>`;
+      <div class="books">${data.tiles.map(coverHTML).join('')}${hanukkahHTML()}${champHTML()}</div>
+      <p class="verline" data-raw>${esc(data.ver || '')}</p>`;
   }
 
   /* ---------------- מסך 2: מחברת פתוחה ---------------- */

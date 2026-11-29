@@ -28,7 +28,7 @@ const roleState = () => ({
 
   // 1. אחרי הגדרת קודים: סימונים ישנים וזיופים לא נותנים כלום
   for (const [k, v] of Object.entries(LEGACY)) {
-    const { ctx, p } = await open('/math6.html?grade=6', { config: CFG, local: { [k]: v, 'math-role': 't' } });
+    const { ctx, p } = await open('/math6.html?grade=6&old', { config: CFG, local: { [k]: v, 'math-role': 't' } });
     const s = await p.evaluate(roleState);
     R.ok(!s.admin && !s.cred && !s.on, `עם קודים מוגדרים: סימון ישן ${k} עדיין נותן הרשאת מורה/מנהלת`);
     R.ok(k !== 'math-book-key' || !s.book, `עם קודים מוגדרים: סימון החוברות הישן עדיין פותח חוברות`);
@@ -36,14 +36,14 @@ const roleState = () => ({
   }
   {
     const fake = 'a'.repeat(64);
-    const { ctx, p } = await open('/math6.html?grade=6', { config: CFG, local: { 'mic-k-admin': fake, 'mic-k-staff': fake, 'mic-k-book': fake, 'math-role': 't' } });
+    const { ctx, p } = await open('/math6.html?grade=6&old', { config: CFG, local: { 'mic-k-admin': fake, 'mic-k-staff': fake, 'mic-k-book': fake, 'math-role': 't' } });
     const s = await p.evaluate(roleState);
     R.ok(!s.admin && !s.cred && !s.book, 'מפתח מזויף ב-localStorage נותן הרשאה');
     await ctx.close();
   }
   // 2. אימות קודים: כל קוד נותן רק את התפקיד שלו
   {
-    const { ctx, p } = await open('/math6.html?grade=6', { config: CFG });
+    const { ctx, p } = await open('/math6.html?grade=6&old', { config: CFG });
     const r = await p.evaluate(async C => {
       const out = {};
       const A = window.MIC_AUTH;
@@ -73,7 +73,7 @@ const roleState = () => ({
   }
   // 3. מצב תאימות (לפני שהוגדרו קודים): סימון החוברות הישן כבר לא נותן מנהלת/מורה
   {
-    const { ctx, p } = await open('/math6.html?grade=6', { local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
+    const { ctx, p } = await open('/math6.html?grade=6&old', { local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
     const s = await p.evaluate(roleState);
     R.ok(!s.admin && !s.cred && !s.on && !s.tchClass, 'מצב תאימות: סימון החוברות נותן הרשאת מורה/מנהלת');
     R.ok(s.book, 'מצב תאימות: סימון החוברות כבר לא פותח חוברות');
@@ -83,7 +83,7 @@ const roleState = () => ({
     await ctx.close();
   }
   {
-    const { ctx, p } = await open('/math6.html?grade=6', { local: { 'math-teacher-key': LEGACY['math-teacher-key'] } });
+    const { ctx, p } = await open('/math6.html?grade=6&old', { local: { 'math-teacher-key': LEGACY['math-teacher-key'] } });
     const s = await p.evaluate(roleState);
     R.ok(s.admin, 'מצב תאימות: הסימון הישן של המנהלת הפסיק לעבוד (צריך לעבוד עד שמגדירים קודים)');
     await ctx.close();
@@ -103,7 +103,7 @@ const roleState = () => ({
   const direct = [
     ['/math6.html?grade=6&teacher', async p => (await p.$('#tcode')) !== null, 'אזור "קישור מותאם" (?teacher) נפתח לתלמיד בלי קוד'],
     ['/math6.html?grade=6&lp', async p => !(await p.evaluate(() => /בונים שיעור/.test((document.querySelector('.topbar .title') || {}).textContent || ''))), 'בונה השיעורים (?lp) נפתח לתלמיד בלי קוד'],
-    ['/math6.html?grade=6', async p => (await p.$('#tchIn')) !== null && !(await p.$('#tchOut')), 'לתלמיד מוצגים כלי מורה בדף הבית'],
+    ['/math6.html?grade=6&old', async p => (await p.$('#tchIn')) !== null && !(await p.$('#tchOut')), 'לתלמיד מוצגים כלי מורה בדף הבית'],
     ['/nb6.html?grade=6', async p => { await p.waitForTimeout(1500); return !(await p.evaluate(() => /אזור המורה/.test(document.querySelector('nav, .side, aside') ? document.querySelector('nav, .side, aside').textContent : ''))); }, 'אזור המורה מופיע בתפריט לתלמיד']
   ];
   for (const [url, test, msg] of direct) {
@@ -115,7 +115,7 @@ const roleState = () => ({
   R.note('פתוחים בכתובת ישירה גם לתלמיד (בכוונה / בשלב 2): ?print, ?exit, ?succ, ?kefel. אין בהם נתונים או כלי ניהול.');
   // 6. כניסת מורה בממשק: קוד חוברות נדחה, קוד מורות מתקבל, בלי שם חובה
   {
-    const { ctx, p } = await open('/math6.html?grade=6', { config: CFG });
+    const { ctx, p } = await open('/math6.html?grade=6&old', { config: CFG });
     await p.click('#tchIn'); await p.fill('#tchCode', CODES.book); await p.click('#tchOk'); await p.waitForTimeout(800);
     R.ok(await p.evaluate(() => !teacherCred()) && (await p.textContent('#tchErr')).includes('לא נכון'), 'כניסת מורה בממשק: קוד החוברות התקבל');
     await p.fill('#tchCode', CODES.staff); await p.click('#tchOk'); await p.waitForTimeout(900);
@@ -140,7 +140,7 @@ const roleState = () => ({
     // הקובץ שנוצר עובד עם auth.js
     const cfg = Function('window', out + '; return window.MIC_AUTH_CONFIG;')({});
     await ctx.close();
-    const o2 = await open('/math6.html?grade=6', { config: cfg });
+    const o2 = await open('/math6.html?grade=6&old', { config: cfg });
     const role = await o2.p.evaluate(() => MIC_AUTH.verify('dddd-eeee-ffff'));
     R.ok(role === 'staff', `קובץ שנוצר בדף הגדרת הקודים לא עובד באתר (${role})`);
     await o2.ctx.close();
