@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חנוכה מתמטי – תצוגת דפים</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="sheets.css">
+</head>
+<body>
+<main id="print"></main>
+<script src="core.js"></script>
+<script src="sheets/s3-sufganiyot.js"></script>
+<script src="sheets/s7-dreidel-race.js"></script>
+<script src="sheets/s6-hanukkiyot.js"></script>
+<script>
+// ?s=s3&lv=1,2,3&sol=1&bw=1
+(function () {
+  const P = new URLSearchParams(location.search), ids = (P.get('s') || 's3').split(','), lvs = (P.get('lv') || '1,2,3').split(',').map(Number);
+  if (P.get('bw')) document.documentElement.classList.add('bw');
+  const out = [];
+  ids.forEach(id => { const S = HK.SHEETS[id]; if (!S) return; lvs.forEach(lv => { if (!P.get('sol') || P.get('sol') === 'both') out.push(HK.render(S, lv)); if (P.get('sol')) out.push(HK.render(S, lv, { sol: true })); }); });
+  document.getElementById('print').innerHTML = out.join('');
+  document.fonts.ready.then(() => { HK.fit(); document.documentElement.dataset.ready = '1'; });
+})();
+</script>
+</body>
+</html>
