@@ -22,6 +22,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#fbf8f1">
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
 <script>
   // לאן נכנסים: העיצוב החדש (nb6.html). קישור ישיר עם פרמטרים נוספים (משחק, מבדק, הדפסה, # …) – לאתר כמו קודם (math6.html)
   window.siteFor = function (g, p, hash) {
@@ -39,7 +41,8 @@
       if (p.has('role')) localStorage.removeItem('math-role');
       var L = function (k) { return localStorage.getItem(k); };
       // נכנסים ישר רק מי שכבר בחר/ה: תלמיד/הורה או מורה (עם קוד)
-      ok = L('math-book-key') === 'e1050f14' || L('math-teacher-key') === '3d9bf467' || L('math-role') === 's' || (L('math-role') === 't' && L('math-staff-key') === '1a9e025e');
+      var A = window.MIC_AUTH;
+      ok = (A && A.teacherCred()) || L('math-role') === 's';
     } catch (e) { ok = true; }
     // ?role – תמיד מציגים את הבחירה: תלמיד/הורה או מורה
     if (p.has('role')) ok = false;
@@ -212,7 +215,6 @@
 <script>
 // כניסה: תלמיד/הורה או מורה, ואז השם
 (function () {
-  function hash(s) { var x = 0x811c9dc5; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16); }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var roleStep = document.getElementById('roleStep'), gradeStep = document.getElementById('gradeStep');
@@ -233,15 +235,15 @@
     var f = ov.querySelector('input'); if (f) setTimeout(function () { f.focus(); }, 50);
   }
   function student() {
-    modal('<h2>שלום! איך קוראים לך?</h2><div>כתבו <b>שם מלא</b> – שם פרטי ושם משפחה, כדי שהמורה תדע מי תרגל.</div>' +
-      '<input class="rl-in" id="sNm" maxlength="40" autocomplete="off" placeholder="שם פרטי ושם משפחה" value="' + esc(nm0) + '">' +
-      '<div class="rl-err" id="sErr"></div><div class="small" style="font-size:.85rem;color:#5f5a50">השם ובאילו פעילויות עבדתם נשמרים אצל המורה בלבד. לא חובה – אפשר ללחוץ "בלי שם".</div>' +
+    modal('<h2>שלום! איך קוראים לך?</h2><div>אפשר לכתוב <b>שם פרטי</b> – כדי שהאתר יפנה אליך בשם.</div>' +
+      '<input class="rl-in" id="sNm" maxlength="20" autocomplete="off" placeholder="שם פרטי" value="' + esc(nm0) + '">' +
+      '<div class="rl-err" id="sErr"></div><div class="small" style="font-size:.85rem;color:#5f5a50">🔒 השם נשאר רק במכשיר הזה ולא נשלח לשום מקום. לא חובה – אפשר ללחוץ "בלי שם".</div>' +
       '<div class="ct-acts"><button type="button" class="ct-main" id="sOk">כניסה ←</button><button type="button" id="sSkip">בלי שם</button><button type="button" id="sBack">חזרה</button></div>',
       function (ov, close) {
         var inp = ov.querySelector('#sNm');
         ov.querySelector('#sOk').onclick = function () {
           var nm = inp.value.trim().replace(/\s+/g, ' ');
-          if (nm.split(' ').length < 2) { ov.querySelector('#sErr').textContent = 'כתבו גם שם משפחה 🙂'; inp.focus(); return; }
+          if (!nm) { ov.querySelector('#sErr').textContent = 'כתבו שם פרטי, או לחצו "בלי שם" 🙂'; inp.focus(); return; }
           set('math-role', 's'); set('math-name', nm); close(); next();
         };
         ov.querySelector('#sSkip').onclick = function () { set('math-role', 's'); try { sessionStorage.setItem('math-noname', '1'); } catch (e) {} close(); next(); };
@@ -250,9 +252,9 @@
       });
   }
   function teacher() {
-    modal('<h2>👩‍🏫 כניסת מורה</h2><div>כתבו את השם שלכם ואת קוד המורים שקיבלתם מאיריס.</div>' +
-      '<input class="rl-in" id="tNm" maxlength="40" autocomplete="off" placeholder="שם ושם משפחה" value="' + esc(nm0) + '">' +
-      '<input class="rl-in" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="קוד מורים">' +
+    modal('<h2>👩‍🏫 כניסת מורה</h2><div>כתבו את קוד המורים שקיבלתם מאיריס.</div>' +
+      '<input class="rl-in" id="tNm" maxlength="20" autocomplete="off" placeholder="שם פרטי (לא חובה – נשאר רק במכשיר)" value="' + esc(nm0) + '">' +
+      '<input class="rl-in" id="tCode" type="password" autocomplete="off" placeholder="קוד מורים">' +
       '<div class="rl-err" id="tErr"></div>' +
       '<div class="ct-acts"><button type="button" class="ct-main" id="tOk">כניסה ←</button><button type="button" id="tBack">חזרה</button></div>' +
       '<div class="rq-box"><b>אין לכם קוד?</b> שלחו לאיריס מייל קצר, והיא תשלח לכם את הקוד.<div class="ct-acts"><button type="button" id="tReq">✉️ בקשת קוד במייל</button><button type="button" id="tCopy">העתקת הכתובת</button></div><div class="ct-mail" id="tMail" hidden></div><div class="ct-note" id="tNote"></div></div>',
@@ -260,12 +262,14 @@
         var err = function (t) { ov.querySelector('#tErr').textContent = t; };
         ov.querySelector('#tOk').onclick = function () {
           var nm = ov.querySelector('#tNm').value.trim().replace(/\s+/g, ' '), code = ov.querySelector('#tCode').value.trim();
-          if (!nm) { err('כתבו את השם 🙂'); return; }
-          if (hash('staff:' + code) === '1a9e025e') set('math-staff-key', '1a9e025e');
-          else if (hash('math6:' + code) === '3d9bf467') set('math-teacher-key', '3d9bf467');
-          else if (hash('book:' + code) === 'e1050f14') set('math-book-key', 'e1050f14');
-          else { err('הקוד לא נכון.'); return; }
-          set('math-role', 't'); set('math-name', nm); close(); next();
+          var A = window.MIC_AUTH;
+          if (!A) { err('לא הצלחנו לבדוק את הקוד. רעננו את הדף ונסו שוב.'); return; }
+          err('בודקים…');
+          // כניסת מורה: רק קוד המורים או קוד המנהלת. קוד החוברות לא נותן כניסת מורה
+          A.verify(code, ['staff', 'admin']).then(function (r) {
+            if (!r) { err('הקוד לא נכון.'); return; }
+            set('math-role', 't'); A.reset(); if (nm) set('math-name', nm); close(); next();
+          });
         };
         ov.querySelector('#tBack').onclick = close;
         var MAIL = ['iris.segal.ai', 'gmail.com'].join('@');
@@ -292,7 +296,7 @@
   document.getElementById('tchGo').onclick = teacher;
   // ההחלפה בין תלמיד למורה – רק במכשיר שיש בו קוד מורה. תלמידים לא רואים אותה
   var L = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  var isT = L('math-book-key') === 'e1050f14' || L('math-teacher-key') === '3d9bf467' || L('math-staff-key') === '1a9e025e';
+  var A = window.MIC_AUTH, isT = !!A && A.teacherCred();
   document.getElementById('roleSw').hidden = true;
   if (isT && L('math-role') === 't') { document.getElementById('tchSub').textContent = 'מחוברים כמורה – בחרו כיתה'; document.getElementById('tchGo').classList.add('on'); }
 })();
@@ -345,18 +349,17 @@
     ov.innerHTML = `<div class="ct-box pv-box" role="dialog" aria-modal="true" aria-labelledby="pvT" data-raw>
       <h2 id="pvT">🔒 פרטיות – מה נשמר באתר</h2>
       <div class="pv-body">
-        <p><b>מה נשלח למורה:</b></p>
+        <p><b>למה:</b> רק כדי לדעת איך משתמשים באתר (סטטיסטיקה) ולשפר אותו – <b>לא עוקבים אחרי תלמיד מסוים</b>.</p>
+        <p><b>מה נשלח – בלי שם ובלי פרטים מזהים:</b></p>
         <ul>
-          <li>השם שכתבתם בכניסה (לא חובה – אפשר ללחוץ "בלי שם")</li>
-          <li>הכיתה שבחרתם באתר</li>
-          <li>באילו פעילויות עבדתם – שיעורים, תרגולים, משחקים – וכמה זמן</li>
-          <li>מורים שנכנסו עם קוד המורים – השם ובאילו פעילויות השתמשו. כרטיסי יציאה שמורה מריצה בכיתה שלה מוצגים רק על המסך ולא נשלחים</li>
-          <li>אילו דפים הדפסתם או שמרתם</li>
-          <li>בסיום תרגול, מבחן, כרטיס יציאה ובאימון למבחן – כמה תשובות נכונות</li>
-          <li>באימון הכפל – רק מי שהקליד את קוד הכיתה – גם ההתקדמות באימון</li>
+          <li>שכבת הגיל שבחרתם (למשל כיתה ו')</li>
+          <li>באילו נושאים ופעילויות עבדתם – שיעורים, תרגולים, משחקים, קורסים, הדפסות – וכמה זמן</li>
+          <li>בסיום תרגול, מבדק, כרטיס יציאה או שיעור בקורס – הציון (כמה תשובות נכונות). בכרטיס יציאה גם איזה סוג שאלה היה שגוי – לא השאלה ולא התשובה שלכם</li>
+          <li>באימון הכפל – רק מי שהקליד את קוד הכיתה – הציון ואילו עובדות היו קשות, בלי שם</li>
+          <li>מורים שנכנסו עם קוד המורים – רק "מורה", בלי שם</li>
         </ul>
-        <p><b>מה לא נשמר:</b> מייל, טלפון, כתובת, תמונות, וגם לא התשובות עצמן ולא תוצאות המשחקים.</p>
-        <p><b>למה:</b> כדי שהמורה תוכל לעקוב אחרי התרגול ולהתאים את ההוראה.</p>
+        <p><b>מה לא נשלח:</b> שמות, מייל, טלפון, כתובת, תמונות, וגם לא התשובות שכתבתם.</p>
+        <p><b>שם פרטי:</b> אם כתבתם שם – הוא נשאר רק במכשיר הזה, כדי שהאתר יפנה אליכם בשם.</p>
         <p><b>מי רואה:</b> רק המורה איריס סגל. המידע נשמר בחשבון שלה ולא מועבר לאף אחד.</p>
         <p><b>במכשיר עצמו:</b> הדפדפן שומר את ההתקדמות שלכם כדי שתוכלו להמשיך מאיפה שעצרתם. זה נשאר אצלכם ולא נשלח.</p>
         <p><b>מחיקה ושאלות:</b> אפשר לבקש למחוק מידע שנשמר – דרך כפתור "יצירת קשר" בתחתית האתר.</p>

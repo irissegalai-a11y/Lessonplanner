@@ -137,7 +137,7 @@
   // קישור ישיר (ממתחם החנוכה): math6.html?grade=6&cg=hk – רק במצב מורה
   try {
     if (new URLSearchParams(location.search).get('cg') === 'hk') {
-      const go = () => setTimeout(() => { if (ON() && typeof teacherOn === 'function' && teacherOn()) hkHome(); }, 200);
+      const go = () => setTimeout(() => { if (ON() && window.MIC_AUTH && MIC_AUTH.teacherOn()) hkHome(); }, 200);
       if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
     }
   } catch (e) { /* לא חובה */ }

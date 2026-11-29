@@ -4,7 +4,7 @@
    ========================================================= */
 (function () {
   const C = window.COACH = window.COACH || {};
-  const VER = '4.24';
+  const VER = '4.25';
   C.VER = VER;
   // סדר קבוע! המיקום ברשימה נכנס לקוד ההמשך. קורס חדש מוסיפים רק בסוף.
   C.COURSE_IDS = ['equiv', 'dec', 'pct', 'fracop', 'area', 'mult', 'frac', 'fmul', 'fdiv'];
@@ -169,20 +169,21 @@
     clear() { try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('coach:equiv'); } catch (e) { /* לא חובה */ } }
   };
 
-  /* ---------- תפקידים (אותם מפתחות כמו באתר התרגול) ---------- */
-  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  /* ---------- תפקידים – אותו מנגנון כמו באתר התרגול (auth.js). קוד החוברות לא נותן מצב מורה ---------- */
   const URLP = new URLSearchParams(location.search);
-  const irisOk = () => lsGet('math-book-key') === 'e1050f14' || lsGet('math-teacher-key') === '3d9bf467';
-  const staffOn = () => !irisOk() && lsGet('math-role') === 't' && lsGet('math-staff-key') === '1a9e025e';
-  const teacher = () => (irisOk() || staffOn()) && lsGet('math-role') !== 's' && lsGet('math-preview') !== '1';
+  const MA = window.MIC_AUTH;
+  const irisOk = () => !!MA && MA.isAdmin();
+  const staffOn = () => !!MA && MA.isStaff();
+  const teacher = () => !!MA && MA.teacherOn();
 
   /* ---------- דיווח לאתר הבקרה (אותו טופס כמו באתר התרגול) ---------- */
   const TRACK = { form: 'https://docs.google.com/forms/d/e/1FAIpQLScbU-3oB6Sx3hsec4cxoQQUWUfSnuvGH8X7DOKLR5hldhe6CA/formResponse',
     f: { device: 'entry.218291459', grade: 'entry.2065505054', name: 'entry.1804780443', action: 'entry.285567241', detail: 'entry.1501454704' } };
+  // פרטיות (29.11): עמודת השם תמיד ריקה – גם אם מישהו מעביר שם
   function track(name, action, detail) {
     if (!TRACK.form || URLP.has('teacher') || URLP.has('notrack') || irisOk() || staffOn()) return;
     try {
-      const body = new URLSearchParams({ [TRACK.f.device]: 'קורסים v' + VER, [TRACK.f.grade]: URLP.get('grade') || '', [TRACK.f.name]: name || '', [TRACK.f.action]: 'קורס: ' + action, [TRACK.f.detail]: String(detail).slice(0, 200) });
+      const body = new URLSearchParams({ [TRACK.f.device]: 'קורסים v' + VER, [TRACK.f.grade]: URLP.get('grade') || '', [TRACK.f.name]: '', [TRACK.f.action]: 'קורס: ' + action, [TRACK.f.detail]: String(detail).slice(0, 200) });
       fetch(TRACK.form, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
     } catch (e) { /* לא חובה */ }
   }

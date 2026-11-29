@@ -34,6 +34,8 @@ html.embed body { padding-top: 0; }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;600;700&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
 <script>try { if (localStorage.getItem('math-calm') === '1') document.documentElement.classList.add('calm'); } catch (e) {}</script>
 <style>
   * { box-sizing: border-box; }
@@ -2574,19 +2576,17 @@ html.embed body { padding-top: 0; }
     ov.innerHTML = `<div class="ct-box pv-box" role="dialog" aria-modal="true" aria-labelledby="pvT" data-raw>
       <h2 id="pvT">🔒 פרטיות – מה נשמר באתר</h2>
       <div class="pv-body">
-        <p><b>מה נשלח למורה:</b></p>
+        <p><b>למה:</b> רק כדי לדעת איך משתמשים באתר (סטטיסטיקה) ולשפר אותו – <b>לא עוקבים אחרי תלמיד מסוים</b>.</p>
+        <p><b>מה נשלח – בלי שם ובלי פרטים מזהים:</b></p>
         <ul>
-          <li>השם שכתבתם בכניסה (לא חובה – אפשר ללחוץ "בלי שם")</li>
-          <li>הכיתה שבחרתם באתר</li>
-          <li>באילו פעילויות עבדתם – שיעורים, תרגולים, משחקים – וכמה זמן</li>
-          <li>מורים שנכנסו עם קוד המורים – השם ובאילו פעילויות השתמשו. כרטיסי יציאה שמורה מריצה בכיתה שלה מוצגים רק על המסך ולא נשלחים</li>
-          <li>אילו דפים הדפסתם או שמרתם</li>
-          <li>בסיום תרגול, מבחן, כרטיס יציאה ובאימון למבחן – כמה תשובות נכונות</li>
-          <li>באימון הכפל – רק מי שהקליד את קוד הכיתה – גם ההתקדמות באימון</li>
-          <li>בקורסים ללמידה עצמית – השם המלא (נדרש בכל כניסה ולא נשמר במחשב), תוצאות האבחון וההתקדמות ביחידות</li>
+          <li>שכבת הגיל שבחרתם (למשל כיתה ו')</li>
+          <li>באילו נושאים ופעילויות עבדתם – שיעורים, תרגולים, משחקים, קורסים, הדפסות – וכמה זמן</li>
+          <li>בסיום תרגול, מבדק, כרטיס יציאה או שיעור בקורס – הציון (כמה תשובות נכונות). בכרטיס יציאה גם איזה סוג שאלה היה שגוי – לא השאלה ולא התשובה שלכם</li>
+          <li>באימון הכפל – רק מי שהקליד את קוד הכיתה – הציון ואילו עובדות היו קשות, בלי שם</li>
+          <li>מורים שנכנסו עם קוד המורים – רק "מורה", בלי שם</li>
         </ul>
-        <p><b>מה לא נשמר:</b> מייל, טלפון, כתובת, תמונות, וגם לא התשובות עצמן ולא תוצאות המשחקים.</p>
-        <p><b>למה:</b> כדי שהמורה תוכל לעקוב אחרי התרגול ולהתאים את ההוראה.</p>
+        <p><b>מה לא נשלח:</b> שמות, מייל, טלפון, כתובת, תמונות, וגם לא התשובות שכתבתם.</p>
+        <p><b>שם פרטי:</b> אם כתבתם שם – הוא נשאר רק במכשיר הזה, כדי שהאתר יפנה אליכם בשם.</p>
         <p><b>מי רואה:</b> רק המורה איריס סגל. המידע נשמר בחשבון שלה ולא מועבר לאף אחד.</p>
         <p><b>במכשיר עצמו:</b> הדפדפן שומר את ההתקדמות שלכם כדי שתוכלו להמשיך מאיפה שעצרתם. זה נשאר אצלכם ולא נשלח.</p>
         <p><b>מחיקה ושאלות:</b> אפשר לבקש למחוק מידע שנשמר – דרך כפתור "יצירת קשר" בתחתית האתר.</p>
@@ -2729,6 +2729,9 @@ function choiceQ(base, correct, wrongs, keepOrder = false) {
    1. מבנה עשרוני
    ========================================================= */
 const PLACE = ['יחידות', 'עשרות', 'מאות', 'אלפים', 'עשרות אלפים', 'מאות אלפים', 'מיליונים'];
+// ניסוח (29.11): "1 עוגיות" → "עוגייה אחת", "1 עשרות" → "עשרת אחת"
+const ONE = { 'כדורים': 'כדור אחד', 'עוגיות': 'עוגייה אחת', 'יחידות': 'יחידה אחת', 'עשרות': 'עשרת אחת', 'מאות': 'מאה אחת', 'אלפים': 'אלף אחד', 'עשרות אלפים': 'עשרת אלפים אחת', 'מאות אלפים': 'מאת אלפים אחת', 'מיליונים': 'מיליון אחד', 'ברווזים': 'ברווז אחד', 'תרנגולות': 'תרנגולת אחת', 'עמודים': 'עמוד אחד', 'קומות דירות': 'קומת דירות אחת' };
+const n1 = (n, pl, show = x => x) => Number(n) === 1 && ONE[pl] ? ONE[pl] : `${show(n)} ${pl}`;
 
 function genDigitValue(maxLen = 7) {
   for (;;) {
@@ -2764,7 +2767,7 @@ function genCompose() {
   const shown = Math.random() < 0.5 ? parts.slice().sort((a, b) => b.p - a.p) : parts;
   return {
     type: 'num',
-    text: `כתבו את המספר:<br>${shown.map(x => `${M(x.d)} ${PLACE[x.p]}`).join(' + ')}`,
+    text: `כתבו את המספר:<br>${shown.map(x => n1(x.d, PLACE[x.p], M)).join(' + ')}`,
     ans: val,
     hint: 'כתבו כל חלק כמספר (למשל 3 מאות = 300) וחברו. אל תשכחו לכתוב 0 במקומות שחסרים!',
     exp: shown.map(x => M(fmt(x.d * 10 ** x.p))).join(' + ') + ` = ${M(fmt(val))}`,
@@ -3083,7 +3086,7 @@ function genWord() {
 function genBuildings() {
   const e = R(3, 6), f = pick([2, 3, 4]), nA = R(3, 5), nB = nA - R(1, 2);
   const hA = e + nA * f, hB = e + nB * f;
-  const intro = `בכל בניין יש קומת כניסה, ומעליה קומות של דירות.<br>הגובה של קומת הכניסה זהה בכל הבניינים, והגובה של כל קומת דירות זהה בכל הבניינים.<br>בניין עם קומת כניסה ו-${nA} קומות דירות – גובהו ${hA} מ'.<br>בניין עם קומת כניסה ו-${nB} קומות דירות – גובהו ${hB} מ'.<br>`;
+  const intro = `בכל בניין יש קומת כניסה, ומעליה קומות של דירות.<br>הגובה של קומת הכניסה זהה בכל הבניינים, והגובה של כל קומת דירות זהה בכל הבניינים.<br>בניין עם קומת כניסה ו-${nA} קומות דירות – גובהו ${hA} מ'.<br>בניין עם קומת כניסה ו${nB === 1 ? '' : '-'}${n1(nB, 'קומות דירות')} – גובהו ${hB} מ'.<br>`;
   const s1 = { p: `מה ההפרש בין הגבהים של שני הבניינים? ${M(`${hA} - ${hB} =`)}`, a: hA - hB };
   const s2 = { p: `ההפרש הזה הוא הגובה של ${nA - nB} ${nA - nB === 1 ? 'קומת דירות אחת' : 'קומות דירות'}. מה הגובה של קומת דירות אחת?`, a: f };
   const k = R(0, 2);
@@ -3336,11 +3339,11 @@ function genCompareFrac() {
   }
 }
 
-function genFracWord() {
+function genFracWordRaw() {
   const name = pick(['דנה', 'יואב', 'מאיה', 'עומר', 'נועה', 'איתי']);
   const [d1, d2] = twoDens();
   const n1 = R(1, d1 - 1), n2 = R(1, d2 - 1);
-  if (n1 * d2 + n2 * d1 >= d1 * d2 || gcd(n1, d1) > 1 || gcd(n2, d2) > 1) return genFracWord();
+  if (n1 * d2 + n2 * d1 >= d1 * d2 || gcd(n1, d1) > 1 || gcd(n2, d2) > 1) return genFracWordRaw();
   const L = lcm(d1, d2), a = n1 * L / d1, b = n2 * L / d2;
   const remain = Math.random() < 0.5;
   const res = remain ? L - a - b : a + b;
@@ -3361,6 +3364,7 @@ function genFracWord() {
     exp: `${M(`${F(a, L)} + ${F(b, L)} = ${F(a + b, L)}`)}` + (remain ? `. נשאר: ${M(`${F(L, L)} - ${F(a + b, L)} = ${F(res, L)}`)} = ${FX(res, L)}` : ` = ${FX(res, L)}`)
   };
 }
+function genFracWord() { return genderQ(genFracWordRaw()); }
 function genFracOfQty(kind) {
   const [n, d] = properFrac(2, 8), unit = R(2, 12), whole = d * unit, part = n * unit;
   if ((kind || R(1, 2)) === 1) return {
@@ -3641,6 +3645,8 @@ function genEstimateLength() {
     { q: 'מהו <b>בערך</b> המשקל של ילד בכיתה ו\'?', c: '40 ק"ג', w: ["40 גר'", '400 ק"ג', '4 ק"ג'] }
   ];
   const s = pick(sets);
+  // עד כיתה ד' – בלי מספרים עשרוניים (תכנית הלימודים): אותן אפשרויות במספרים שלמים
+  if (GRADE <= 4) { const NO_DEC = { '0.1 ק"מ': '10 ק"מ', '1.8 ק"מ': '18 ק"מ', "1.5 גר'": "15 גר'", '0.5 ליטר': '500 מ"ל' }; s.c = NO_DEC[s.c] || s.c; s.w = s.w.map(x => NO_DEC[x] || x); }
   return choiceQ({ text: s.q, hint: 'דמיינו את החפץ ואת יחידת המידה: כמה גדול 1 ס"מ? 1 מ\'? 1 ק"מ?', exp: `התשובה הסבירה היא ${s.c}.` }, s.c, s.w);
 }
 
@@ -4048,8 +4054,25 @@ function genBakery(kk) {
   };
 }
 const NAMES = ['שירה', 'אורי', 'תמר', 'אלון', 'הילה', 'נועם', 'מאיה'];
+// ניסוח לפי מין (29.11): "מאיה נבחן/ה" → "מאיה נבחנה", "אורי קיבל/ה" → "אורי קיבל" – בשאלות על ילד/ה עם שם
+const G_FEM = new Set(['שירה', 'תמר', 'הילה', 'מאיה', 'דנה', 'נועה', 'רינה', 'הדר', 'ליה', 'יעל', 'אביגיל']);
+const G_FIN = { 'ך': 'כ', 'ן': 'נ', 'ם': 'מ', 'ף': 'פ', 'ץ': 'צ' };
+const G_ALL = ['שירה', 'אורי', 'תמר', 'אלון', 'הילה', 'נועם', 'מאיה', 'דנה', 'יואב', 'עומר', 'נועה', 'איתי', 'רינה'];
+function genderQ(q, name) {
+  if (!q) return q;
+  if (!name) { const all = String(q.text || ''); name = G_ALL.map(n => [n, all.indexOf(n)]).filter(x => x[1] >= 0).sort((x, y) => x[1] - y[1]).map(x => x[0])[0]; }
+  if (!name) return q;
+  const f = G_FEM.has(name);
+  const fix = t => typeof t !== 'string' ? t : t.replace(/([א-ת]+)\/(ה|ת)(?![א-ת])/g, (w, st, e) => {
+    if (st === 'את') return w; // "את/ה" (פנייה לקורא) – לא שייך לשם
+    if (typeof MK_VERBS !== 'undefined' && MK_VERBS[w]) return MK_VERBS[w][f ? 1 : 0];
+    return f ? st.slice(0, -1) + (G_FIN[st.slice(-1)] || st.slice(-1)) + e : st;
+  });
+  const walk = (o, d) => { if (!o || typeof o !== 'object' || d > 3) return o; Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') o[k] = fix(v); else if (v && typeof v === 'object' && typeof v !== 'function') walk(v, d + 1); }); return o; };
+  return walk(q, 0);
+}
 
-function genMeanList(kind) {
+function genMeanListRaw(kind) {
   const name = pick(NAMES);
   const n = R(3, 5);
   const k = kind || R(1, 2);
@@ -4084,8 +4107,9 @@ function genMeanList(kind) {
     };
   }
 }
+function genMeanList(kind) { return genderQ(genMeanListRaw(kind)); }
 
-function genMeanChange(kind) {
+function genMeanChangeRaw(kind) {
   const name = pick(NAMES), n = R(3, 6), k = kind || R(1, 3);
   const up = k === 1 ? true : k === 2 ? false : Math.random() < 0.5;
   const per = R(1, 4), change = n * per;
@@ -4114,8 +4138,9 @@ function genMeanChange(kind) {
     exp: `בקיצור: ${M(`${change} : ${n} = ${per}`)}, והממוצע ${verb} ב-${per}: ${M(`${mean} ${up ? '+' : '-'} ${per} = ${newMean}`)}. (או: סכום חדש ${M(fmt(newSum))}, ו-${M(`${newSum} : ${n} = ${newMean}`)})`
   };
 }
+function genMeanChange(kind) { return genderQ(genMeanChangeRaw(kind)); }
 
-function genMeanAdd() {
+function genMeanAddRaw() {
   const name = pick(NAMES), n = R(3, 5), mean = R(14, 18) * 5;
   const rel = R(0, 2); // 0 גבוה מהממוצע, 1 נמוך, 2 שווה
   const v = rel === 2 ? mean : rel === 0 ? Math.min(100, mean + R(1, 3) * 5) : mean - R(1, 3) * 5;
@@ -4133,8 +4158,9 @@ function genMeanAdd() {
   if (rel === 2) q.traps = [{ c: opts[0], m: `הציון החדש שווה בדיוק לממוצע (${mean}). האם הוא "מושך" למעלה או למטה?` }];
   return q;
 }
+function genMeanAdd() { return genderQ(genMeanAddRaw()); }
 
-function genMeanTarget() {
+function genMeanTargetRaw() {
   const name = pick(NAMES);
   for (;;) {
     const n = R(2, 4), mean = R(14, 18) * 5, d = R(1, 4), target = mean + d;
@@ -4155,6 +4181,7 @@ function genMeanTarget() {
     };
   }
 }
+function genMeanTarget() { return genderQ(genMeanTargetRaw()); }
 
 function genOrderSame(kind) {
   const k = kind || R(1, 4);
@@ -4528,7 +4555,7 @@ const LEVEL_DESC5 = {
 /* =========================================================
    כיתה ו' – ראשוניים ופריקים בסגנון המבדק
    ========================================================= */
-function genPrimeProduct() {
+function genPrimeProductRaw() {
   const name = pick(['רינה', 'יואב', 'מאיה', 'עומר', 'נועה']);
   const [a, b] = shuffle(PRIMES.filter(p => p > 2 && p < 20)).slice(0, 2);
   const sum = Math.random() < 0.4;
@@ -4545,6 +4572,7 @@ function genPrimeProduct() {
   q.choices = ['כן', 'לא']; q.ans = 1;
   return q;
 }
+function genPrimeProduct() { return genderQ(genPrimeProductRaw()); }
 
 /* =========================================================
    כיתה ד' – שאלות נוספות
@@ -4741,7 +4769,7 @@ function genCompose3() {
   const missingZero = [0, 1, 2].some(p => !places.includes(p));
   return {
     type: 'num',
-    text: `כתבו את המספר:<br>${shown.map(x => `${M(x.d)} ${PLACE[x.p]}`).join(' + ')}`,
+    text: `כתבו את המספר:<br>${shown.map(x => n1(x.d, PLACE[x.p], M)).join(' + ')}`,
     ans: val,
     traps: missingZero ? [{ v: Number(parts.slice().sort((a, b) => b.p - a.p).map(x => x.d).join('')), m: 'שכחתם לכתוב 0 במקום שאין בו כלום! האפס שומר מקום.' }] : [],
     steps: shown.map(x => ({ p: `כמה זה ${M(x.d)} ${PLACE[x.p]}?`, a: x.d * 10 ** x.p })).concat([{ p: `עכשיו חברו: ${shown.map(x => M(fmt(x.d * 10 ** x.p))).join(' + ')} =`, a: val }]),
@@ -5177,7 +5205,7 @@ function genCompose2() {
   const missingZero = [0, 1].some(p => !places.includes(p));
   return {
     type: 'num',
-    text: `כתבו את המספר:<br>${shown.map(x => `${M(x.d)} ${PLACE[x.p]}`).join(' + ')}`,
+    text: `כתבו את המספר:<br>${shown.map(x => n1(x.d, PLACE[x.p], M)).join(' + ')}`,
     ans: val,
     traps: missingZero ? [{ v: Number(parts.slice().sort((a, b) => b.p - a.p).map(x => x.d).join('')), m: 'שכחתם לכתוב 0 במקום שאין בו כלום! האפס שומר מקום.' }] : [],
     steps: shown.map(x => ({ p: `כמה זה ${M(x.d)} ${PLACE[x.p]}?`, a: x.d * 10 ** x.p })).concat([{ p: `עכשיו חברו: ${shown.map(x => M(x.d * 10 ** x.p)).join(' + ')} =`, a: val }]),
@@ -5495,7 +5523,7 @@ function genNextEven2() {
   let ans = after ? n + 1 : n - 1;
   while ((ans % 2 === 0) !== even) ans += after ? 1 : -1;
   return {
-    type: 'num', text: `מהו המספר ה<b>${even ? 'זוגי' : 'אי-זוגי'}</b> שבא ${after ? '<b>אחרי</b>' : '<b>לפני</b>'} ${M(n)}?`, ans,
+    type: 'num', text: `מהו המספר <b>ה${even ? 'זוגי' : 'אי-זוגי'}</b> שבא ${after ? '<b>אחרי</b>' : '<b>לפני</b>'} ${M(n)}?`, ans,
     traps: [{ v: after ? n + 1 : n - 1, m: `${after ? n + 1 : n - 1} הוא ${(n + (after ? 1 : -1)) % 2 ? 'אי-זוגי' : 'זוגי'}. חפשו מספר ${even ? 'זוגי' : 'אי-זוגי'}.` }].filter(t => t.v !== ans),
     hint: 'זוגי – נגמר ב-0, 2, 4, 6, 8. אי-זוגי – נגמר ב-1, 3, 5, 7, 9.',
     exp: `${M(ans)} – ספרת היחידות ${ans % 10}, ולכן הוא ${even ? 'זוגי' : 'אי-זוגי'}.`
@@ -6221,10 +6249,10 @@ function genWord1(lv = 1) {
   const max = lv === 1 ? 10 : 20;
   if (Math.random() < 0.5) {
     const a = R(1, max - 2), b = R(1, Math.min(9, max - a));
-    return { type: 'num', unit: 'כדורים', text: `לנועה יש ${a} כדורים. אבא נתן לה עוד ${b} כדורים. כמה כדורים יש לנועה עכשיו?`, ans: a + b, traps: [{ v: Math.abs(a - b), m: 'חיסרתם. אבא <b>נתן עוד</b> – מוסיפים.' }].filter(t => t.v !== a + b), hint: 'קיבלה עוד – מחברים.', exp: `${M(`${a} + ${b} = ${a + b}`)}` };
+    return { type: 'num', unit: 'כדורים', text: `לנועה יש ${n1(a, 'כדורים')}. אבא נתן לה עוד ${n1(b, 'כדורים')}. כמה כדורים יש לנועה עכשיו?`, ans: a + b, traps: [{ v: Math.abs(a - b), m: 'חיסרתם. אבא <b>נתן עוד</b> – מוסיפים.' }].filter(t => t.v !== a + b), hint: 'קיבלה עוד – מחברים.', exp: `${M(`${a} + ${b} = ${a + b}`)}` };
   }
   const a = R(3, max), b = R(1, Math.min(9, a - 1));
-  return { type: 'num', unit: 'עוגיות', text: `על הצלחת היו ${a} עוגיות. דני אכל ${b} עוגיות. כמה עוגיות נשארו?`, ans: a - b, traps: [{ v: a + b, m: 'חיברתם. דני <b>אכל</b> – נשארו פחות.' }], hint: 'אכל – מורידים.', exp: `${M(`${a} - ${b} = ${a - b}`)}` };
+  return { type: 'num', unit: 'עוגיות', text: `על הצלחת היו ${n1(a, 'עוגיות')}. דני אכל ${n1(b, 'עוגיות')}. כמה עוגיות נשארו?`, ans: a - b, traps: [{ v: a + b, m: 'חיברתם. דני <b>אכל</b> – נשארו פחות.' }], hint: 'אכל – מורידים.', exp: `${M(`${a} - ${b} = ${a - b}`)}` };
 }
 
 /* ---------- כיתה א': מספרים עד 100 ---------- */
@@ -6233,7 +6261,7 @@ function gen100(lv = 1) {
   if (lv === 1) {
     const k = R(0, 2);
     if (k === 0) return { type: 'num', text: 'כמה יש? (מוט ארוך = 10, קובייה = 1)', fig: b10fig(T, U), ans: a, traps: [{ v: T + U, m: 'כל מוט ארוך הוא <b>עשר</b>, לא אחד.' }].filter(t => t.v !== a), hint: 'סופרים את המוטות בעשרות: 10, 20, 30… ואז מוסיפים את הקוביות.', exp: `${T} עשרות ו-${U} יחידות = ${a}` };
-    if (k === 1) return { type: 'num', text: `כתבו את המספר: ${T} עשרות ו-${U} יחידות`, ans: a, traps: [{ v: U * 10 + T, m: 'קודם העשרות, אחר כך היחידות.' }].filter(t => t.v !== a), hint: `${T} עשרות = ${T * 10}. ועוד ${U}.`, exp: `${M(`${T * 10} + ${U} = ${a}`)}` };
+    if (k === 1) return { type: 'num', text: `כתבו את המספר: ${n1(T, 'עשרות')} ו${U === 1 ? '' : '-'}${n1(U, 'יחידות')}`, ans: a, traps: [{ v: U * 10 + T, m: 'קודם העשרות, אחר כך היחידות.' }].filter(t => t.v !== a), hint: `${T} עשרות = ${T * 10}. ועוד ${U}.`, exp: `${M(`${T * 10} + ${U} = ${a}`)}` };
     const s0 = R(1, 5) * 10, miss = R(1, 3), seq = [0, 1, 2, 3, 4].map(i => s0 + 10 * i);
     return { type: 'num', text: `סופרים בעשרות. איזה מספר חסר? ${M(seq.map((x, i) => i === miss ? '?' : x).join(', '))}`, ans: seq[miss], hint: 'כל פעם מוסיפים 10.', exp: M(seq.join(', ')) };
   }
@@ -13481,8 +13509,8 @@ window.addEventListener('pagehide', () => actEnd());
 function trackSend(action, detail, beacon) {
   if (!TRACK.form || URLP.has('teacher') || irisOk() || EXIT_OPEN || EMBED) return;
   try {
-    const nm0 = (typeof store !== 'undefined' && store.name) || '';
-    const nm = staffOn() ? `מורה: ${nm0 || 'ללא שם'}` : nm0;
+    // פרטיות (29.11, איריס): לא נשלח שם. בעמודת השם רק התפקיד – "מורה" או ריק (תלמיד)
+    const nm = staffOn() ? 'מורה' : '';
     // בעמודה שהייתה פעם "מכשיר" נשלחת רק גרסת האתר – כדי לזהות מכשירים שעובדים עם גרסה ישנה
     const ver = ((document.querySelector('.ver') || {}).textContent || '').replace(/^[\s·]*גרסה\s*/, '').trim();
     const body = new URLSearchParams({ [TRACK.f.device]: ver ? 'v' + ver : '', [TRACK.f.grade]: String(GRADE), [TRACK.f.name]: nm, [TRACK.f.action]: action, [TRACK.f.detail]: String(detail).slice(0, 200) });
@@ -13571,7 +13599,7 @@ function home() {
     <div class="tools"><span></span><span class="toollinks"><button class="ghost" id="calmBtn" aria-pressed="${calm}">${calm ? 'תצוגה רגילה' : 'תצוגה נגישה'}</button><button class="ghost" id="fontBtn" title="שינוי גודל הכתב" aria-label="שינוי גודל הכתב">א+<span class="fb-l"> גודל כתב</span></button>${teacherCred() ? '' : '<button class="ghost tch-in" id="tchIn">כניסת מורה</button>'}</span></div>
     </header>
     ${NEUTRAL ? `<div class="subtitle">${SUBTITLE}</div>` : ''}
-    ${NEUTRAL ? '' : `<div class="gbar"><span class="gname"><b>${GRADE_NAME[GRADE]}</b></span><a class="gswitch" href="math.html?choose">${ic('retry')}<span>החלפת כיתה</span></a>${SEM_ON ? `<span class="semsw" role="group" aria-label="מחצית הלימוד">מחצית: <button type="button" class="semx${SEM === 1 ? ' on' : ''}" data-sem="1">א׳</button><button type="button" class="semx${SEM === 2 ? ' on' : ''}" data-sem="2">ב׳</button></span>` : ''}${nameRow}${name ? `<button type="button" class="gme" id="nmEdit" title="שינוי השם">👋 ${esc(name)} ✎</button>` : ''}${teacherOn() ? '<span class="tch-btns"><button type="button" class="pvw-btn" id="guideBtn">❓ איך משתמשים?</button><button type="button" class="pvw-btn" id="pvwOn">👀 מעבר לתצוגת תלמיד</button></span>' : teacherCred() ? '<div class="pvw-bar">👀 את/ה רואה את האתר כמו תלמיד/ה <button type="button" class="pvw-btn" id="pvwOff">חזרה לתצוגת מורה</button></div>' : ''}</div>`}
+    ${NEUTRAL ? '' : `<div class="gbar"><span class="gname"><b>${GRADE_NAME[GRADE]}</b></span><a class="gswitch" href="math.html?choose">${ic('retry')}<span>החלפת כיתה</span></a>${SEM_ON ? `<span class="semsw" role="group" aria-label="מחצית הלימוד">מחצית: <button type="button" class="semx${SEM === 1 ? ' on' : ''}" data-sem="1">א׳</button><button type="button" class="semx${SEM === 2 ? ' on' : ''}" data-sem="2">ב׳</button></span>` : ''}${nameRow}${name ? `<button type="button" class="gme" id="nmEdit" title="שינוי השם">👋 ${esc(name)} ✎</button>` : ''}${teacherOn() ? '<span class="tch-btns"><button type="button" class="pvw-btn" id="guideBtn">❓ איך משתמשים?</button><button type="button" class="pvw-btn" id="pvwOn">👀 מעבר לתצוגת תלמיד</button><button type="button" class="pvw-btn" id="tchOut" title="מוחק את קוד המורה מהמכשיר הזה (למחשב משותף)">🔓 יציאה</button></span>' : teacherCred() ? '<div class="pvw-bar">👀 את/ה רואה את האתר כמו תלמיד/ה <button type="button" class="pvw-btn" id="pvwOff">חזרה לתצוגת מורה</button></div>' : ''}</div>`}
     ${PRESET ? `<div class="card banner today">
       <div><div class="today-k">הוכן בשבילך</div><div class="today-t">${presetLabel(PRESET)}${PRESET.count && PRESET.topic && !PRESET.topic.startsWith('test') ? ` · ${PRESET.count} שאלות` : ''}</div></div>
       <button id="presetGo">התחילו ←</button>
@@ -13860,6 +13888,8 @@ function home() {
   if ($('magGo')) $('magGo').onclick = () => magHome('learn');
   if ($('grwGo')) $('grwGo').onclick = () => grwHome('learn');
   if ($('pvwOn')) $('pvwOn').onclick = () => setPreview(true);
+  // יציאה מכניסת המורה – למחשב משותף בכיתה (מוחק את הקוד מהמכשיר, לא משנה התקדמות)
+  if ($('tchOut')) $('tchOut').onclick = () => { MA.signOut(); try { localStorage.setItem('math-role', 's'); localStorage.removeItem('math-preview'); } catch (e) { /* לא חובה */ } document.documentElement.classList.remove('tch'); homeTab = 'practice'; home(); };
   if ($('guideBtn')) $('guideBtn').onclick = guideHome;
   app.querySelectorAll('.semx').forEach(b => b.onclick = () => { const n = b.dataset.sem; try { localStorage.setItem('math-sem', n); } catch (e) { /* לא חובה */ } const u = new URL(location.href); u.searchParams.set('sem', n); location.href = u.toString(); });
   if ($('pvwOff')) $('pvwOff').onclick = () => setPreview(false);
@@ -14073,7 +14103,7 @@ function topicCatsHTML() {
   catOpenNow = open;
   // אריחי קטגוריות → לחיצה פותחת רק את הקטגוריה
   return `<div class="tcat-tiles${groups.length === 9 ? ' tcat-9' : ''}"${open ? ' hidden' : ''}>${groups.map(g => `<button type="button" class="tcat-tile" style="--c:${g.c.color}" onclick="catShow('${g.c.id}')">
-            <span class="tt-i">${g.c.icon}</span><span class="tt-nm">${g.c.name}</span><span class="tt-n">${cnt(g)} נושאים${g.tools.length ? ` · ${g.tools.length} כלי המחשה` : ''}</span>
+            <span class="tt-i">${g.c.icon}</span><span class="tt-nm">${g.c.name}</span><span class="tt-n">${cnt(g) === 1 ? 'נושא אחד' : cnt(g) + ' נושאים'}${g.tools.length ? ` · ${g.tools.length === 1 ? 'כלי המחשה אחד' : g.tools.length + ' כלי המחשה'}` : ''}</span>
             <span class="mbar"><span style="width:${avg(g)}%"></span></span>${tileNote(g)}</button>`).join('')}</div>
           ${groups.map(g => `<section class="tcat tcat-one" data-cat="${g.c.id}" style="--c:${g.c.color}"${g.c.id === open ? '' : ' hidden'}>
             <div class="tcat-top"><button type="button" class="secondary tcat-back" onclick="catShow('')">→ כל הקטגוריות</button></div>
@@ -25371,28 +25401,28 @@ function exitLinkDialog(kind, id, name) {
   ov.querySelector('#exNo').onclick = close;
 }
 function exitAfterSummary(s, correct, n) {
-  const wrong = s.results.filter(r => !r.ok).map(r => { const d = document.createElement('div'); d.innerHTML = r.q.text; return d.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + ` (ענה/תה: ${r.a && r.a.raw != null ? r.a.raw : '—'})`; });
+  // פרטיות (29.11, איריס): רק סוג השאלה שהייתה שגויה (רמה), בלי נוסח השאלה ובלי התשובה של התלמיד
+  const wrong = s.results.map((r, i) => r.ok ? null : 'רמה ' + (r.q.lv || i + 1)).filter(Boolean);
   exitReportBox(TOPIC[s.exit].name, correct, n, wrong);
 }
-// שליחת תוצאת כרטיס היציאה למורה (שם, כיתה וקוד כיתה – פעם אחת)
+// שליחת תוצאת כרטיס היציאה (קוד כיתה – פעם אחת). נשלחים רק: שכבה, נושא, ציון וסוגי השאלות השגויות – בלי שם
 function exitReportBox(topicName, correct, n, wrong) {
   const box = document.createElement('div');
   box.className = 'card exit-box';
   if (EXIT_OPEN || staffOn()) { box.innerHTML = '📋 התוצאה מוצגת רק כאן, על המסך – היא לא נשלחת לשום מקום.'; app.querySelector('.card').after(box); return; }
   const send = () => kfReport({ minutes: '', mastered: `כרטיס יציאה · ${GRADE_NAME[GRADE]} · ${topicName}`, score: `${correct}/${n}`, mistakes: wrong.join(' | ') });
-  if (kf.report) { send(); box.innerHTML = `📤 התוצאה נשלחה למורה · בשם: <b>${esc(kf.name)}</b>, כיתה ${esc(kf.klass)}`; }
+  if (kf.report) { send(); box.innerHTML = '📤 הציון נשלח לסטטיסטיקה של הכיתה – <b>בלי שם</b> ובלי התשובות שלך.'; }
   else {
-    box.innerHTML = `<div class="small"><b>👩‍🏫 רוצים לשלוח את התוצאה למורה?</b> הקלידו שם, כיתה וקוד כיתה (פעם אחת בלבד).</div>
-      <div class="kf-join"><input id="exName" class="tinput" placeholder="שם ושם משפחה" value="${esc(kf.name || store.name || '')}"><input id="exKlass" class="tinput" placeholder="כיתה (למשל ו1)" value="${esc(kf.klass || '')}"><input id="exCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="exJoin">שליחה למורה</button></div>
+    box.innerHTML = `<div class="small"><b>👩‍🏫 קיבלתם מהמורה קוד כיתה?</b> אפשר לשלוח את הציון לסטטיסטיקה של הכיתה – <b>בלי שם</b> ובלי התשובות שלכם.</div>
+      <div class="kf-join"><input id="exCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="exJoin">שליחה</button></div>
       <div class="small" id="exMsg"></div>`;
   }
   app.querySelector('.card').after(box);
   if ($('exJoin')) $('exJoin').onclick = () => {
-    const name = $('exName').value.trim(), klass = $('exKlass').value.trim(), code = $('exCode').value.trim();
-    if (!name || !klass) { $('exMsg').textContent = 'כתבו שם וכיתה 🙂'; return; }
+    const code = $('exCode').value.trim();
     if (codeHash('kefel:' + code) !== KF_CLASS_HASH) { $('exMsg').textContent = 'הקוד לא נכון. בדקו עם המורה.'; return; }
-    Object.assign(kf, { name, klass, report: true }); kfSave(); send();
-    box.innerHTML = `📤 התוצאה נשלחה למורה · בשם: <b>${esc(name)}</b>, כיתה ${esc(klass)}`;
+    Object.assign(kf, { name: '', klass: '', report: true }); kfSave(); send();
+    box.innerHTML = '📤 הציון נשלח לסטטיסטיקה של הכיתה – <b>בלי שם</b> ובלי התשובות שלך.';
   };
 }
 // כרטיס יציאה בשרטוט / במרובעים: 3 שאלות (קלה, בינונית, מאתגרת), ניסיון אחד לכל שאלה, בלי רמזים
@@ -25901,7 +25931,7 @@ function printBuilder() {
         <h2>📚 חוברת לפי נושאים</h2>
         <div id="bklock"${bookOk() ? ' hidden' : ''}>
           <p>🔒 החוברות פתוחות רק עם קוד.</p>
-          <span class="bkcoderow"><input id="bkpass" class="tinput" type="password" inputmode="numeric" placeholder="קוד" autocomplete="off"><button class="secondary" id="bkopen">פתיחה</button></span>
+          <span class="bkcoderow"><input id="bkpass" class="tinput" type="password" placeholder="קוד" autocomplete="off"><button class="secondary" id="bkopen">פתיחה</button></span>
           <p class="muted small" id="bklmsg"></p>
         </div>
         <div id="bkbody"${bookOk() ? '' : ' hidden'}>
@@ -26194,9 +26224,13 @@ function printBuilder() {
   const bk = URLP.get('book');
   const bkUrl = () => { if (bk && bookDecode(bk.toUpperCase())) { $('bkcode').value = bk.toUpperCase(); renderBooklet(bk.toUpperCase()); } };
   const bkTry = () => {
-    if (codeHash('book:' + $('bkpass').value.trim()) !== BOOK_HASH) { $('bklmsg').textContent = 'הקוד לא נכון.'; return; }
-    try { localStorage.setItem('math-book-key', BOOK_HASH); } catch (e) { /* לא חובה */ }
-    $('bklock').hidden = true; $('bkbody').hidden = false; bkUrl();
+    $('bklmsg').textContent = 'בודקים…';
+    MA.verify($('bkpass').value, ['book', 'staff', 'admin']).then(r => {
+      // קוד מורים/מנהלת פותח חוברות רק כשנבחר תפקיד מורה; אחרת – רק קוד החוברות
+      if (!r || !bookOk()) { $('bklmsg').textContent = 'הקוד לא נכון.'; return; }
+      $('bklmsg').textContent = '';
+      $('bklock').hidden = true; $('bkbody').hidden = false; bkUrl();
+    });
   };
   $('bkopen').onclick = bkTry;
   $('bkpass').onkeydown = e => { if (e.key === 'Enter') bkTry(); };
@@ -26266,13 +26300,15 @@ function wsGate(fn) {
   const vis = document.querySelector('.pk-card:not([hidden])');
   if (vis && !vis.contains(box)) { box = document.createElement('div'); box.className = 'wsgate-msg'; vis.appendChild(box); }
   box.innerHTML = `<span class="wslock">🔒 היום כבר נוצרו ${WS_PER_DAY} דפי עבודה במכשיר הזה. מחר אפשר ליצור עוד – או להקליד קוד.
-    <span class="bkcoderow"><input id="wspass" class="tinput" type="password" inputmode="numeric" placeholder="קוד" autocomplete="off"><button class="secondary" type="button" id="wsopen">פתיחה</button></span>
+    <span class="bkcoderow"><input id="wspass" class="tinput" type="password" placeholder="קוד" autocomplete="off"><button class="secondary" type="button" id="wsopen">פתיחה</button></span>
     <span id="wslmsg"></span></span>`;
   const go = () => {
-    if (codeHash('book:' + $('wspass').value.trim()) !== BOOK_HASH) { $('wslmsg').textContent = 'הקוד לא נכון.'; return; }
-    try { localStorage.setItem('math-book-key', BOOK_HASH); } catch (e) { /* לא חובה */ }
-    box.textContent = '';
-    fn();
+    $('wslmsg').textContent = 'בודקים…';
+    MA.verify($('wspass').value, ['book']).then(r => {
+      if (r !== 'book') { $('wslmsg').textContent = 'הקוד לא נכון.'; return; }
+      box.textContent = '';
+      fn();
+    });
   };
   $('wsopen').onclick = go;
   $('wspass').onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -26281,14 +26317,17 @@ function wsGate(fn) {
 // קוד המורים (אחד לכל המורות) – גם הוא נשמר רק כ"טביעת אצבע"
 var STAFF_HASH = '1a9e025e';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-// איריס: קוד המורה או קוד החוברות – לא נשלחים נתונים מהמכשיר
-function irisOk() { return lsGet('math-book-key') === BOOK_HASH || lsGet('math-teacher-key') === '3d9bf467'; }
+// הרשאות – מנגנון אחד משותף לכל הדפים (auth.js). שלושה תפקידים נפרדים:
+// מנהלת (איריס) · מורה עם קוד המורים · קוד החוברות (רק חוברות והדפסה – לא מורה ולא מנהלת)
+const MA = window.MIC_AUTH || { isAdmin: () => false, isStaff: () => false, teacherCred: () => false, teacherOn: () => false, bookOk: () => false, verify: () => Promise.resolve(null), signOut() {}, reset() {} };
+// איריס (מנהלת האתר) – לא נשלחים נתונים מהמכשיר
+function irisOk() { return MA.isAdmin(); }
 // מורה אחרת שהקלידה את קוד המורים
-function staffOn() { return !irisOk() && lsGet('math-role') === 't' && lsGet('math-staff-key') === STAFF_HASH; }
+function staffOn() { return MA.isStaff(); }
 // יש במכשיר קוד מורה (של איריס או קוד המורים)
-function teacherCred() { return irisOk() || staffOn(); }
+function teacherCred() { return MA.teacherCred(); }
 // מורה רואה את אתר המורים – אלא אם בחר/ה "תלמיד/הורה" או עבר/ה ל"תצוגת תלמיד"
-function teacherOn() { return teacherCred() && lsGet('math-role') !== 's' && lsGet('math-preview') !== '1'; }
+function teacherOn() { return MA.teacherOn(); }
 // מדריך קצר למורה: מה יש באתר, ואיך עושים את הדברים הנפוצים – כל כרטיס פותח את הכלי
 function guideHome() {
   stopRace(); stopMemory(); stopJeoTimer(); state = null; lessonView = null; navPush('guide');
@@ -26316,8 +26355,8 @@ function guideHome() {
 }
 function setPreview(on) { try { if (on) localStorage.setItem('math-preview', '1'); else { localStorage.removeItem('math-preview'); localStorage.setItem('math-role', 't'); } } catch (e) { /* לא חובה */ } homeTab = 'practice'; home(); }
 function roleOk() { return teacherCred() || lsGet('math-role') === 's'; }
-// חוברות והדפסה בלי הגבלה – לאיריס ולמורות
-function bookOk() { return teacherOn(); }
+// חוברות והדפסה בלי הגבלה – לאיריס, למורות ולמי שהקליד את קוד החוברות
+function bookOk() { return MA.bookOk(); }
 const BOOK_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function bookSeed() { let s = ''; for (let i = 0; i < 5; i++) s += BOOK_ABC[Math.floor(Math.random() * 32)]; return s; }
 function bookEncode(counts, seed) { return `${GRADE}-${counts.map(n => BOOK_COUNTS.indexOf(n)).join('')}-${seed}`; }
@@ -26510,7 +26549,7 @@ function kfLoad(op) {
   try { kf = JSON.parse(localStorage.getItem(kfStoreKey())) || {}; } catch (e) { kf = {}; }
   kf.facts = kf.facts || {};
   // מי שכבר התחבר לכיתה באימון הכפל – מחובר גם באימון החילוק
-  if (op === 'div' && !kf.report) { try { const m = JSON.parse(localStorage.getItem(KF_KEY)) || {}; if (m.report) Object.assign(kf, { name: m.name, klass: m.klass, report: true }); } catch (e) { /* לא חובה */ } }
+  if (op === 'div' && !kf.report) { try { const m = JSON.parse(localStorage.getItem(KF_KEY)) || {}; if (m.report) Object.assign(kf, { name: '', klass: '', report: true }); } catch (e) { /* לא חובה */ } }
 }
 function kfPeek(op) {
   let d = {}; try { d = JSON.parse(localStorage.getItem(kfStoreKey(op))) || {}; } catch (e) { /* לא חובה */ }
@@ -26523,24 +26562,28 @@ const kfId = (a, b) => `${Math.min(a, b)}x${Math.max(a, b)}`;
 const kfFact = (a, b) => (kf.facts[kfId(a, b)] = kf.facts[kfId(a, b)] || { box: 0, due: 0, right: 0, wrong: 0 });
 function kfReport(data) {
   if (!kf.report) return;
-  kf.outbox = (kf.outbox || []).concat([{ name: kf.name, klass: kf.klass, ...data }]).slice(-30);
+  // פרטיות (29.11, איריס): בלי שם ובלי כיתה – רק שכבת הגיל
+  kf.outbox = (kf.outbox || []).concat([{ ...data, name: '', klass: GRADE_NAME[GRADE] || '' }]).slice(-30);
   kfSave();
   kfFlush();
 }
 function kfFlush() {
   if (navigator.onLine === false) return;
-  const items = (kf.outbox || []).slice();
-  kf.outbox = []; kfSave();
-  items.forEach(item => {
+  // גם דיווחים ישנים שחיכו בתור (מלפני 29.11) נשלחים בלי שם, בלי כיתה ובלי נוסח שאלות/תשובות
+  const items = (kf.outbox || []).map(it => ({ ...it, name: '', klass: GRADE_NAME[GRADE] || '', mistakes: /ענה\/תה|\(/.test(String(it.mistakes || '')) ? '' : it.mistakes }));
+  kf.outbox = []; kf.name = ''; kf.klass = ''; kfSave();
+  items.forEach((item, ii) => {
     // שליחה בכתובת (GET) – אותה דרך כמו קישור שמולא מראש
     const q = new URLSearchParams();
     Object.entries(KF_FIELDS).forEach(([k, e]) => q.append(e, item[k] == null ? '' : String(item[k])));
     q.append('submit', 'Submit');
     // שליחה כמו טופס רגיל, לתוך מסגרת נסתרת (הדרך הוותיקה והאמינה לשלוח לגוגל פורמס מאתר)
-    let sink = document.getElementById('kfSink');
-    if (!sink) { sink = document.createElement('iframe'); sink.name = sink.id = 'kfSink'; sink.style.display = 'none'; document.body.appendChild(sink); }
+    // מסגרת נפרדת לכל דיווח – כשכמה דיווחים נשלחים יחד (תור שחיכה), שליחה למסגרת אחת ביטלה את הקודמים
+    const sinkId = 'kfSink' + Date.now().toString(36) + ii;
+    const sink = document.createElement('iframe'); sink.name = sink.id = sinkId; sink.style.display = 'none'; document.body.appendChild(sink);
+    setTimeout(() => sink.remove(), 15000);
     const form = document.createElement('form');
-    form.method = 'POST'; form.action = KF_FORM; form.target = 'kfSink'; form.style.display = 'none';
+    form.method = 'POST'; form.action = KF_FORM; form.target = sinkId; form.style.display = 'none';
     q.forEach((v, k) => { const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = k; inp.value = v; form.appendChild(inp); });
     document.body.appendChild(form);
     try { HTMLFormElement.prototype.submit.call(form); } catch (e) { /* לא חוסם את האימון */ }
@@ -26598,9 +26641,9 @@ function kfHome(op) {
       <div class="kf-legend"><span class="kf-c3">שולט</span><span class="kf-c1">בתהליך</span><span class="kf-c0">עוד לא</span></div>
     </div>
     <div class="card kf-class">
-      ${kf.report ? `<div>👩‍🏫 <b>מחובר לכיתה</b> – התוצאות של האימונים נשלחות למורה. שם: <b>${esc(kf.name)}</b> · כיתה: <b>${esc(kf.klass)}</b> <button class="linkish" id="kfEdit">שינוי</button></div>`
-      : `<div class="small"><b>👩‍🏫 קיבלתם מהמורה קוד כיתה?</b> הקלידו אותו כאן פעם אחת, והתוצאות של האימונים יישלחו למורה.</div>
-        <div class="kf-join"><input id="kfName" class="tinput" placeholder="שם ושם משפחה" value="${esc(kf.name || store.name || '')}"><input id="kfKlass" class="tinput" placeholder="כיתה (למשל ו1)" value="${esc(kf.klass || '')}"><input id="kfCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="kfJoin">חיבור</button></div>
+      ${kf.report ? `<div>👩‍🏫 <b>מחובר לכיתה</b> – הציונים של האימונים נשלחים לסטטיסטיקה של הכיתה, <b>בלי שם</b>. <button class="linkish" id="kfEdit">הפסקת השליחה</button></div>`
+      : `<div class="small"><b>👩‍🏫 קיבלתם מהמורה קוד כיתה?</b> הקלידו אותו כאן פעם אחת, והציונים של האימונים יישלחו לסטטיסטיקה של הכיתה – <b>בלי שם</b>.</div>
+        <div class="kf-join"><input id="kfCode" class="tinput" placeholder="קוד כיתה" inputmode="numeric" autocomplete="off"><button class="secondary" id="kfJoin">חיבור</button></div>
         <div class="small" id="kfJoinMsg"></div>`}
     </div>`;
   $('kfBack').onclick = home;
@@ -26610,10 +26653,9 @@ function kfHome(op) {
   $('kfLearn').onclick = () => startLesson('times');
   if ($('kfEdit')) $('kfEdit').onclick = () => { kf.report = false; kfSave(); kfHome(); };
   if ($('kfJoin')) $('kfJoin').onclick = () => {
-    const name = $('kfName').value.trim(), klass = $('kfKlass').value.trim(), code = $('kfCode').value.trim();
-    if (!name || !klass) { $('kfJoinMsg').textContent = 'כתבו שם וכיתה 🙂'; return; }
+    const code = $('kfCode').value.trim();
     if (codeHash('kefel:' + code) !== KF_CLASS_HASH) { $('kfJoinMsg').textContent = 'הקוד לא נכון. בדקו עם המורה.'; return; }
-    Object.assign(kf, { name, klass, report: true }); kfSave(); kfHome();
+    Object.assign(kf, { name: '', klass: '', report: true }); kfSave(); kfHome();
   };
   if ((kf.outbox || []).length) kfFlush();
   window.scrollTo(0, 0);
@@ -26776,7 +26818,7 @@ function kfDone() {
         : `<p>✅ נכון: <b>${kz.right}</b> · ✘ לא נכון: <b>${kz.wrong}</b></p>
            <p>🗺️ בשליטה: <b>${m}</b> מתוך 36${kz.newGreen ? ` · <b>+${kz.newGreen}</b> חדשות היום 🎉` : ''}</p>
            ${kz.mode === 'place' ? '<p>מעכשיו – כל יום אימון של כ-5 דקות. נתחיל מהעובדות שעוד לא בשליטה.</p>' : `<p>🔥 ימי אימון ברצף: <b>${kf.streak}</b>. נתראה מחר!</p>`}`}
-      ${sent ? `<p class="small muted">📤 התוצאות נשלחו למורה (${esc(kf.name)}, ${esc(kf.klass)}).</p>` : ''}
+      ${sent ? '<p class="small muted">📤 הציון נשלח לסטטיסטיקה של הכיתה – בלי שם.</p>' : ''}
       <div class="actions" style="justify-content:center">
         ${kz.mode === 'chal' ? '<button id="kfAgain">🔁 עוד דקה</button>' : ''}
         <button class="${kz.mode === 'chal' ? 'secondary' : ''}" id="kfHomeBtn">→ חזרה לאימון</button>
@@ -26832,8 +26874,9 @@ const wpRange = () => ({ 1: [10, 20, 20], 2: [20, 100, 100], 3: [100, 1000, 500]
 const wpMax = lv => wpRange()[lv - 1];
 const big = n => n >= 2000;
 // זוגות מספרים לפי פעולה ורמה
-function wpAdd(max) { const a = R(Math.max(1, Math.ceil(max * 0.15)), Math.floor(max * 0.6)), b = R(Math.max(1, Math.ceil(max * 0.1)), max - a); return [a, b]; }
-function wpSub(max) { const c = R(Math.ceil(max * 0.45), max), b = R(Math.max(1, Math.ceil(c * 0.15)), c - 1); return [c, b]; }
+// לפחות 2 בכל כמות – "1 ספרים" לא נשמע טוב בסיפור (29.11)
+function wpAdd(max) { const a = R(Math.max(2, Math.ceil(max * 0.15)), Math.floor(max * 0.6)), b = R(Math.max(2, Math.ceil(max * 0.1)), max - a); return [a, b]; }
+function wpSub(max) { const c = R(Math.max(4, Math.ceil(max * 0.45)), max), b = R(Math.max(2, Math.ceil(c * 0.15)), c - 1); return [c, b]; }
 // [גודל קבוצה, מספר קבוצות]
 function wpMul(lv) {
   const g = GRADE;
@@ -26863,7 +26906,7 @@ function wpIntAdd(lv) {
       () => [`בבוקר נכנסו לפארק ${fmt(a)} מבקרים, ואחר הצהריים נכנסו עוד ${fmt(b)} מבקרים.<br>כמה מבקרים נכנסו לפארק באותו יום?`, 'מבקרים'],
       () => [`בספרייה היו ${fmt(a)} ספרים. הספרייה קיבלה עוד ${fmt(b)} ספרים חדשים.<br>כמה ספרים יש עכשיו בספרייה?`, 'ספרים'],
       ...(sm ? [() => [`${w.n} ${w.v('אסף', 'אספה')} ${a} מדבקות בשבוע הראשון ו-${b} מדבקות בשבוע השני.<br>כמה מדבקות ${w.v('אסף', 'אספה')} בסך הכול?`, 'מדבקות'],
-          () => [`בחווה יש ${a} תרנגולות ו-${b} ברווזים.<br>כמה עופות יש בחווה?`, 'עופות']]
+          () => [`בחווה יש ${n1(a, 'תרנגולות')} ו${b === 1 ? '' : '-'}${n1(b, 'ברווזים')}.<br>כמה עופות יש בחווה?`, 'עופות']]
         : [() => [`מפעל ייצר ${fmt(a)} בקבוקים ביום ראשון ו-${fmt(b)} בקבוקים ביום שני.<br>כמה בקבוקים ייצר המפעל בשני הימים?`, 'בקבוקים'],
           () => [`מכונית נסעה ${fmt(a)} ק"מ בשנה הראשונה ו-${fmt(b)} ק"מ בשנה השנייה.<br>כמה ק"מ נסעה המכונית בשתי השנים?`, 'ק"מ']])
     ];
@@ -26889,7 +26932,7 @@ function wpIntSub(lv) {
   const max = wpMax(lv), [c, b] = wpSub(max), d = c - b, w = wpWho(), w2 = wpWho(w);
   if (lv === 1) {
     const T = [
-      () => [`בחנות היו ${fmt(c)} כדורים. נמכרו ${fmt(b)} כדורים.<br>כמה כדורים נשארו בחנות?`, 'כדורים'],
+      () => [`בחנות היו ${fmt(c)} כדורים. ${b === 1 ? 'נמכר כדור אחד' : `נמכרו ${fmt(b)} כדורים`}.<br>כמה כדורים נשארו בחנות?`, 'כדורים'],
       () => [`בטיול השתתפו ${fmt(c)} אנשים. ${fmt(b)} מהם היו מבוגרים, והשאר ילדים.<br>כמה ילדים השתתפו בטיול?`, 'ילדים'],
       () => [`נהג משאית צריך לנסוע ${fmt(c)} ק"מ החודש. עד עכשיו הוא נסע ${fmt(b)} ק"מ.<br>כמה ק"מ נשארו לו לנסוע?`, 'ק"מ'],
       () => [`במאגר היו ${fmt(c)} ליטרים של מים. השתמשו ב-${fmt(b)} ליטרים.<br>כמה ליטרים נשארו במאגר?`, 'ליטרים']
@@ -26963,7 +27006,7 @@ function wpInt2(o1, o2) {
   const key = [o1, o2].sort().join('+'), w = wpWho(), lim = wpMax(2), sm = Math.min(lim, wpMax(3));
   const two = (text, unit, s1, s2, ans, hint, traps) => wpNum({ ops: [o1, o2], text, unit, ans, hint, traps: traps || [], steps: [s1, s2], exp: `${s1.p.replace(/=\s*<\/span>$/, `= ${fmt(s1.a)}</span>`)}, ואז ${s2.p.replace(/=\s*<\/span>$/, `= ${fmt(s2.a)}</span>`)}` });
   const S = (e, a) => ({ p: wpEq(`${e} =`), a });
-  if (key === 'add+add') { const [a, b] = wpAdd(sm), c = R(1, Math.max(1, Math.floor(sm * 0.3))); return two(`בתחרות קריאה ${w.n} ${w.v('קרא', 'קראה')} ${fmt(a)} עמודים בשבוע הראשון, ${fmt(b)} עמודים בשבוע השני ו-${fmt(c)} עמודים בשבוע השלישי.<br>כמה עמודים ${w.v('קרא', 'קראה')} בשלושת השבועות?`, 'עמודים', S(`${fmt(a)} + ${fmt(b)}`, a + b), S(`${fmt(a + b)} + ${fmt(c)}`, a + b + c), a + b + c, 'מחברים שניים, ואז מוסיפים את השלישי.'); }
+  if (key === 'add+add') { const [a, b] = wpAdd(sm), c = R(1, Math.max(1, Math.floor(sm * 0.3))); return two(`בתחרות קריאה ${w.n} ${w.v('קרא', 'קראה')} ${fmt(a)} עמודים בשבוע הראשון, ${fmt(b)} עמודים בשבוע השני ו${c === 1 ? '' : '-'}${n1(c, 'עמודים', fmt)} בשבוע השלישי.<br>כמה עמודים ${w.v('קרא', 'קראה')} בשלושת השבועות?`, 'עמודים', S(`${fmt(a)} + ${fmt(b)}`, a + b), S(`${fmt(a + b)} + ${fmt(c)}`, a + b + c), a + b + c, 'מחברים שניים, ואז מוסיפים את השלישי.'); }
   if (key === 'sub+sub') { const c = R(Math.ceil(sm * 0.5), sm), b1 = R(1, Math.floor(c * 0.4)), b2 = R(1, Math.floor(c * 0.4)); return two(`ל${w.n} היו ${fmt(c)} מדבקות. ${w.v('הוא', 'היא')} ${w.v('נתן', 'נתנה')} ${fmt(b1)} מדבקות לאח ו-${fmt(b2)} מדבקות לחברה.<br>כמה מדבקות נשארו ל${w.n}?`, 'מדבקות', S(`${fmt(c)} - ${fmt(b1)}`, c - b1), S(`${fmt(c - b1)} - ${fmt(b2)}`, c - b1 - b2), c - b1 - b2, 'מורידים קודם את מה שנתן לאח, ואחר כך את מה שנתן לחברה.', [{ v: c - b1, m: 'שכחתם להוריד גם את מה שניתן לחברה.' }]); }
   if (key === 'add+sub') { const [a, b] = wpAdd(sm), u = R(Math.max(1, Math.floor((a + b) * 0.2)), a + b - 1); return two(`בספרייה הכיתתית היו ${fmt(a)} ספרים. הגיעו עוד ${fmt(b)} ספרים, ואחר כך התלמידים שאלו ${fmt(u)} ספרים.<br>כמה ספרים נשארו על המדף?`, 'ספרים', S(`${fmt(a)} + ${fmt(b)}`, a + b), S(`${fmt(a + b)} - ${fmt(u)}`, a + b - u), a + b - u, 'קודם כמה ספרים היו אחרי שהגיעו החדשים, ואז מורידים את מה שנשאל.', [{ v: a + b, m: 'זה מספר הספרים לפני שהתלמידים שאלו. כמה נשארו?' }]); }
   if (key === 'mul+mul') { const x = R(2, 6), y = R(2, GRADE <= 3 ? 5 : 8), z = R(2, GRADE <= 3 ? 5 : 12); return two(`במחסן ${x} ארגזים. בכל ארגז ${y} חבילות, ובכל חבילה ${z} עטים.<br>כמה עטים יש במחסן?`, 'עטים', S(`${x} × ${y}`, x * y), S(`${x * y} × ${z}`, x * y * z), x * y * z, 'קודם כמה חבילות יש בסך הכול, ואז כמה עטים.'); }
@@ -29498,7 +29541,8 @@ function fcRun(p, only) {
 }
 
 /* ---------- כניסת מורה (קוד) ---------- */
-// הקוד לא נשמר כאן – רק "טביעת אצבע" שלו. זו לא אבטחה אמיתית, אלא מניעת כניסה מקרית.
+// הקודים לא נשמרים כאן – הבדיקה ב-auth.js (טביעות אצבע ב-auth-config.js).
+// TEACHER_HASH / BOOK_HASH / STAFF_HASH – נשארים רק לתאימות (קוד ישן שקורא אותם). הם לא נותנים הרשאה.
 const TEACHER_HASH = '3d9bf467';
 function codeHash(s) {
   let x = 0x811c9dc5;
@@ -29506,26 +29550,25 @@ function codeHash(s) {
   return x.toString(16);
 }
 function teacherGate() {
-  let shared = null;
-  try { shared = localStorage.getItem('math-teacher-key'); } catch (e) { /* לא חובה */ }
-  if (store.teacherKey === TEACHER_HASH || shared === TEACHER_HASH) return lpPending() && teacherOn() ? lpHome() : teacher();
+  // מנהלת האתר בלבד (כמו קודם). סימון ישן ב-store.teacherKey כבר לא מספיק
+  if (irisOk()) return lpPending() && teacherOn() ? lpHome() : teacher();
   app.innerHTML = `
     <h1>🔒 כניסת מורה</h1>
     <div class="card center">
       <p>האזור הזה מיועד למורה בלבד.</p>
       <div class="name-row">
-        <input id="tcode" class="ans" type="password" inputmode="numeric" autocomplete="off" placeholder="קוד מורה" aria-label="קוד מורה">
+        <input id="tcode" class="ans" type="password" autocomplete="off" placeholder="קוד מורה" aria-label="קוד מורה">
         <button id="tgo">כניסה</button>
       </div>
       <p class="muted" id="tcmsg" style="min-height:1.4em"></p>
     </div>
     <p class="center"><a class="btnlink navhome" href="${location.pathname}${gq()}">${ic('home')} לדף הבית</a></p>`;
   const tryCode = () => {
-    if (codeHash('math6:' + $('tcode').value.trim()) === TEACHER_HASH) {
-      store.teacherKey = TEACHER_HASH; saveStore(store);
-      try { localStorage.setItem('math-teacher-key', TEACHER_HASH); } catch (e) { /* לא חובה */ }
-      if (lpPending() && teacherOn()) lpHome(); else teacher();
-    } else { $('tcmsg').textContent = 'הקוד לא נכון. נסו שוב.'; $('tcode').select(); }
+    $('tcmsg').textContent = 'בודקים…';
+    MA.verify($('tcode').value, ['admin']).then(r => {
+      if (r === 'admin') { if (lpPending() && teacherOn()) lpHome(); else teacher(); }
+      else { $('tcmsg').textContent = 'הקוד לא נכון. נסו שוב.'; $('tcode').select(); }
+    });
   };
   $('tgo').onclick = tryCode;
   $('tcode').addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); });
@@ -29559,9 +29602,9 @@ function askTeacher(done) {
   ov.className = 'overlay';
   ov.innerHTML = `<div class="modal picker ask-name" role="dialog" aria-modal="true" aria-labelledby="tchT">
     <h2 class="center" id="tchT">👩‍🏫 כניסת מורה</h2>
-    <p class="center">כתבו את השם שלכם ואת קוד המורים שקיבלתם מאיריס.</p>
-    <input id="tchNm" class="ask-in" autocomplete="off" maxlength="40" placeholder="שם ושם משפחה" aria-label="שם" value="${esc(store.name || '')}">
-    <input id="tchCode" class="ask-in" type="password" inputmode="numeric" autocomplete="off" placeholder="קוד מורים" aria-label="קוד מורים">
+    <p class="center">כתבו את קוד המורים שקיבלתם מאיריס.</p>
+    <input id="tchNm" class="ask-in" autocomplete="off" maxlength="20" placeholder="שם פרטי (לא חובה – נשאר רק במכשיר)" aria-label="שם פרטי, לא חובה" value="${esc(store.name || '')}">
+    <input id="tchCode" class="ask-in" type="password" autocomplete="off" placeholder="קוד מורים" aria-label="קוד מורים">
     <p class="center ask-err" id="tchErr" hidden></p>
     <div class="actions" style="justify-content:center">
       <button id="tchOk" class="race-go">כניסה ←</button>
@@ -29575,16 +29618,16 @@ function askTeacher(done) {
   const err = t => { const e = ov.querySelector('#tchErr'); e.textContent = t; e.hidden = false; };
   ov.querySelector('#tchOk').onclick = () => {
     const nm = ov.querySelector('#tchNm').value.trim().replace(/\s+/g, ' '), code = ov.querySelector('#tchCode').value.trim();
-    if (nm.split(' ').length < 2) { err('כתבו שם פרטי ושם משפחה 🙂'); return; }
     const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* לא חובה */ } };
-    if (codeHash('staff:' + code) === STAFF_HASH) set('math-staff-key', STAFF_HASH);
-    else if (codeHash('math6:' + code) === TEACHER_HASH) { set('math-teacher-key', TEACHER_HASH); store.teacherKey = TEACHER_HASH; }
-    else if (codeHash('book:' + code) === BOOK_HASH) set('math-book-key', BOOK_HASH);
-    else { err('הקוד לא נכון.'); return; }
-    set('math-role', 't'); set('math-name', nm);
-    store.name = nm; saveStore(store);
-    ov.remove(); done();
-    if (document.querySelector('[data-panel]')) home();
+    err('בודקים…');
+    // כניסת מורה: רק קוד המורים או קוד המנהלת. קוד החוברות לא נותן כניסת מורה
+    MA.verify(code, ['staff', 'admin']).then(r => {
+      if (!r) { err('הקוד לא נכון.'); return; }
+      set('math-role', 't'); MA.reset();
+      if (nm) { set('math-name', nm); store.name = nm; saveStore(store); }
+      ov.remove(); done();
+      if (document.querySelector('[data-panel]')) home();
+    });
   };
   ov.querySelector('#tchBack').onclick = () => ov.remove(); // ניקוי עומס (28.11): חוזרים לאתר במצב תלמיד, בלי חלון "מי נכנס/ת?"
   const MAIL = ['iris.segal.ai', 'gmail.com'].join('@');
@@ -29608,14 +29651,13 @@ function askName(done, tch) {
   ov.className = 'overlay';
   ov.innerHTML = `<div class="modal picker ask-name" role="dialog" aria-modal="true" aria-labelledby="askT">
     <h2 class="center" id="askT">${tch ? '👩‍🏫 שלום! מה שמך?' : 'שלום! איך קוראים לך?'}</h2>
-    ${tch ? `<p class="center">כתבו <b>שם פרטי ושם משפחה</b> – פעם אחת בלבד. כך איריס יודעת אילו מורות משתמשות באתר.</p>
-    <p class="center small muted">נשמר רק השם ובאילו כלים השתמשתם – לא ציונים של תלמידים. <button type="button" class="pv-link">מה עוד נשמר?</button></p>` : `<p class="center">כתבו <b>שם מלא</b> – שם פרטי ושם משפחה, כדי שהמורה תדע מי תרגל.</p>
-    <p class="center small muted">השם ובאילו פעילויות עבדתם נשמרים אצל המורה בלבד. לא חובה – אפשר ללחוץ "בלי שם". <button type="button" class="pv-link">מה עוד נשמר?</button></p>`}
-    <input id="askNm" class="ask-in" autocomplete="off" maxlength="40" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא">
-    <p class="center ask-err" id="askErr" hidden>כתבו גם שם משפחה 🙂</p>
+    <p class="center">אפשר לכתוב <b>שם פרטי</b> – כדי שהאתר יפנה אליך בשם.</p>
+    <p class="center small muted">🔒 השם נשאר רק במכשיר הזה ולא נשלח לשום מקום. לא חובה – אפשר ללחוץ "בלי שם". <button type="button" class="pv-link">מה נשמר?</button></p>
+    <input id="askNm" class="ask-in" autocomplete="off" maxlength="20" placeholder="שם פרטי" aria-label="שם פרטי">
+    <p class="center ask-err" id="askErr" hidden>כתבו שם פרטי, או לחצו "בלי שם" 🙂</p>
     <div class="actions" style="justify-content:center">
       <button id="askOk" class="race-go">שמירה ←</button>
-      ${tch ? '' : '<button id="askSkip" class="ghost">בלי שם</button>'}
+      <button id="askSkip" class="ghost">בלי שם</button>
     </div>
   </div>`;
   document.body.appendChild(ov);
@@ -29624,7 +29666,7 @@ function askName(done, tch) {
     if (nm) { store.name = nm; saveStore(store); try { localStorage.setItem('math-name', nm); } catch (e) { /* לא חובה */ } const box = $('nm'); if (box) box.value = nm; }
     ov.remove(); done();
   };
-  ov.querySelector('#askOk').onclick = () => { const nm = inp.value.trim().replace(/\s+/g, ' '); if (nm.split(' ').length >= 2) close(nm); else { ov.querySelector('#askErr').hidden = false; inp.focus(); } };
+  ov.querySelector('#askOk').onclick = () => { const nm = inp.value.trim().replace(/\s+/g, ' '); if (nm) close(nm); else { ov.querySelector('#askErr').hidden = false; inp.focus(); } };
   if (ov.querySelector('#askSkip')) ov.querySelector('#askSkip').onclick = () => { try { sessionStorage.setItem('math-noname', '1'); } catch (e) { /* לא חובה */ } close(''); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') ov.querySelector('#askOk').click(); });
   setTimeout(() => inp.focus(), 50);
@@ -29638,9 +29680,8 @@ function askName(done, tch) {
   // מורה נכנסת בכפתור "כניסת מורה" בראש הדף. שם מתבקש רק כשצריך (לפני מבדק – startTest), בשדה "השם שלי" למעלה.
   if (!roleOk()) { try { localStorage.setItem('math-role', 's'); } catch (e) { /* לא חובה */ } }
   if (!first) return;
-  const noFull = !store.name || store.name.trim().split(/\s+/).length < 2;
-  if (staffOn() && !irisOk() && noFull) setTimeout(() => askName(logVisit, true), 300); // מורה עם קוד המורות – שם חובה, פעם אחת
-  else logVisit();
+  // פרטיות (29.11, איריס): לא מבקשים שם מלא ממורות – הדיווח לא כולל שמות
+  logVisit();
 })();
 if (teacherCred()) document.documentElement.classList.add('tch');
 if (URLP.has('lp') && lpDec(URLP.get('lp') || '')) { try { sessionStorage.setItem(LP_PEND, URLP.get('lp')); } catch (e) { const x = lpDec(URLP.get('lp')); if (x && teacherOn()) lp = x; } }
