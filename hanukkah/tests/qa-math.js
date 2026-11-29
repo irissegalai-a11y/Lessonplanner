@@ -39,5 +39,57 @@ ok((25 - 16) / 9 === 1 && (30 - 19) / 10 === 1.1, 's6 gaps');
 const l3 = []; for (let k = 3; k <= 12; k++) for (let b = 3; b <= 30; b++) { const s = 40 - 8 * k - b; if (s >= 3 && new Set([b, k, s]).size === 3) l3.push([b, k, s]); }
 ok(l3.length >= 2 && l3.some(x => x.join() === '3,4,5') && l3.some(x => x.join() === '4,3,12'), 's6 L3 challenge solutions exist');
 ok(pr(4).V * 1 + 8 * pr(5).V + pr(6).V === 100, 's6 L2 challenge sample');
+// דף 1 – נרות
+const tri = n => n * (n + 1) / 2, withSh = n => tri(n) + n;
+ok(withSh(8) === 44 && withSh(10) === 65 && withSh(12) === 90 && withSh(16) === 152 && withSh(13) === 104, 's1 totals');
+ok(![...Array(40).keys()].some(n => withSh(n) === 100), 's1 no holiday of 100');
+let best = [1e9]; const need = 38 * 44; for (let b = 0; b <= 20; b++) { const a = Math.max(0, Math.ceil((need - 100 * b) / 44)); const c = 25 * b + 12 * a; if (c < best[0]) best = [c, b, a]; }
+ok(best.join() === '423,15,4', 's1 cheapest purchase ' + best.join());
+const cumH = [], cumS = []; for (let k = 1, h = 0, sh = 0; k <= 8; k++) { h += k; sh += 9 - k; cumH.push(h); cumS.push(sh); }
+ok(cumH.findIndex(x => x > 18) === 5 && cumS.findIndex(x => x > 18) === 2 && cumS.join() === '8,15,21,26,30,33,35,36', 's1 Hillel/Shammai');
+// דף 2 – שמן (בשברים)
+const add2 = (a, b) => F(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+ok(eq(mul([44, 1], [1, 20]), [11, 5]) && eq(div([3, 2], [1, 20]), [30, 1]) && eq(mul([44, 1], [1, 40]), [11, 10]), 's2 totals');
+const nightsFor = (cups, perNight) => { let n = 0, used = 0; while (used + perNight(n + 1) <= cups) { n++; used += perNight(n); } return [n, cups - used]; };
+ok(nightsFor(30, n => n + 1).join() === '6,3' && nightsFor(60, n => 2 * (n + 1)).join() === '6,6' && nightsFor(24, n => n + 1).join() === '5,4' && nightsFor(12, n => n + 1).join() === '3,3', 's2 nights');
+ok(eq(add2(mul([3, 1], [3, 4]), [-11, 5]), [1, 20]) && eq(add2([3, 4], [-1, 2]), [1, 4]) && eq(mul([7, 1], [3, 4]), [21, 4]), 's2 jugs/left/miracle');
+ok(eq(div(div([3, 2], [44, 1]), [1, 40]), [15, 11]) && Math.round(15 / 11 * 30) === 41, 's2 burn time');
+// דף 4 – יריד (באגורות)
+ok(12 * 420 === 5040 && 5 * 890 - 4000 === 450 && 5000 - (990 * 2 + 1500) === 1520, 's4 L1');
+ok(30 * 600 - 5 * 2400 === 6000 && 6 * 350 === 2100 && 9 * 280 === 2520, 's4 L2');
+ok([...Array(30).keys()].find(n => n * 200 >= 2750) === 14, 's4 break-even 14');
+ok([...Array(30).keys()].find(n => n * 420 > 5200) === 13, 's4 pack from 13');
+ok(12000 + 3000 + 4000 + 990 <= 20000, 's4 budget sample');
+// דף 5 – סביבון (חצי במספר אי-זוגי: לוקחים את החצי הקטן)
+const spin = (pot, seq) => seq.reduce((p, c) => c === 'ה' ? p - Math.floor(p / 2) : c === 'פ' ? p + 1 : c === 'ג' ? 0 : p, pot);
+ok(spin(20, ['ה', 'פ', 'פ', 'ה']) === 6, 's5 pot 6');
+const seqs = []; for (const a of 'הפ') for (const b of 'הפ') for (const c of 'הפ') seqs.push([a + b + c, spin(24, [a, b, c])]);
+seqs.sort((x, y) => x[1] - y[1]); ok(seqs[0].join() === 'ההה,3' && seqs[7].join() === 'פפפ,27' && seqs[1][1] > 3 && seqs[6][1] < 27, 's5 extremes unique');
+const gm = { נ: 50, ס: 60, ג: 3, ד: 4, ו: 6, ל: 30, ה: 5, י: 10, פ: 80, ש: 300, מ: 40, ם: 40, ח: 8, כ: 20, ר: 200 };
+const gem = w => [...w.replace(/ /g, '')].reduce((a, c) => a + gm[c], 0);
+ok(gem('נגהפ') === 138 && gem('נגהש') === 358 && gem('נס גדול היה פה') === 258 && gem('נס גדול היה שם') === 513, 's5 gematria');
+ok(12 + 14 + 17 + 17 === 60 && 60 / 5 === 12, 's5 missing data');
+// דף 8 – חידות: חיפוש מלא
+const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x, ...p]));
+const c4 = perms(['W', 'B', 'R', 'Y']).filter(p => p[0] === 'W' && p[3] === 'Y' && p.indexOf('B') < p.indexOf('R'));
+ok(c4.length === 1 && c4[0].join('') === 'WBRY', 's8 4 candles unique');
+const c8 = new Set(perms(['B', 'B', 'R', 'R', 'W', 'W', 'Y', 'Y']).map(p => p.join(''))); const ok8 = [...c8].filter(p => {
+  const b = [...p].map((c, i) => c === 'B' ? i : -1).filter(i => i >= 0), r = [...p].map((c, i) => c === 'R' ? i : -1).filter(i => i >= 0);
+  return b[1] - b[0] === 1 && p[0] === 'Y' && p[3] === 'W' && p[7] === 'W' && r[1] - r[0] === 5; });
+ok(ok8.length === 1 && ok8[0] === 'YRYWBBRW', 's8 8 candles unique ' + ok8.join());
+const K = ['נועה', 'איתי', 'שירה', 'דן'], GF = ['סביבון', 'מטבעות', 'סופגניות', 'חנוכייה'];
+const lg = []; for (const gp of perms([0, 1, 2, 3])) for (const np of perms([1, 2, 3, 4])) {
+  const gi = k => GF[gp[K.indexOf(k)]], ni = k => np[K.indexOf(k)], who = g => K[gp.indexOf(GF.indexOf(g))];
+  if (ni('נועה') !== ni(who('חנוכייה')) + 1) continue; if (['סביבון', 'מטבעות'].includes(gi('דן'))) continue; if (ni(who('סופגניות')) !== 4) continue;
+  if (ni('איתי') !== 1) continue; if (!(ni('דן') < ni('שירה'))) continue; if (gi('נועה') === 'מטבעות') continue; lg.push(K.map(k => gi(k) + ni(k)).join()); }
+ok(lg.length === 1 && lg[0] === 'סביבון3,מטבעות1,סופגניות4,חנוכייה2', 's8 logic grid unique ' + lg.join('|'));
+let st = [8, 0, 0]; const cap = [8, 5, 3]; const pour = (s, a, b) => { const x = s.slice(), q = Math.min(x[a], cap[b] - x[b]); x[a] -= q; x[b] += q; return x; };
+[[0, 1], [1, 2], [2, 0], [1, 2], [0, 1], [1, 2], [2, 0]].forEach(([a, b]) => (st = pour(st, a, b))); ok(st.join() === '4,4,0', 's8 jugs 7 steps');
+let ways = 0; for (let a = 2; a <= 12; a++) for (let b = 2; b <= a; b++) { const c = 12 - a - b; if (c >= 2 && c <= b) ways++; } ok(ways === 7, 's8 coin ways 7');
+ok(20 + 30 + 60 === 110 && 30 === 20 + 10 && 60 === 20 + 30 + 10, 's8 money');
+ok(44 / 4 + 110 / 2 === 66 && (110 * 2 + 44) / 4 === 66 && 8 * 88 / (8 + 8) === 44 && 44 / 4 + 110 === 121, 's8 expressions');
+ok(gem('חנוכה'.replace('ו', 'ו')) === 89 && gem('נר') === 250 && gem('נס') === 110, 's8 gematria');
+// לוח הבחירה – תשובות המרכז
+ok([4, 11, 45, 10, 8, 8, 250, 24].reduce((a, b) => a + b) === 360 && 44 / 4 === 11 && 4 * 2.5 === 10 && 40 / 5 === 8, 'board answers sum 360');
 console.log(fails ? fails + ' FAILED' : 'all math checks passed');
 process.exit(fails ? 1 : 0);
