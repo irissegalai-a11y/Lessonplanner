@@ -351,9 +351,18 @@
       aria: `אתגר אלופים – ${open ? 'פתוח' : 'נעול. נפתח כשמסיימים סבב תרגול או מבחן (5 שאלות ומעלה) עם 80% תשובות נכונות ומעלה'}`,
       meta: open ? '' : '<div class="bm-note">נפתח אחרי סבב תרגול עם 80% ומעלה</div>' });
   }
+  // מתחם חנוכה (כיתה ו') – דפי עבודה להדפסה בדף נפרד hanukkah/index.html
+  const HK_ART = '<svg viewBox="0 0 100 80" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + [12, 21, 30, 39, 61, 70, 79, 88].map(x => `<path d="M${x} 44v-16"/><path d="M${x} 22c-2.4-3-1-6 0-8 1 2 2.4 5 0 8z" fill="#fff"/>`).join('')
+    + '<path d="M50 44V18"/><path d="M50 12c-2.6-3.3-1.1-6.6 0-8.8 1.1 2.2 2.6 5.5 0 8.8z" fill="#fff"/><path d="M8 44h84M50 44v24M34 70h32"/></svg>';
+  function hanukkahHTML() {
+    if (GRADE !== 6) return '';
+    return bookHTML({ attr: 'data-hk="1"', color: '#1F3A66', name: 'חנוכה מתמטי', art: HK_ART,
+      aria: 'מדליקים את החשיבה – דפי עבודה לחנוכה' });
+  }
   function libraryHTML() {
     return `<div class="vhead"><h1>${ic('library')} ספריית המחברות שלי</h1></div>
-      <div class="books">${data.tiles.map(coverHTML).join('')}${champHTML()}</div>`;
+      <div class="books">${data.tiles.map(coverHTML).join('')}${hanukkahHTML()}${champHTML()}</div>`;
   }
 
   /* ---------------- מסך 2: מחברת פתוחה ---------------- */
@@ -892,6 +901,7 @@
   /* ---------------- אירועים בתצוגות ---------------- */
   function bindView() {
     view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => go({ v: 'notebook', cat: b.dataset.cat }));
+    view.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => { location.href = 'hanukkah/index.html'; });
     view.querySelectorAll('[data-champ]').forEach(b => b.onclick = () => forward(() => { if (run('champOpen()')) run('champStart()'); }, { v: 'topic', id: 'champ', cat: null }));
     if ($('#contGo2')) $('#contGo2').onclick = () => forward(() => clickHome('#contGo'), { v: 'topic', id: null, cat: null });
     view.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
