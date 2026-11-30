@@ -98,7 +98,7 @@ const decs = s => (String(s).split('.')[1] || '').length;
   let worst = 0, pages = 0;
   for (let t = 0; t < 40; t++) {
     const r = await p.evaluate(async () => {
-      document.getElementById('dnpL').value = 'all'; document.getElementById('dnpKey').checked = true;
+      document.querySelectorAll('.dnpLv').forEach(x => { x.checked = true; }); document.getElementById('dnpKey').checked = true;
       document.getElementById('dnpGo').click(); await document.fonts.ready;
       const ps = [...document.querySelectorAll('#wsout .dnp-page')];
       return { n: ps.length, over: Math.max(...ps.map(s => { const bd = s.querySelector('.dnp-bd'); return bd.scrollHeight - bd.clientHeight; })), wide: Math.max(...ps.map(s => s.scrollWidth - s.clientWidth)) };
@@ -108,6 +108,13 @@ const decs = s => (String(s).split('.')[1] || '').length;
     ok(r.over <= 0, `סבב ${t}: משימה נחתכת בתחתית העמוד (${r.over}px)`);
     ok(r.wide <= 2, `סבב ${t}: תוכן חורג מרוחב העמוד (${r.wide}px)`);
   }
+  // בחירת רמה: רק רמה 2 → 2 עמודי תלמיד + 2 פתרונות; בלי רמה – הודעה ואין דפים חדשים
+  const one = await p.evaluate(async () => { document.querySelectorAll('.dnpLv').forEach(x => { x.checked = x.value === '2'; }); document.getElementById('dnpGo').click(); await document.fonts.ready;
+    const ps = [...document.querySelectorAll('#wsout .dnp-page')]; return { n: ps.length, lv: ps.every(s => /רמה 2/.test(s.querySelector('.dnp-lv').textContent)) }; });
+  ok(one.n === 4 && one.lv, `בחירת רמה 2 בלבד: ${one.n} עמודים / רמה ${one.lv ? 'נכונה' : 'שגויה'}`);
+  const none = await p.evaluate(() => { document.querySelectorAll('.dnpLv').forEach(x => { x.checked = false; }); document.getElementById('dnpGo').click(); return document.getElementById('dnpMsg').textContent; });
+  ok(/לפחות רמה אחת/.test(none), 'בלי רמה מסומנת – אין הודעה');
+  await p.evaluate(async () => { document.querySelectorAll('.dnpLv').forEach(x => { x.checked = true; }); document.getElementById('dnpGo').click(); await document.fonts.ready; });
   const pdf = await p.pdf({ format: 'A4', printBackground: true });
   const txt = pdf.toString('latin1');
   const nPages = (txt.match(/\/Type\s*\/Page[^s]/g) || []).length;
