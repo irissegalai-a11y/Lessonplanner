@@ -637,14 +637,14 @@
   let bgx = null;
   window.bingoHome = function bingoHome2() {
     stopRace(); stopMemory(); stopJeoTimer(); state = null; lessonView = null; navPush('bingo');
-    const o = { how: 'print', src: (typeof BINGO_TRACKS !== 'undefined' && BINGO_TRACKS[0] ? BINGO_TRACKS[0].id : 'mul'), lv: '2', size: 4, count: 30, wins: ['row', 'col', 'diag'], mode: 'full', topic: GAME_PRE && TOPIC[GAME_PRE] ? GAME_PRE : '' };
+    const o = { how: 'nb', src: (typeof BINGO_TRACKS !== 'undefined' && BINGO_TRACKS[0] ? BINGO_TRACKS[0].id : 'mul'), lv: '2', size: 4, count: 30, wins: ['row', 'col', 'diag'], mode: 'full', topic: GAME_PRE && TOPIC[GAME_PRE] ? GAME_PRE : '' };
     if (o.topic) o.src = 'topic';
     const draw = () => {
       app.innerHTML = `<div class="topbar"><span class="title">${ic('grid')} בינגו כיתתי</span><button class="secondary" id="bgHome">${ic('close')} יציאה</button></div>
         <div class="card race-intro"><p class="race-how">על המסך מופיעים תרגילים, ובלוחות של התלמידים – <b>התשובות</b>. כל אחד פותר ומסמן את התשובה בלוח שלו. המורה חושפת את התשובה ואת הדרך. <b>שורה, טור או אלכסון = בינגו!</b></p></div>
         <h2>איך משחקים?</h2>
-        <div class="cg-modes"><button class="cg-mode${o.how === 'print' ? ' sel' : ''}" data-bh="print"><b>🖨️ לוחות מודפסים</b><span>לכל תלמיד לוח אחר עם תשובות. אפשר לבדוק כל הכרזה לפי מספר הלוח.</span></button>
-          <button class="cg-mode${o.how === 'nb' ? ' sel' : ''}" data-bh="nb"><b>📓 במחברת</b><span>בלי הדפסה: כל אחד מצייר לוח וממלא מספרים מהרשימה (כמו קודם).</span></button></div>
+        <div class="cg-modes"><button class="cg-mode${o.how === 'nb' ? ' sel' : ''}" data-bh="nb"><b>📓 במחברת</b><span>בלי הדפסה: קודם מופיעה רשימת התוצאות, כל אחד מצייר לוח במחברת וממלא אותו במספרים מהרשימה. הרשימה זמינה גם במהלך המשחק.</span></button>
+          <button class="cg-mode${o.how === 'print' ? ' sel' : ''}" data-bh="print"><b>🖨️ לוחות מודפסים</b><span>לכל תלמיד לוח מוכן ואחר עם תשובות. אפשר לבדוק כל הכרזה לפי מספר הלוח.</span></button></div>
         <h2>על מה משחקים?</h2>
         <div class="race-tracks">${BINGO_TRACKS.map(t => `<button class="race-track${o.src === t.id ? ' sel' : ''}" data-bsrc="${t.id}"><span class="nm">${t.name}</span></button>`).join('')}<button class="race-track${o.src === 'topic' ? ' sel' : ''}" data-bsrc="topic"><span class="nm">📚 נושא מהאתר</span></button></div>
         ${o.src === 'topic' ? `<div class="name-row" style="justify-content:center;flex-wrap:wrap"><select id="bgTopic" class="cg-sel"><option value="">בחרו נושא…</option>${gameTopics().map(t => `<option value="${t.id}" ${o.topic === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}</select>
