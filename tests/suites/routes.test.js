@@ -70,6 +70,17 @@ const H = require('../lib/harness');
     R.ok(rel(p.url()) === want, `חזרה לדף הבית מ-${url}${tab ? ' (' + tab + ')' : ''} → ${rel(p.url())} (צפוי ${want})`);
     await ctx.close();
   }
+  // 5ג. כניסת מורה מספריית המחברות: כפתור למי שאינו מחובר → חלון הכניסה בשער, בלי לעבור לאתר הישן
+  {
+    const { ctx, p } = await go('/nb6.html?grade=4', OLD); await p.waitForSelector('[data-pop="name"]', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500); await p.click('[data-pop="name"]').catch(() => {}); await p.waitForSelector('#tLogin', { timeout: 5000 }).catch(() => {});
+    R.ok(await p.$eval('#tLogin', a => a.getAttribute('href')).catch(() => '') === 'math.html?choose&tlogin=4', 'אין "מורה – כניסה עם קוד" בחלון האיש בספריית המחברות');
+    await p.click('#tLogin').catch(() => {}); await p.waitForTimeout(1200);
+    R.ok(/\/math\.html\?choose&tlogin=4$/.test(rel(p.url())), `כניסת מורה → ${rel(p.url())}`);
+    R.ok(await p.$('#tCode') !== null, 'כניסת מורה: חלון הקוד לא נפתח');
+    await p.click('#tBack').catch(() => {}); await p.click('[data-g="5"]').catch(() => {}); await p.waitForTimeout(1200);
+    R.ok(rel(p.url()) === '/nb6.html?grade=5', `אחרי ביטול כניסת מורה, בחירת כיתה → ${rel(p.url())}`);
+    await ctx.close();
+  }
   // 6. בתוך המחברות אתר התרגול נטען במסגרת ולא מפנה החוצה
   {
     const { ctx, p } = await go('/nb6.html?grade=5', OLD); await p.waitForTimeout(1500);
