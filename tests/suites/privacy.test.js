@@ -118,6 +118,21 @@ const decode = b => { try { return decodeURIComponent(String(b).replace(/\+/g, '
     R.ok(p.errors.length === 0 && p2.errors.length === 0, 'מדידה אנונימית: שגיאות JS – ' + p.errors.concat(p2.errors).slice(0, 2).join(' | '));
     await ctx.close();
   }
+  // 6ב. סודוקו (30.11): כניסה, התחלת לוח, סיום לוח – בלי שם, עם מזהה ביקור
+  {
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + '/sudoku.html?grade=4'); await p.waitForTimeout(800);
+    await p.evaluate(() => SDKAPP.newGame('4', 1)); await p.waitForFunction(() => SDKAPP.G && document.querySelector('.game .cl, .game [data-i]'), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    await p.evaluate(() => { const G = SDKAPP.G, i = G.puz.givens.findIndex((x, k) => !x); G.grid = G.puz.solution.slice(); G.grid[i] = 0; G.sel = i; document.dispatchEvent(new KeyboardEvent('keydown', { key: String(G.puz.solution[i]), bubbles: true })); });
+    await p.waitForTimeout(500);
+    check('סודוקו', ctx.sent);
+    const acts = ctx.sent.map(s => decode(s.body));
+    for (const a of ['סודוקו: כניסה', 'סודוקו: התחלת לוח', 'סודוקו: סיום לוח']) R.ok(acts.some(x => x.includes(a)), `סודוקו: לא נשלח "${a}" – ${acts.map(x => x.slice(0, 90)).join(' // ')}`);
+    R.ok(ctx.sent.every(s => / · s=[a-z0-9]{6} · r=\w+$/.test(new URLSearchParams(s.body).get('entry.218291459') || '')), 'סודוקו: חסר מזהה ביקור');
+    R.ok(p.errors.length === 0, 'סודוקו: שגיאות JS – ' + p.errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
   // 7. אין שדה "שם מלא" באף דף
   for (const url of ['/math.html?role', '/math6.html?grade=4&old', '/coach.html?grade=6&course=fmul', '/geo6.html']) {
     const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
