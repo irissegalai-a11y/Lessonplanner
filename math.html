@@ -27,7 +27,7 @@
 <script>
   // לאן נכנסים: העיצוב החדש (nb6.html). קישור ישיר עם פרמטרים נוספים (משחק, מבדק, הדפסה, # …) – לאתר כמו קודם (math6.html)
   window.siteFor = function (g, p, hash) {
-    var q = new URLSearchParams(p.toString()); q.delete('grade'); q.delete('choose'); q.delete('role');
+    var q = new URLSearchParams(p.toString()); q.delete('grade'); q.delete('choose'); q.delete('role'); q.delete('tlogin');
     if (!q.toString() && !hash) { try { localStorage.setItem('nb-grade', g); } catch (e) {} return 'nb6.html?grade=' + g; }
     if (g !== '6') q.set('grade', g);
     var s = q.toString().replace(/=(&|$)/g, '$1');
@@ -268,7 +268,11 @@
           // כניסת מורה: רק קוד המורים או קוד המנהלת. קוד החוברות לא נותן כניסת מורה
           A.verify(code, ['staff', 'admin']).then(function (r) {
             if (!r) { err('הקוד לא נכון.'); return; }
-            set('math-role', 't'); A.reset(); if (nm) set('math-name', nm); close(); next();
+            set('math-role', 't'); A.reset(); if (nm) set('math-name', nm); close();
+            // הגיעו מכפתור "כניסת מורה" בספריית המחברות – חוזרים לאותה כיתה
+            var bg = new URLSearchParams(location.search).get('tlogin');
+            if (/^[1-6]$/.test(bg || '')) { set('math-grade', bg); location.replace('nb6.html?grade=' + bg); return; }
+            next();
           });
         };
         ov.querySelector('#tBack').onclick = close;
@@ -294,6 +298,8 @@
   // ?role – מציגים את הבחירה הישנה (תלמיד/הורה או מורה). אחרת הכיתות מוצגות מיד, והמורים נכנסים בכפתור "מרחב המורים"
   if (new URLSearchParams(location.search).has('role')) { roleStep.hidden = false; gradeStep.hidden = true; }
   document.getElementById('tchGo').onclick = teacher;
+  // ?tlogin=<כיתה> (מכפתור "כניסת מורה" בספריית המחברות) – חלון כניסת המורה נפתח מיד
+  if (new URLSearchParams(location.search).has('tlogin')) setTimeout(teacher, 0);
   // ההחלפה בין תלמיד למורה – רק במכשיר שיש בו קוד מורה. תלמידים לא רואים אותה
   var L = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var A = window.MIC_AUTH, isT = !!A && A.teacherCred();
