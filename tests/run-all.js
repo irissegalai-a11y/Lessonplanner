@@ -14,6 +14,7 @@ const RUNS = [
   ['ניווט ותצוגה, מחשב וטלפון, RTL', 'tests/suites/tech.test.js', quick ? ['--quick'] : []],
   ['הדפסה', 'tests/suites/print.test.js', []],
   ['כרטיסי יציאה ומבדקי הצלחה – כל הנושאים', 'tests/suites/exit-succ.test.js', []],
+  ['צפיפות – דפי הדפסה (חישוב בלתי תלוי, עמודים, PDF)', 'tests/suites/dense.test.js', [quick ? '--n=60' : '--n=300']],
   ['מסלולי כניסה, קישורים ישנים וחותמת גרסה', 'tests/suites/routes.test.js', []],
   ['גופים – מנוע תלת-ממד', 'geo6/tests/qa-engine.js', [], /FAILURES/],
   ['גופים – מחוללים', 'geo6/tests/qa-gen.js', [quick ? '60' : '300']],
