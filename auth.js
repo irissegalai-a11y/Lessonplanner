@@ -11,6 +11,13 @@
  */
 (function (W) {
   'use strict';
+  // הקודים נבדקים ב-PBKDF2 (crypto.subtle), שפועל רק ב-https. כתובת http://mathinclass.com (סימניות ישנות,
+  // הפניה מ-github.io) – עוברים מיד לאותה כתובת ב-https, אחרת אף קוד לא יתקבל
+  try {
+    if (W.location.protocol === 'http:' && /(^|\.)mathinclass\.com$/i.test(W.location.hostname)) {
+      W.location.replace('https://' + W.location.host + W.location.pathname + W.location.search + W.location.hash);
+    }
+  } catch (e) { /* לא חובה */ }
   var CFG = W.MIC_AUTH_CONFIG || {};
   var ROLES = ['admin', 'staff', 'book'];
   // תאימות לאחור: טביעות FNV ישנות (כבר היו פומביות בקוד) – פעילות רק כשאין טביעה חדשה לתפקיד
@@ -114,6 +121,7 @@
     bookOk: function () { return A.teacherOn() || has('book'); },
     hasBook: function () { return has('book'); },
     verify: verify, signOut: signOut, reset: reset,
+    canVerify: function () { return !!(W.crypto && W.crypto.subtle); },
     configured: function () { return ROLES.filter(hasNew); },
     _sha256: function (s) { return sha256(utf8(s)); }, _fp: fp
   };
