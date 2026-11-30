@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדליקים את החשיבה – חנוכה</title>
+<meta name="description" content="שמונה ימים של מתמטיקה בחנוכה – דפי עבודה לכיתה ו' בשלוש רמות">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="sheets.css">
+<style>
+/* מתחם חנוכה – מסך הבחירה וסרגל ההדפסה. הדפים עצמם – sheets.css (לא משתנה כאן). */
+.hub { --pad: 16px; direction: rtl; font-family: 'Heebo', Arial, sans-serif; color: #1d2430; }
+body.on-hub { background: #fbf7ee; }
+.hub-top { max-width: 980px; margin: 0 auto; padding: 14px var(--pad) 0; display: flex; align-items: center; gap: 10px; }
+.hub-top a, .bar button, .bar a { font: 600 15px 'Heebo', Arial, sans-serif; color: #1f3a66; background: #fff; border: 1.5px solid #c9cfd9; border-radius: 10px; padding: 8px 14px; text-decoration: none; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+.hub-top a:hover, .bar button:hover { border-color: #b8862b; }
+.hero { max-width: 980px; margin: 0 auto; padding: 18px var(--pad) 8px; display: flex; gap: 18px; align-items: center; }
+.hero svg { width: 110px; height: auto; flex: 0 0 auto; }
+.hero h1 { margin: 0; font: 700 30px/1.15 'Frank Ruhl Libre', 'Heebo', serif; color: #1f3a66; }
+.hero p { margin: 6px 0 0; color: #5a6170; font-size: 16px; line-height: 1.5; }
+.grid { max-width: 980px; margin: 0 auto; padding: 10px var(--pad) 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.sc { background: #fff; border: 1.5px solid #e8dcc0; border-radius: 16px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.sc .no { position: absolute; top: 12px; left: 14px; width: 30px; height: 30px; border-radius: 50%; background: #1f3a66; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.sc h2 { margin: 0 0 0 40px; font: 700 19px/1.25 'Frank Ruhl Libre', 'Heebo', serif; color: #1f3a66; }
+.sc .tp { margin: 0; font-size: 14px; color: #5a6170; line-height: 1.45; }
+.sc .lv { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.sc .lv button { flex: 1 1 0; min-width: 84px; font: 600 14px 'Heebo', Arial, sans-serif; background: #f6ecd6; color: #1f3a66; border: 1.5px solid #d9ae4f; border-radius: 10px; padding: 7px 6px; cursor: pointer; line-height: 1.25; min-height: 44px; }
+.sc .lv button small { display: block; font-weight: 500; font-size: 12px; color: #6b5a2e; }
+.sc .lv button:hover { background: #fbe6b4; }
+.sc .lv button.sol { flex-basis: 100%; background: #1f3a66; color: #fff; border-color: #1f3a66; }
+.sc.board { grid-column: 1 / -1; border-color: #d9ae4f; background: #fffaf0; }
+.sc.board .no { background: #b8862b; }
+.sc.soon { background: #f7f5f0; border-style: dashed; }
+.sc.soon h2, .sc.soon .no { opacity: .6; }
+.sc.soon .tag { margin-top: auto; align-self: flex-start; font-size: 13px; font-weight: 600; color: #8a6a1f; background: #f6ecd6; border-radius: 8px; padding: 3px 10px; }
+.note { max-width: 980px; margin: 0 auto; padding: 0 var(--pad) 30px; color: #5a6170; font-size: 14px; }
+.hub button:focus-visible, .hub a:focus-visible { outline: 3px solid #2f5d9e; outline-offset: 2px; }
+/* תצוגת דף */
+.bar[hidden] { display: none; }
+.bar { position: sticky; top: 0; z-index: 5; background: #1f3a66; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bar .tt { color: #fff; font-weight: 700; font-size: 16px; margin-inline-end: auto; }
+.bar .pr { background: #d9ae4f; border-color: #d9ae4f; color: #1d2430; }
+.bar .msg { flex-basis: 100%; color: #f6ecd6; font-size: 13px; }
+#pages { padding: 6px 0 20px; }
+@media screen { #pages .pg { margin: 10px auto; } }
+@media print {
+  .hub-top, .hero, .grid, .note, .bar { display: none !important; }
+  #pages { padding: 0; zoom: 1 !important; }
+  body { background: #fff !important; }
+}
+@media (max-width: 560px) {
+  .hero { flex-direction: column; text-align: center; gap: 6px; }
+  .hero h1 { font-size: 25px; }
+  .hero svg { width: 90px; }
+  .bar { padding: 6px 8px; gap: 6px; }
+  .bar .tt { flex-basis: 100%; order: -1; font-size: 13.5px; }
+  .bar button { min-height: 36px; padding: 5px 10px; font-size: 14px; }
+  .bar .msg { order: 5; }
+}
+</style>
+</head>
+<body class="on-hub">
+<div class="hub" id="hub"></div>
+<div class="bar" id="bar" hidden></div>
+<main id="pages" hidden></main>
+<script src="../auth-config.js?v=301130a"></script>
+<script src="../auth.js?v=301130a"></script>
+<script src="core.js"></script>
+<script src="sheets/s1-candles.js"></script>
+<script src="sheets/s2-oil.js"></script>
+<script src="sheets/s3-sufganiyot.js"></script>
+<script src="sheets/s4-fair.js"></script>
+<script src="sheets/s5-dreidel-secret.js"></script>
+<script src="sheets/s6-hanukkiyot.js"></script>
+<script src="sheets/s7-dreidel-race.js"></script>
+<script src="sheets/s8-maccabees.js"></script>
+<script src="sheets/board.js"></script>
+<script>
+(function () {
+  'use strict';
+  const P = new URLSearchParams(location.search);
+  const GRADE = 6;
+  // מורה = כמו teacherOn() באתר, דרך מנגנון ההרשאות המשותף (auth.js). קוד החוברות לבדו לא פותח פתרונות מורה.
+  // הסתרת הפתרונות היא בממשק בלבד.
+  const TEACHER = !!(window.MIC_AUTH && MIC_AUTH.teacherOn());
+  const LV = { 1: 'מבססים', 2: 'מיישמים', 3: 'מאתגרים' };
+  const LIST = [
+    { no: 1, id: 's1', title: 'כמה נרות מדליקים?', tp: 'סדרות, סכומים מצטברים ותכנון קנייה' },
+    { no: 2, id: 's2', title: 'נס פך השמן', tp: 'כפל וחילוק שברים, מספרים מעורבים' },
+    { no: 3, id: 's3', title: 'המתכון הסודי לסופגניות', tp: 'שבר מכמות, הגדלה והקטנה של מתכון, מספרים מעורבים' },
+    { no: 4, id: 's4', title: 'יריד חנוכה', tp: 'כסף, השוואת מבצעים, רווח ותקציב' },
+    { no: 5, id: 's5', title: 'הסוד המתמטי של הסביבון', tp: 'חקר נתונים ושבר מתוך הכלל' },
+    { no: 6, id: 's6', title: 'תחרות בניית חנוכיות', tp: 'גופים: מנסרות ופירמידות, פאות, מקצועות וקדקודים, סימטרייה' },
+    { no: 7, id: 's7', title: 'תחרות הסביבון המהיר', tp: 'מספרים עשרוניים: סדר, השוואה וישר המספרים' },
+    { no: 8, id: 's8', title: 'אתגר המכבים', tp: 'חשיבה לוגית, סדר פעולות וחידות' }
+  ];
+  const hub = document.getElementById('hub'), pages = document.getElementById('pages'), bar = document.getElementById('bar');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const back = (P.get('from') === 'site' ? '../math6.html' : '../nb6.html') + '?grade=' + GRADE;
+
+  function home() {
+    document.body.classList.add('on-hub'); pages.hidden = true; bar.hidden = true; pages.innerHTML = ''; hub.hidden = false;
+    hub.innerHTML = `<div class="hub-top"><a href="${back}">→ חזרה לאתר</a></div>
+      <header class="hero">${HK.art.hanukkiya({ w: 30, lit: 8 })}
+        <div><h1>מדליקים את החשיבה</h1><p>שמונה ימים של מתמטיקה בחנוכה · כיתה ו'<br>בוחרים דף ורמה, ומדפיסים.</p></div></header>
+      ${boardCard()}${gameCard()}<div class="grid">${LIST.filter(c => HK.SHEETS[c.id]).concat(LIST.filter(c => !HK.SHEETS[c.id])).map(card).join('')}</div>
+      <p class="note">${TEACHER ? 'מורה: הפתרונות מופיעים רק במכשיר עם קוד מורה.' : 'רמה 1 – מבססים · רמה 2 – מיישמים · רמה 3 – מאתגרים. אפשר להתחיל בכל רמה.'}</p>`;
+    hub.querySelectorAll('[data-s]').forEach(b => b.onclick = () => show(b.dataset.s, b.dataset.lv, b.dataset.sol === '1'));
+    hub.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.href = b.dataset.go; });
+  }
+  function boardCard() {
+    if (!HK.SHEETS.board) return '';
+    return `<div class="grid" style="padding-bottom:0"><div class="sc board"><span class="no">★</span><h2>לוח הבחירה – מאירים את המתמטיקה</h2>
+      <p class="tp">לוח 3×3: אתגר שמונת הנרות במרכז (חובה), ועוד 5 דפים לבחירה.</p>
+      <div class="lv"><button type="button" data-s="board" data-lv="1">ללוח הבחירה<small>2 עמודים להדפסה</small></button>
+      ${TEACHER ? '<button type="button" class="sol" data-s="board" data-lv="1" data-sol="1">תשובות למורה</button>' : ''}</div></div></div>`;
+  }
+  // משחק כיתתי "שמונה לילות של חשיבה" – רק למורה (נפתח באתר במצב מורה)
+  function gameCard() {
+    if (!TEACHER) return '';
+    return `<div class="grid" style="padding-bottom:0"><div class="sc board"><span class="no">🎲</span><h2>שמונה לילות של חשיבה</h2>
+      <p class="tp">למורה – משחק לכל הכיתה, בקבוצות, על הלוח.</p>
+      <div class="lv"><button type="button" data-go="../math6.html?grade=6&amp;cg=hk">למשחק הכיתתי<small>נפתח באתר, במצב מורה</small></button></div></div></div>`;
+  }
+  function card(c) {
+    if (!c.id || !HK.SHEETS[c.id]) return `<div class="sc soon"><span class="no">${c.no}</span><h2>${esc(c.title)}</h2><p class="tp">${esc(c.tp)}</p><span class="tag">בקרוב</span></div>`;
+    return `<div class="sc"><span class="no">${c.no}</span><h2>${esc(c.title)}</h2><p class="tp">${esc(c.tp)}</p>
+      <div class="lv">${[1, 2, 3].map(l => `<button type="button" data-s="${c.id}" data-lv="${l}">רמה ${l}<small>${LV[l]}</small></button>`).join('')}
+      ${TEACHER ? `<button type="button" class="sol" data-s="${c.id}" data-lv="all" data-sol="1">פתרונות למורה – כל הרמות</button>` : ''}</div></div>`;
+  }
+  function fonts() {
+    const w = ['400 12px Heebo', '500 12px Heebo', '600 12px Heebo', '700 12px Heebo', '800 12px Heebo', '700 12px "Frank Ruhl Libre"'];
+    return Promise.all(w.map(f => document.fonts.load(f).catch(() => null))).then(() => document.fonts.ready);
+  }
+  function fitZoom() {
+    pages.style.zoom = '';
+    const pw = pages.querySelector('.pg'); if (!pw) return;
+    const z = Math.min(1, (document.documentElement.clientWidth - 12) / pw.offsetWidth);
+    if (z < 1) pages.style.zoom = z.toFixed(3);
+  }
+  function show(id, lv, sol) {
+    const S = HK.SHEETS[id]; if (!S) return home();
+    if (sol && !TEACHER) sol = false;
+    const lvs = (lv === 'all' ? [1, 2, 3] : [+lv]).filter(l => (sol ? S.sol : S.levels)[l]);
+    document.body.classList.remove('on-hub'); hub.hidden = true; pages.hidden = false; bar.hidden = false;
+    const name = S.noLevel ? S.title + (sol ? ' · תשובות למורה' : '') : `דף ${S.no} · ${S.title} · ${sol ? 'פתרונות למורה' : 'רמה ' + lvs[0] + ' – ' + LV[lvs[0]]}`;
+    document.title = name;
+    bar.innerHTML = `<button type="button" id="hkBack">→ לכל הדפים</button><span class="tt">${esc(name)}</span>
+      <button type="button" id="hkBw" aria-pressed="false">שחור-לבן</button><button type="button" class="pr" id="hkPr">🖨️ הדפסה</button>
+      <span class="msg" id="hkMsg" hidden></span>`;
+    pages.innerHTML = `<div id="hkP">${lvs.map(l => HK.render(S, l, { sol })).join('')}</div>`;
+    document.getElementById('hkBack').onclick = () => { history.pushState(null, '', location.pathname + (P.get('from') ? '?from=' + P.get('from') : '')); home(); scrollTo(0, 0); };
+    const bw = document.getElementById('hkBw');
+    bw.onclick = () => { const on = document.documentElement.classList.toggle('bw'); bw.setAttribute('aria-pressed', on); bw.textContent = on ? 'צבע' : 'שחור-לבן'; };
+    document.getElementById('hkPr').onclick = () => {
+      try { window.print(); } catch (e) { /* בדפדפן בתוך אפליקציה */ }
+      const m = document.getElementById('hkMsg'); m.hidden = false;
+      m.textContent = 'אם חלון ההדפסה לא נפתח (למשל בדפדפן שבתוך וואטסאפ) – פתחו את הדף בכרום או בספארי ונסו שוב. כדאי לבחור "שוליים: ללא".';
+    };
+    history.replaceState(null, '', location.pathname + '?s=' + id + '&lv=' + lv + (sol ? '&sol=1' : '') + (P.get('from') ? '&from=' + P.get('from') : ''));
+    scrollTo(0, 0);
+    pages.style.zoom = '';
+    fonts().then(() => { HK.fit(document.getElementById('hkP')); fitZoom(); document.documentElement.dataset.ready = '1'; });
+  }
+  addEventListener('resize', () => { if (!pages.hidden) fitZoom(); });
+  addEventListener('beforeprint', () => { pages.style.zoom = ''; });
+  addEventListener('afterprint', () => { if (!pages.hidden) fitZoom(); });
+  addEventListener('popstate', () => home());
+  if (P.get('s') && HK.SHEETS[P.get('s')]) show(P.get('s'), P.get('lv') || '1', P.get('sol') === '1'); else home();
+})();
+</script>
+</body>
+</html>

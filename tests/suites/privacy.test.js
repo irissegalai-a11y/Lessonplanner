@@ -1,0 +1,103 @@
+/* פרטיות: כל מה שהאתר מנסה לשלוח לטפסים נתפס (ונחסם) ונבדק – בלי שמות, בלי תשובות של תלמידים,
+ * בלי נוסח שאלות בכרטיס יציאה, בלי קוד המשך. מריצים את הפונקציות האמיתיות של האתר. */
+'use strict';
+const H = require('../lib/harness');
+
+const NAME = 'ישראלה ישראלי', FIRST = 'ישראלה', KLASS = 'ו3', SECRET_ANS = '98765', SECRET_Q = 'שאלהסודית';
+const decode = b => { try { return decodeURIComponent(String(b).replace(/\+/g, ' ')); } catch (e) { return String(b); } };
+
+(async () => {
+  const R = H.reporter('פרטיות ואיסוף נתונים');
+  const srv = await H.serve(), b = await H.browser();
+  const check = (where, sent, extra = []) => {
+    R.ok(sent.length > 0, `${where}: לא נשלח כלום (הבדיקה לא הפעילה את הדיווח)`);
+    for (const s of sent) {
+      const body = decode(s.body + ' ' + s.url);
+      for (const bad of [NAME, FIRST, 'ישראלי', SECRET_ANS, SECRET_Q, 'ענה/תה', ...extra]) R.ok(!body.includes(bad), `${where}: נשלח "${bad}" – ${body.slice(0, 160)}`);
+      R.ok(!/[A-Z2-9]{5}-[A-Z2-9]{5}/.test(body), `${where}: נשלח קוד המשך – ${body.slice(0, 120)}`);
+    }
+  };
+  const storage = (extra = {}) => ({ local: Object.assign({ 'math-role': 's', 'math-name': NAME, 'math6-practice-v2': JSON.stringify({ name: NAME }) }, extra), session: { 'math-noname': '1' } });
+
+  // 1. אתר התרגול: כניסה, תרגול, סטטיסטיקה – בלי שם
+  {
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + '/math6.html?grade=5&old'); await p.waitForFunction(() => window.__math6); await p.waitForTimeout(400);
+    await p.evaluate(n => { store.name = n; track('תרגול – סיום', 'בדיקה · 3/5'); }, NAME); await p.waitForTimeout(300);
+    check('אתר התרגול – דיווח רגיל', ctx.sent);
+    // 2. כרטיס יציאה: ציון וסוג שאלה בלבד
+    ctx.sent.length = 0;
+    await p.evaluate(({ NAME, KLASS, SECRET_ANS, SECRET_Q }) => {
+      localStorage.setItem('math-kefel-v1', JSON.stringify({ report: true, name: NAME, klass: KLASS, facts: {} }));
+      kfLoad('mul');
+      if (!document.querySelector('#app .card')) document.getElementById('app').insertAdjacentHTML('beforeend', '<div class="card">x</div>');
+      const id = __math6.TOPICS[0].id;
+      exitAfterSummary({ exit: id, results: [{ q: { text: SECRET_Q + ' 12 × 3 = ?', lv: 2 }, a: { raw: SECRET_ANS }, ok: false }, { q: { text: 'ב', lv: 1 }, a: { raw: '1' }, ok: true }] }, 1, 2);
+    }, { NAME, KLASS, SECRET_ANS, SECRET_Q });
+    await p.waitForTimeout(600);
+    check('כרטיס יציאה', ctx.sent, [KLASS]);
+    R.ok(ctx.sent.some(s => decode(s.body).includes('1/2') && decode(s.body).includes('רמה 2')), 'כרטיס יציאה: לא נשלחו הציון וסוג השאלה');
+    // 3. אימון הכפל + דיווחים ישנים שחיכו בתור (עם שם ותשובות) – נשלחים מנוקים
+    ctx.sent.length = 0;
+    await p.evaluate(({ NAME, KLASS, SECRET_ANS }) => {
+      localStorage.setItem('math-kefel-v1', JSON.stringify({ report: true, name: NAME, klass: KLASS, facts: {}, outbox: [{ name: NAME, klass: KLASS, minutes: '', mastered: 'כרטיס יציאה · x', score: '1/3', mistakes: `שאלה (ענה/תה: ${SECRET_ANS})` }] }));
+      kfLoad('mul'); kfReport({ minutes: 3, mastered: '10/36', score: 'אימון יומי: 8/10', mistakes: '6×7, 8×7' });
+    }, { NAME, KLASS, SECRET_ANS });
+    await p.waitForTimeout(600);
+    check('אימון הכפל ותור ישן', ctx.sent, [KLASS]);
+    R.ok(ctx.sent.length >= 2, `אימון הכפל: הדיווח הישן מהתור לא נשלח (נשלחו ${ctx.sent.length}: ${ctx.sent.map(s => decode(s.body).slice(0, 80)).join(' // ')})`);
+    const st = await p.evaluate(() => JSON.parse(localStorage.getItem('math-kefel-v1')));
+    R.ok(!st.name && !st.klass, 'אימון הכפל: השם/הכיתה נשארו שמורים לשליחה');
+    // 4. מורה עם קוד המורים – רק "מורה"
+    ctx.sent.length = 0;
+    await p.evaluate(() => { localStorage.setItem('math-role', 't'); localStorage.setItem('math-staff-key', '1a9e025e'); MIC_AUTH.reset(); track('בדיקה', 'מורה'); });
+    await p.waitForTimeout(300);
+    check('מורה עם קוד המורים', ctx.sent);
+    R.ok(ctx.sent.some(s => /מורה/.test(decode(s.body))), 'מורה: לא סומן "מורה" בדיווח');
+    R.ok(p.errors.length === 0, 'אתר התרגול: שגיאות JS – ' + p.errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+  // 5. המאמן (קורסים): שם פרטי לא חובה, לא נשלח, בלי קוד המשך
+  {
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + '/coach.html?grade=6&course=fdiv'); await p.waitForTimeout(1200);
+    await p.fill('#nm', NAME); await p.click('#go'); await p.waitForTimeout(800);
+    await p.evaluate(() => COACH.E.track('', 'בדיקה', 'x'));
+    // מאלצים דיווח של "הפניה למורה" ו"סיכום מפגש" דרך הכפתורים האמיתיים אם קיימים
+    const end = await p.$('#endBtn'); if (end && await end.isVisible()) { await end.click(); await p.waitForTimeout(500); }
+    await p.waitForTimeout(400);
+    check('המאמן', ctx.sent);
+    // בלי שם בכלל – אפשר להיכנס
+    const ctx2 = await H.context(b, { storage: storage() }); const p2 = await H.page(ctx2);
+    await p2.goto(srv.url + '/coach.html?grade=6&course=fdiv'); await p2.waitForTimeout(1200);
+    await p2.click('#go'); await p2.waitForTimeout(800);
+    R.ok(!(await p2.$('#nm')), 'המאמן: אי אפשר להיכנס בלי שם');
+    R.ok(p.errors.length === 0 && p2.errors.length === 0, 'המאמן: שגיאות JS – ' + p.errors.concat(p2.errors).slice(0, 2).join(' | '));
+    await ctx.close(); await ctx2.close();
+  }
+  // 6. גופים (geo6): בלי שם
+  {
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + '/geo6.html'); await p.waitForTimeout(1000);
+    // הדפסת דף עבודה של שיעור – מפעילה דיווח "הדפסה" אמיתי
+    await p.evaluate(() => { window.print = () => {}; });
+    await p.evaluate(() => { const c = document.querySelector('[data-ch]'); if (c) c.click(); });
+    await p.waitForTimeout(500);
+    await p.evaluate(() => { const b = document.querySelector('[data-print]'); if (b) b.click(); });
+    await p.waitForTimeout(500);
+    if (ctx.sent.length) check('גופים', ctx.sent); else R.note('גופים: לא הופעל דיווח בבדיקה (נבדק בקוד: עמודת השם ריקה / "מורה")');
+    R.ok(p.errors.length === 0, 'גופים: שגיאות JS – ' + p.errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+  // 7. אין שדה "שם מלא" באף דף
+  for (const url of ['/math.html?role', '/math6.html?grade=4&old', '/coach.html?grade=6&course=fmul', '/geo6.html']) {
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + url); await p.waitForTimeout(900);
+    const html = await p.content();
+    R.ok(!/שם מלא|שם משפחה/.test(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')), `${url}: עדיין מבקשים שם מלא / שם משפחה`);
+    await ctx.close();
+  }
+  await b.close(); srv.close();
+  const r = R.done();
+  if (require.main === module) process.exit(r.fails ? 1 : 0);
+})();
