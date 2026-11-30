@@ -89,6 +89,35 @@ const decode = b => { try { return decodeURIComponent(String(b).replace(/\+/g, '
     R.ok(p.errors.length === 0, 'גופים: שגיאות JS – ' + p.errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
+  // 6א. מדידה אנונימית (30.11): מזהה ביקור אקראי ללשונית + סימון "חוזר" – בלי מזהה קבוע
+  {
+    const devOf = s => (new URLSearchParams(s.body).get('entry.218291459') || '');
+    const sessOf = s => (devOf(s).match(/ · s=([a-z0-9]{6}) · r=(new|today|week|month|older)$/) || []);
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + '/math6.html?grade=6&old'); await p.waitForFunction(() => window.__math6); await p.waitForTimeout(300);
+    await p.evaluate(() => { track('בדיקה', 'א'); track('בדיקה', 'ב'); }); await p.waitForTimeout(300);
+    const ids = ctx.sent.map(sessOf);
+    R.ok(ids.length >= 2 && ids.every(m => m[1]), 'מזהה ביקור: חסר בדיווח – ' + ctx.sent.map(devOf).join(' // '));
+    const sid = ids[0] && ids[0][1];
+    R.ok(ids.every(m => m[1] === sid && m[2] === 'new'), 'מזהה ביקור: משתנה בתוך אותה לשונית או לא "new" בביקור ראשון');
+    const ls = await p.evaluate(() => Object.keys(localStorage).filter(k => /^mic-/.test(k) && !/^mic-k-/.test(k)).map(k => k + '=' + localStorage.getItem(k)));
+    R.ok(ls.length === 1 && /^mic-last=\d{4}-\d\d-\d\d$/.test(ls[0]), 'במכשיר נשמר יותר מתאריך הביקור האחרון: ' + ls.join(', '));
+    // רענון ומעבר לקורס באותה לשונית – אותו ביקור
+    ctx.sent.length = 0;
+    await p.reload(); await p.waitForFunction(() => window.__math6); await p.evaluate(() => track('בדיקה', 'ג')); await p.waitForTimeout(300);
+    await p.goto(srv.url + '/coach.html?grade=6&course=fdiv'); await p.waitForTimeout(900); await p.evaluate(() => COACH.E.track('', 'בדיקה', 'ד')); await p.waitForTimeout(300);
+    R.ok(ctx.sent.length >= 2 && ctx.sent.every(s => sessOf(s)[1] === sid), 'מזהה ביקור: השתנה ברענון או במעבר לקורס – ' + ctx.sent.map(devOf).join(' // '));
+    // לשונית חדשה, ביקור קודם לפני 3 ימים – מזהה חדש, "week"
+    const d = new Date(Date.now() - 3 * 864e5), old = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const p2 = await H.page(ctx);
+    await p2.goto(srv.url + '/math6.html?grade=6&old'); await p2.waitForFunction(() => window.__math6);
+    ctx.sent.length = 0;
+    await p2.evaluate(o => { sessionStorage.clear(); localStorage.setItem('mic-last', o); track('בדיקה', 'ה'); }, old); await p2.waitForTimeout(300);
+    const m2 = ctx.sent.map(sessOf)[0] || [];
+    R.ok(m2[1] && m2[1] !== sid && m2[2] === 'week', 'לשונית חדשה: מזהה לא התחדש או סימון "חוזר" שגוי – ' + ctx.sent.map(devOf).join(' // '));
+    R.ok(p.errors.length === 0 && p2.errors.length === 0, 'מדידה אנונימית: שגיאות JS – ' + p.errors.concat(p2.errors).slice(0, 2).join(' | '));
+    await ctx.close();
+  }
   // 7. אין שדה "שם מלא" באף דף
   for (const url of ['/math.html?role', '/math6.html?grade=4&old', '/coach.html?grade=6&course=fmul', '/geo6.html']) {
     const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
