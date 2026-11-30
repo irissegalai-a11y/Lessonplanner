@@ -14,7 +14,8 @@ const TEACHER = { local: { 'math-role': 't', 'math-teacher-key': '3d9bf467' }, s
     for (let g = 1; g <= 6; g++) {
       await p.goto(s.url + `/math6.html?grade=${g}&exit`); await p.waitForTimeout(400);
       const r = await p.evaluate(() => {
-        const ids = allCatTopics().map(t => t.id);
+        const ids = checkTopics().map(t => t.id);
+        if (GRADE === 6 && !(ids.includes('divFF') && ids.includes('divMx'))) ids.push('חסר: חילוק שבר בשבר / מעורבים');
         const btn = new Set([...document.querySelectorAll('[data-ext]')].map(x => x.dataset.ext));
         const missExit = ids.filter(id => id === 'seq' ? !['seqI', 'seqF', 'seqD'].some(x => btn.has(x)) : !btn.has(id));
         const bad = [];
