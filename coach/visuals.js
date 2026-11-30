@@ -5,6 +5,9 @@
 (function () {
   const C = window.COACH = window.COACH || {};
   const INK = '#1f1e1c', FILL = '#e07aa5', FILL2 = '#f6d4e2';
+  // share: k – החלק הצבוע מחולק ל-k חלקים שווים (חלוקה לחלקים שווים): צבע לכל חלק וקו עבה ביניהם
+  const SHARE = ['#e07aa5', '#7fa8d6', '#7cc39a', '#e8b84a', '#a98be0', '#f09a6b'];
+  const shareOf = (f, i) => { const per = f.n / f.share; return SHARE[Math.floor(i / per) % SHARE.length]; };
 
   // ---------- הקראה של מתמטיקה ----------
   const ONE = { 2: 'חצי', 3: 'שליש', 4: 'רבע', 5: 'חמישית', 6: 'שישית', 7: 'שביעית', 8: 'שמינית', 9: 'תשיעית', 10: 'עשירית' };
@@ -62,10 +65,11 @@
     let x = 2, out = '';
     widths.forEach((p, i) => {
       const pw = p * w;
-      out += `<rect data-i="${i}" x="${x}" y="2" width="${pw}" height="${h}" fill="${i < n ? FILL : '#fff'}" stroke="${INK}" stroke-width="1.2"/>`;
+      out += `<rect data-i="${i}" x="${x}" y="2" width="${pw}" height="${h}" fill="${i < n ? (f.share ? shareOf(f, i) : FILL) : '#fff'}" stroke="${INK}" stroke-width="1.2"/>`;
       x += pw;
     });
     if (g > 1) for (let i = 0; i <= widths.length; i += g) { const xx = 2 + i * (w / widths.length); out += `<line x1="${xx}" x2="${xx}" y1="2" y2="${h + 2}" stroke="${INK}" stroke-width="3"/>`; }
+    if (f.share) for (let i = n / f.share; i <= n; i += n / f.share) { const xx = 2 + i * (w / widths.length); out += `<line x1="${xx}" x2="${xx}" y1="0" y2="${h + 4}" stroke="${INK}" stroke-width="3.5"/>`; }
     out += `<rect x="2" y="2" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
     return `<svg class="fig bar" viewBox="0 0 ${w + 4} ${h + 4}" width="${w + 4}" height="${h + 4}" role="img" aria-label="פס שבר">${out}</svg>`;
   }
@@ -75,9 +79,10 @@
     for (let i = 0; i < d; i++) {
       const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d;
       const p = (a) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
-      out += `<path d="M${c} ${c} L${p(a0)} A${r} ${r} 0 ${d === 1 ? 1 : 0} 1 ${p(a1)} Z" fill="${i < n ? FILL : '#fff'}" stroke="${INK}" stroke-width="1.2"/>`;
+      out += `<path d="M${c} ${c} L${p(a0)} A${r} ${r} 0 ${d === 1 ? 1 : 0} 1 ${p(a1)} Z" fill="${i < n ? (f.share ? shareOf(f, i) : FILL) : '#fff'}" stroke="${INK}" stroke-width="1.2"/>`;
     }
     if (g > 1) for (let i = 0; i < d; i += g) { const a = -Math.PI / 2 + i * 2 * Math.PI / d; out += `<line x1="${c}" y1="${c}" x2="${(c + r * Math.cos(a)).toFixed(2)}" y2="${(c + r * Math.sin(a)).toFixed(2)}" stroke="${INK}" stroke-width="3"/>`; }
+    if (f.share) for (let i = 0; i <= n; i += n / f.share) { const a = -Math.PI / 2 + i * 2 * Math.PI / d; out += `<line x1="${c}" y1="${c}" x2="${(c + r * Math.cos(a)).toFixed(2)}" y2="${(c + r * Math.sin(a)).toFixed(2)}" stroke="${INK}" stroke-width="3.5"/>`; }
     out += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
     return `<svg class="fig pie" viewBox="0 0 ${2 * c} ${2 * c}" width="${2 * c}" height="${2 * c}" role="img" aria-label="עיגול מחולק">${out}</svg>`;
   }
