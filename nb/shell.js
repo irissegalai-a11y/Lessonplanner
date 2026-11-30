@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '291129c';
+  const SKIN_V = '301129a';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -257,11 +257,11 @@
     const el = document.createElement('div'); el.className = 'pop'; el.dataset.k = kind; el.setAttribute('role', 'dialog');
     const calm = document.documentElement.classList.contains('calm');
     if (kind === 'grade') el.innerHTML = `<h3>כיתה ${GL}</h3><p>גרסת הניסיון של העיצוב החדש.</p><div class="row"><a class="btn sec s" href="math.html?choose" target="_top">החלפת כיתה</a></div>`;
-    if (kind === 'name') el.innerHTML = `<h3>השם שלי</h3><p>השם נשמר רק במכשיר הזה, כמו באתר.</p><input id="nmIn" value="${esc(data && data.name)}" placeholder="כתבו את השם שלכם" autocomplete="off"><div class="row"><button class="btn s" id="nmSave">שמירה</button></div>`;
+    if (kind === 'name') el.innerHTML = (data && !data.cred ? `<h3>מי נכנס/ת?</h3><div class="row"><span class="btn s" aria-current="true">${ic('users', 's')} תלמיד/ה או הורה</span><a class="btn sec s" id="tLogin" href="math.html?choose&tlogin=${GRADE}" target="_top">${ic('brief', 's')} מורה – כניסה עם קוד</a></div><hr style="border:0;border-top:1px solid var(--rule);margin:12px 0">` : '') + `<h3>השם שלי</h3><p>השם נשמר רק במכשיר הזה, כמו באתר.</p><input id="nmIn" value="${esc(data && data.name)}" placeholder="כתבו את השם שלכם" autocomplete="off"><div class="row"><button class="btn s" id="nmSave">שמירה</button></div>`;
     if (kind === 'a11y') el.innerHTML = `<h3>נגישות</h3><div class="row"><button class="btn sec s" id="calmT" aria-pressed="${calm}">${ic('eye', 's')} ${calm ? 'תצוגה רגילה' : 'תצוגה נגישה'}</button><button class="btn sec s" id="fontT">${ic('type', 's')} א+ גודל כתב</button></div><p>גודל הכתב מתחלף בין 3 גדלים, כמו באתר.</p>`;
     if (kind === 'role') el.innerHTML = `<h3>${data.teacher ? 'את/ה בתצוגת מורה' : 'את/ה רואה את האתר כמו תלמיד/ה'}</h3><div class="row"><button class="btn s" id="roleT">${data.teacher ? 'מעבר לתצוגת תלמיד' : 'חזרה לתצוגת מורה'}</button>${data.teacher ? '<button class="btn sec s" id="guideT">מדריך למורה</button>' : ''}</div>`;
     if (kind === 'help') el.innerHTML = `<h3>איך משתמשים?</h3><ol><li>בדף הבית – בוחרים מחברת (נושא).</li><li>במחברת – בוחרים נושא מתוכן העניינים.</li><li>בצד המחברת – השלבים: לומדים, מתרגלים, בודקים את עצמי.</li><li>הכפתור "חזרה" תמיד באותו מקום, למעלה מימין.</li></ol>
-      <div class="row">${data && data.cred ? '<button class="btn sec s" id="guideT">מדריך למורה</button>' : ''}<button class="btn sec s" id="ctT">יצירת קשר</button><button class="btn sec s" id="pvT">פרטיות</button></div><p style="margin-top:10px">© איריס סגל · ${esc(data ? data.ver : '')} · תצוגת ניסיון</p>`;
+      <div class="row">${data && data.cred ? '<button class="btn sec s" id="guideT">מדריך למורה</button>' : ''}${data && !data.cred ? `<a class="btn sec s" href="math.html?choose&tlogin=${GRADE}" target="_top">כניסת מורה</a>` : ''}<button class="btn sec s" id="ctT">יצירת קשר</button><button class="btn sec s" id="pvT">פרטיות</button></div><p style="margin-top:10px">© איריס סגל · ${esc(data ? data.ver : '')} · תצוגת ניסיון</p>`;
     document.body.appendChild(el); popEl = el;
     const r = btn.getBoundingClientRect(), w = el.offsetWidth;
     el.style.top = Math.min(r.bottom + 8, innerHeight - el.offsetHeight - 8) + 'px';
