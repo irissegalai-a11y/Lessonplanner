@@ -1,6 +1,6 @@
 /* צפיפות – דפי עבודה להדפסה (print/dense.js). הכול תחת .dnp-page – לא משפיע על שאר הדפים.
    גופנים סטטיים מקומיים (כמו בחנוכה) – גופן משתנה נשמר ב-PDF כ-Type 3 ונראה ריק בחלק מהמציגים.
-   עיצוב רגוע (איריס 30.11): אות 13pt, רווח שורות גדול, צבע אחד, בלי תגיות – מתאים גם לילדים עם קשיי קריאה. */
+   עיצוב רגוע (איריס 30.11): אות 13pt, רווח שורות גדול, צבע אחד, רקע לבן בלבד (חוסך דיו), בלי תגיות – מתאים גם לילדים עם קשיי קריאה. */
 @font-face { font-family: 'DNP Heebo'; font-weight: 400; src: url(../hanukkah/fonts/Heebo-400.ttf) format('truetype'); }
 @font-face { font-family: 'DNP Heebo'; font-weight: 500; src: url(../hanukkah/fonts/Heebo-500.ttf) format('truetype'); }
 @font-face { font-family: 'DNP Heebo'; font-weight: 700; src: url(../hanukkah/fonts/Heebo-700.ttf) format('truetype'); }
@@ -45,9 +45,9 @@
 .dnp-sol .dnp-bl, .dnp-ans { color: var(--sol); font-weight: 700; }
 .dnp-ln i { display: block; height: 10mm; border-bottom: .3mm solid var(--line); }
 .dnp-model { color: var(--sol); font-size: 11pt; border-right: .8mm solid var(--sol); padding: .5mm 3mm; margin-top: 1.5mm; line-height: 1.55; }
-.dnp-mis { color: #7a4b00; font-size: 10.5pt; background: #fff4d9; border-radius: 2mm; padding: .5mm 3mm; margin-top: 1.5mm; line-height: 1.55; }
+.dnp-mis { color: #7a4b00; font-size: 10.5pt; border-right: .8mm dashed #7a4b00; padding: .5mm 3mm; margin-top: 1.5mm; line-height: 1.55; }
 .dnp-ch span { display: inline-block; border: .3mm solid var(--ink); border-radius: 1.5mm; padding: 0 2.5mm; margin-inline-start: 2mm; }
-.dnp-ch span.on { background: var(--sol); color: #fff; border-color: var(--sol); }
+.dnp-ch span.on { color: var(--sol); border: .6mm solid var(--sol); font-weight: 700; }
 .dnp-tf { display: flex; align-items: center; gap: 3mm; margin-bottom: 2.5mm; }
 .dnp-tf .q { flex: 1; } .dnp-tf .dnp-ch { white-space: nowrap; font-size: 12pt; }
 .dnp-num { display: inline-block; margin: 0 4mm; font-weight: 500; }
