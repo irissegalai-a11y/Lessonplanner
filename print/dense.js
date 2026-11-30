@@ -224,13 +224,16 @@
     el.innerHTML = `<div class="card pl-card noprint">
       <p class="muted small">דפים ברמות: ★ מבססים · ★★ מיישמים · ★★★ מאתגרים. רק קטעים "צמודים" (כמו ${M('0.39')} ו-${M('0.4')}, ${M(F(1, 3))} ו-${M(F(1, 2))}), ישר מספרים עם שנתות מדויקות ומשימות נימוק. עיצוב רגוע: כל רמה בשני עמודים, אות גדולה ומשפטים קצרים. בכל לחיצה – מספרים אחרים.</p>
       <div class="pl-form">
-        <label>רמה <select id="dnpL" class="tinput"><option value="1">רמה 1 – מבססים</option><option value="2">רמה 2 – מיישמים</option><option value="3">רמה 3 – מאתגרים</option><option value="all" selected>כל שלוש הרמות</option></select></label>
+        <div class="dnp-lvpick" role="group" aria-label="בחירת רמה"><b>אילו רמות להדפיס? <span class="muted small">(לחיצה בוחרת או מבטלת – אפשר רמה אחת או כמה)</span></b>
+          ${[[1, 'מבססים'], [2, 'מיישמים'], [3, 'מאתגרים']].map(([v, t]) => `<label><input type="checkbox" class="dnpLv" value="${v}" checked><span>${'★'.repeat(v)} רמה ${v} – ${t}</span></label>`).join('')}</div>
         <label class="pl-chk"><input type="checkbox" id="dnpKey" checked> דף פתרונות למורה (לכל רמה)</label>
       </div>
       <div class="actions"><button type="button" id="dnpGo">🔍 יצירת הדפים</button><button type="button" class="secondary hidden" id="dnpPrint">🖨️ הדפסה</button></div>
       <div class="muted" id="dnpMsg"></div></div>`;
-    $('dnpGo').onclick = () => (root.wsGate || (f => f()))(() => {
-      const v = $('dnpL').value, lvs = v === 'all' ? [1, 2, 3] : [Number(v)], key = $('dnpKey').checked;
+    $('dnpGo').onclick = () => {
+      if (!el.querySelector('.dnpLv:checked')) { $('dnpMsg').textContent = 'בחרו לפחות רמה אחת.'; return; }
+      (root.wsGate || (f => f()))(() => {
+      const lvs = [...el.querySelectorAll('.dnpLv:checked')].map(x => Number(x.value)), key = $('dnpKey').checked;
       const out = outEl || $('wsout');
       out.innerHTML = doc(lvs, key).html;
       out.dataset.what = 'צפיפות: ' + lvs.join(',');
@@ -239,7 +242,7 @@
       $('dnpMsg').textContent = `הדפים מוכנים – ${lvs.length} ${lvs.length > 1 ? 'רמות' : 'רמה'}${key ? ' + פתרונות' : ''}. גללו למטה לתצוגה מקדימה, או לחצו "הדפסה".`;
       if (root.track) try { root.track('הדפסה: צפיפות', 'רמות ' + lvs.join(',')); } catch (e) { /* לא חובה */ }
       return true;
-    });
+    }); };
     $('dnpPrint').onclick = () => window.print();
   }
 
