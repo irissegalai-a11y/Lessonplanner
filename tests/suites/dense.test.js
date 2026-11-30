@@ -104,14 +104,14 @@ const decs = s => (String(s).split('.')[1] || '').length;
       return { n: ps.length, over: Math.max(...ps.map(s => { const bd = s.querySelector('.dnp-bd'); return bd.scrollHeight - bd.clientHeight; })), wide: Math.max(...ps.map(s => s.scrollWidth - s.clientWidth)) };
     });
     pages += r.n; worst = Math.max(worst, r.over);
-    ok(r.n === 6, `נוצרו ${r.n} עמודים במקום 6 (3 רמות + 3 דפי פתרונות)`);
+    ok(r.n === 12, `נוצרו ${r.n} עמודים במקום 12 (3 רמות × 2 עמודים + אותו דבר בפתרונות)`);
     ok(r.over <= 0, `סבב ${t}: משימה נחתכת בתחתית העמוד (${r.over}px)`);
     ok(r.wide <= 2, `סבב ${t}: תוכן חורג מרוחב העמוד (${r.wide}px)`);
   }
   const pdf = await p.pdf({ format: 'A4', printBackground: true });
   const txt = pdf.toString('latin1');
   const nPages = (txt.match(/\/Type\s*\/Page[^s]/g) || []).length;
-  ok(nPages === 6, `ה-PDF יצא עם ${nPages} עמודים (צריך 6)`);
+  ok(nPages === 12, `ה-PDF יצא עם ${nPages} עמודים (צריך 12)`);
   ok(!/\/Subtype\s*\/Type3/.test(txt), 'ב-PDF יש גופן Type 3 (עלול להיראות ריק)');
   ok(p.errors.length === 0, `שגיאות JS: ${p.errors.slice(0, 2).join(' | ')}`);
   R.note(`דפדפן: 40 סבבים, ${pages} עמודים, הגלישה הכי גרועה ${worst}px; PDF = ${nPages} עמודים`);
