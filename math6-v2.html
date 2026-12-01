@@ -930,6 +930,8 @@ html.embed body { padding-top: 0; }
   .race-art { width: 220px; max-width: 70%; }
   .race-how { font-size: 1.15rem; margin: 6px 0; }
   .race-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .ex-cat { font-size: 1.05rem; margin: 18px 0 8px; font-family: var(--ui, inherit); }
+  .ex-cat + .race-tracks { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .race-track { display: flex; flex-direction: column; gap: 4px; background: #fffdf8; color: #1f1e1c; border: 2px solid #1f1e1c; border-radius: 16px 225px 16px 255px / 255px 16px 225px 16px; box-shadow: none; padding: 14px; }
   .race-track .nm { font-size: 1.1rem; }
   .race-track .best { font-family: 'Assistant', sans-serif; font-weight: 400; font-size: 0.95rem; color: #5f5a50; }
@@ -1835,6 +1837,13 @@ html.embed body { padding-top: 0; }
   .sc-x.word .fr { vertical-align: middle; margin: 0 2px; }
   .sc-br { display: block; height: 2px; }
   .sc-chk { white-space: nowrap; margin-inline-end: 8px; }
+  /* מבדק "לפי נושא" – שאלה מהאתר בתוך רבע */
+  .sc-site { text-align: right; direction: rtl; }
+  .sc-site .qtext { margin-bottom: 4px; }
+  .sc-site svg { max-width: 100%; height: auto; }
+  .sc-site .sc-sch { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+  .sc-site .sc-sch .sc-chk { white-space: normal; }
+  .sc-site .wsans { margin-top: 4px; }
   .sc-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
   .sc-stamp { border: 2px solid #2f8f55; color: #2f8f55; border-radius: 50%; padding: 10px 8px; font-weight: 700; transform: rotate(-8deg); }
   .sc-x { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -14176,6 +14185,11 @@ const CAT_OF = {
   wpm: 'word', wpGo: 'word'
 };
 const catOf = id => CAT_OF[id] || 'nat';
+// כל נושאי הכיתה לפי הקטגוריות – אותו מקור למסך הנושאים, לכרטיסי היציאה ולמבדקי ההצלחה (30.11, איריס: נושא חדש נכנס לכולם אוטומטית)
+const catTopics = cid => [...TOPICS, ...XTOPICS, ...SIDE_TOPICS].filter(t => catOf(t.id) === cid).sort((x, y) => (y.id === 'placeDec') - (x.id === 'placeDec')); // מבנה עשרוני – ראשון בעשרוניים
+const allCatTopics = () => TOPIC_CATS.flatMap(c => catTopics(c.id));
+// לכרטיס היציאה ולמבדקי ההצלחה: כל נושאי הקטגוריות + מיומנויות נוספות (CHECK_SKILLS) אחרי הנושאים של הקטגוריה שלהן
+const checkTopics = () => TOPIC_CATS.flatMap(c => [...catTopics(c.id), ...CHECK_SKILLS.filter(t => catOf(t.id) === c.id)]);
 let catOpenNow = ''; // הקטגוריה הפתוחה ברגע זה ('' = מסך כל הקטגוריות)
 function topicCatsHTML() {
   let n = 0;
@@ -14202,7 +14216,7 @@ function topicCatsHTML() {
     // מרכז הסודוקו – בכל הכיתות (לפי יכולת ולא לפי שכבה), דף נפרד sudoku.html
     { id: 'xsdkGo', nm: '🧩 מרכז הסודוקו', ds: 'סודוקו בשלושה גדלים וגם סודוקו סכומים – עם רמזים חכמים, אתגר יומי וחוברות להדפסה', h: () => extra('xsdkGo', '#6b3fa0', '🧩 מרכז הסודוקו', 'סודוקו בשלושה גדלים וגם סודוקו סכומים – עם רמזים חכמים, אתגר יומי וחוברות להדפסה') }
   ];
-  const groups = TOPIC_CATS.map(c => ({ c, topics: [...TOPICS, ...XTOPICS, ...SIDE_TOPICS].filter(t => catOf(t.id) === c.id).sort((x, y) => (y.id === 'placeDec') - (x.id === 'placeDec')), // מבנה עשרוני – ראשון בעשרוניים
+  const groups = TOPIC_CATS.map(c => ({ c, topics: catTopics(c.id),
     extra: EXTRA.filter(e => catOf(e.id) === c.id), tools: TOOL_CARDS.filter(t => (t.cat || 'nat') === c.id) }))
     .filter(g => g.topics.length || g.extra.length);
   const tools = g => g.tools.length ? `<div class="tool-row"><span class="lbl2">🧰 כלי המחשה:</span>${g.tools.map(c => `<button type="button" class="tool-chip" id="${c.id}">${c.chip}</button>`).join('')}</div>` : '';
@@ -21380,6 +21394,17 @@ const SIDE_DENSE = GRADE === 6 ? {
   concept: lv => lv === 3 ? pick([genDnNext, genDnHowMany])() : genDnTF(),
   tips: ['בין כל שני מספרים יש תמיד עוד מספרים – לזה קוראים צפיפות.', 'אפס בסוף לא משנה את הערך: 0.3 = 0.30 = 0.300. כך "מפנים מקום" למספרים חדשים.', 'גם בשברים: מרחיבים (פי 2, פי 10) ומוצאים שבר באמצע.', 'בדיוק באמצע: (א + ב) : 2.', 'אין "המספר הבא" אחרי מספר עשרוני.']
 } : null;
+// מיומנויות לכרטיס יציאה ולמבדקי הצלחה בלבד (30.11, איריס: "חסר לי חילוק שבר בשבר, חילוק שברים מעורבים").
+// לא נושאים במסך הנושאים – רק בכרטיס היציאה ובמבדקי ההצלחה, בקטגוריה שלהם (CAT_OF). השאלות ממחולל דפי החילוק לפי מיומנות (genDivSkill).
+const CHECK_SKILLS = GRADE === 6 ? [
+  { id: 'divFF', name: 'חילוק שבר בשבר', icon: '➗', color: '#d94a8c',
+    levels: { 1: [() => genDivSkill('same', 1), () => genDivSkill('diff', 1)], 2: [() => genDivSkill('same', 2), () => genDivSkill('diff', 2)], 3: [() => genDivSkill('diff', 3), () => genDivSkill('same', 3)] },
+    tips: ['מכנה שווה – מחלקים את המונים.', 'מכנים שונים – מביאים למכנה משותף, או כופלים בהופכי של המחלק.', 'בודקים: מחלקים במספר קטן מ-1 – התוצאה גדולה מהמחולק.'] },
+  { id: 'divMx', name: 'חילוק מספרים מעורבים', icon: '➗', color: '#d94a8c',
+    levels: { 1: [() => genDivSkill('mixed', 1)], 2: [() => genDivSkill('mixed', 2)], 3: [() => genDivSkill('mixed', 3)] },
+    tips: ['קודם הופכים כל מספר מעורב לשבר מדומה.', 'אחר כך מחלקים כמו שבר בשבר.', 'בסוף מוציאים שלמים ומצמצמים.'] }
+] : [];
+CHECK_SKILLS.forEach(t => { TOPIC[t.id] = t; CAT_OF[t.id] = 'frac'; });
 if (SIDE_DENSE) {
   SIDE_TOPICS.push(SIDE_DENSE); TOPIC.decDense = SIDE_DENSE; CAT_OF.decDense = 'dec';
   LEVEL_DESC.decDense = ['מספר בין שתי מאיות "צמודות" (0.39 ו-0.4), הישר שנמתח', 'בין שתי אלפיות, שבר בין שני שברים, נכון או לא נכון', 'בדיוק באמצע, בין שבר לעשרוני, אין "המספר הבא"'];
@@ -25490,7 +25515,7 @@ function exitHome() {
     <div class="card race-intro"><p class="race-how"><b>3 שאלות קצרות</b> על מה שלמדנו היום – קלה, בינונית ומאתגרת. עונים לבד, בלי עזרה. בסוף רואים את התוצאה${kf.report ? ', והיא נשלחת למורה' : ''}.</p></div>
     ${teacherOn() && !EXIT_OPEN ? `<div class="card exit-link"><b>🔗 קישור לתלמידים:</b> בוחרים נושא – ומקבלים קישור לכרטיס היציאה <b>בנושא הזה</b>, לשלוח לתלמידים${staffOn() ? '. התוצאות מוצגות רק להם על המסך ולא נשלחות לשום מקום.' : '.'}</div>` : ''}
     <h2>מה למדנו היום?</h2>
-    <div class="race-tracks">${gameTopics().map(t => `<button class="race-track" data-ext="${t.id}"><span class="nm">${t.name}</span></button>`).join('')}${GRADE >= 4 ? Object.entries(EXIT_EXTRA).map(([k, E]) => `<button class="race-track" data-exx="${k}"><span class="nm">${E.name}</span></button>`).join('') : ''}</div>`;
+    ${exitGroups().map(g => `<h3 class="ex-cat">${g.c.icon} ${g.c.name}</h3><div class="race-tracks">${g.list.map(x => x.ex ? `<button class="race-track" data-exx="${x.ex}"><span class="nm">${EXIT_EXTRA[x.ex].name}</span></button>` : `<button class="race-track" data-ext="${x.id}"><span class="nm">${TOPIC[x.id].name}</span></button>`).join('')}</div>`).join('')}`;
   $('exHomeB').onclick = home;
   const teach = teacherOn() && !EXIT_OPEN;
   app.querySelectorAll('[data-exx]').forEach(b => b.onclick = () => teach ? exitLinkDialog('x', b.dataset.exx, EXIT_EXTRA[b.dataset.exx].name) : exitExtra(b.dataset.exx));
@@ -25498,6 +25523,17 @@ function exitHome() {
   window.scrollTo(0, 0);
   // קישור לנושא מסוים: התלמיד נכנס ישר לכרטיס היציאה
   if (!exitHome.auto) { exitHome.auto = 1; const et = URLP.get('et'), ex = URLP.get('ex'); if (et && TOPIC[et]) exitStart(et); else if (ex && EXIT_EXTRA[ex] && GRADE >= 4) exitExtra(ex); }
+}
+// הנושאים בכרטיס היציאה (30.11): כל נושאי הכיתה מהקטגוריות (allCatTopics – כולל נושאים חדשים כמו צפיפות),
+// מקובצים כמו במסך הנושאים. סדרות – לפי סוג (seqI/seqF/seqD); שטחים מורכבים, שרטוט ומרובעים – בגאומטריה
+function exitIds() {
+  const ids = checkTopics().flatMap(t => t.id === 'seq' ? ['seqI', 'seqF', 'seqD'].filter(id => TOPIC[id]) : [t.id]);
+  if (TOPIC.composite && !ids.includes('composite')) ids.push('composite');
+  return ids.filter(id => TOPIC[id] && TOPIC[id].levels && [1, 2, 3].every(lv => (TOPIC[id].levels[lv] || []).length));
+}
+function exitGroups() {
+  const ids = exitIds(), cat = id => /^seq[IFD]$/.test(id) ? catOf('seq') : id === 'composite' ? 'geo' : catOf(id);
+  return TOPIC_CATS.map(c => ({ c, list: ids.filter(id => cat(id) === c.id).map(id => ({ id })).concat(c.id === 'geo' && GRADE >= 4 ? Object.keys(EXIT_EXTRA).map(ex => ({ ex })) : []) })).filter(g => g.list.length);
 }
 function exitStart(id) {
   const t = TOPIC[id];
@@ -28742,6 +28778,16 @@ SC_MORE.pc.skills.pc_what = { name: 'איזה אחוז זה?', minG: 6, noWq: 1,
   const m2 = { name: 'כפל דו-ספרתי בדו-ספרתי', skills: { mul22 } };
   Object.assign(SCD, { n1: old.n1, as: SC_MORE.as, pv: SC_MORE.pv, eo: SC_EO, sq: SC_SEQ, mul, m2, dv: SC_MORE.dv, frac: old.frac, dc: SC_MORE.dc, pc: SC_MORE.pc, or: SC_MORE.or, ge: SC_MORE.ge, cm: SC_CM, gq: SC_MORE.gq, dr: SC_MORE.dr, sh: SC_SH, ms: SC_MORE.ms, mn: SC_MORE.mn }); })();
 
+// שאלה מהאתר בתוך מבדק הצלחה: בדף המודפס – הנוסח, הציור ומקום לתשובה; בדף התשובות – התשובה
+function scSiteHTML(q, mode) {
+  if (mode === 'key') return `<b class="sc-kv">${q.type === 'choice' ? chLet(q.ans) + ' ' : ''}${correctHTML(q)}</b>`;
+  const ans = q.type === 'choice' ? `<div class="sc-sch">${q.choices.map((c, i) => `<span class="sc-chk">☐ ${chLet(i)} ${c}</span>`).join('')}</div>`
+    : q.type === 'frac' ? `<div class="wsans">תשובה: <span class="wsfrac">${q.noWhole ? '' : '<span class="wsbox big"></span>'}<span class="wsstack"><span class="wsbox"></span><span class="wsbar"></span><span class="wsbox"></span></span></span></div>`
+    : q.type === 'open' ? `<div class="wsopen" style="--n:${Math.min(q.lines || 3, 3)}"></div>`
+    : q.type === 'fill' ? '' : `<div class="wsans">תשובה: <span class="wsline"></span>${q.unit ? ' ' + q.unit : ''}</div>`;
+  return `<div class="sc-site"><div class="qtext">${q.text}</div>${seqPlain(q.fig)}${ans}</div>`;
+}
+
 // הגדרות ברירת מחדל לכל מיומנות
 // טווח ברירת מחדל לפי השכבה: א' – עד 10, ב' – עד 100, ג' – עד 1,000 (אם קיים באפשרויות)
 const scRangeDef = o => { const want = { 1: ['10', '20'], 2: ['100', '20'], 3: ['1000', '100'] }[GRADE] || []; const f = want.find(w => o.o.some(x => x[0] === w)); return f || o.o[0][0]; };
@@ -28754,7 +28800,7 @@ const scSkill = c => SCD[c.d] && SCD[c.d].skills[c.s];
 const scTitle = c => { const S = scSkill(c); return S.title(c.p) + ({ word: ' · שאלות מילוליות', mix: ' · עם שאלה מילולית', one: ' · עם שאלה מילולית', one3: ' · עם שאלה מילולית' }[c.p.wq] || '') + (S.noLv ? '' : ({ 1: ' · רמה קלה', 2: ' · רמה בינונית', 3: ' · רמה מאתגרת' }[c.p.lv] || ' · מהקל לקשה')); };
 // 5 תרגילים לפי הרמה – בלי שני תרגילים זהים באותו מבדק
 function scGen(c) {
-  const S = scSkill(c), wq = SC_WORD[c.s] ? c.p.wq || 'ex' : 'ex', key = q => scRender(q, 'key');
+  const S = scSkill(c), wq = SC_WORD[c.s] ? c.p.wq || 'ex' : 'ex', key = q => q.site ? String(q.site.text) + '|' + correctHTML(q.site) : scRender(q, 'key');
   let qs;
   try {
     SC_LVL = c.p.lv || 'g';
@@ -28796,6 +28842,7 @@ const scDec = s => { try { const c = JSON.parse(atob(s.replace(/-/g, '+').replac
 
 // ציור תרגיל: mode = 'screen' (משבצות להקלדה) / 'print' (משבצות ריקות) / 'key' (עם התשובות)
 function scRender(q, mode) {
+  if (q.site) return scSiteHTML(q.site, mode);
   if (q.vert) return scVert(q, mode);
   if (q.mk) return mode === 'key' ? `<div class="sc-mk key">${q.mk.parts.map(p => `${p.l ? p.l + ' ' : ''}${p.show}`).join(' · ')}</div>` : `<div class="sc-mk">${mkQHTML(Object.assign({}, q.mk, { parts: q.mk.parts.map(p => p.k === 'draw' && !p.figPrint && p.fig ? Object.assign({}, p, { figPrint: p.fig }) : p) }), 'print', 1).replace(/<h3 class="mk-h">[^<]*<\/h3>/, '')}</div>`;
   let bi = 0;
@@ -28873,6 +28920,26 @@ let scCfg = null;
 // אילו תחומים מתאימים לכל שכבה
 const SCD_G = { n1: [1, 2], as: [1, 6], pv: [2, 6], eo: [2, 3], sq: [3, 6], mul: [2, 6], m2: [4, 6], dv: [3, 6], frac: [3, 6], dc: [5, 6], pc: [6, 6], or: [3, 6], ge: [3, 6], cm: [5, 6], gq: [3, 6], dr: [4, 6], sh: [1, 3], ms: [3, 6], mn: [2, 6] };
 const scDomOk = k => { const g = SCD_G[k]; return !g || (GRADE >= g[0] && GRADE <= g[1]); };
+// ---- כל נושא באתר – גם במבדקי ההצלחה (30.11, איריס: "תמיד צריכים להתעדכן בנושאים החדשים") ----
+// SC_COVER: נושא באתר ← התחומים הייעודיים שמכסים אותו (הראשון שקיים בכיתה). נושא שאין לו תחום מתאים בכיתה
+// (למשל צפיפות, משוואות, גופים, חידות) מקבל אוטומטית תחום "לפי נושא" – 5 שאלות ממחוללי הנושא עצמו, מהקל לקשה.
+// נושא חדש שנוסף ל-TOPICS / SIDE_TOPICS / XTOPICS נכנס לבד. הבדיקה tests/suites/exit-succ.test.js נכשלת אם נושא חסר.
+const SC_COVER = { count: ['n1'], num100: ['n1'], seq1: ['n1'], add10: ['as'], add20: ['as'], addsub: ['as'], add100: ['as'], twins: ['n1', 'mul'],
+  place: ['pv'], evenodd: ['eo'], divis: ['dv', 'eo'], seq: ['sq'], muldiv: ['mul'], ops: ['mul'], dfacts: ['mul'], mul22: ['m2'],
+  frac: ['frac'], mulfr: ['frac'], dec: ['dc'], pct: ['pc'], shapes: ['sh'], measure: ['sh'], geo: ['ge', 'gq', 'sh'], units: ['ms'], data: ['mn'] };
+const SC_NO_TOPIC = ['lgAll']; // "כל סוגי החידות – מעורב" – לא מיומנות אחת
+const scHasDom = k => SCD[k] && scDomOk(k) && scSkills(SCD[k]).length > 0;
+// לפי שלב הקושי (0–4) של כל אחד מ-5 התרגילים – רמת המחולל באתר
+const SC_STEP_LV = [1, 1, 2, 3, 3];
+const scSiteTopics = () => checkTopics().filter(t => !SC_NO_TOPIC.includes(t.id) && t.levels && [1, 2, 3].every(lv => (t.levels[lv] || []).length));
+// באיזה תחום של מבדקי ההצלחה נמצא נושא מהאתר (לבדיקות ולמסך)
+const scDomOf = id => (SC_COVER[id] || []).find(scHasDom) || (SCD['tp_' + id] && scHasDom('tp_' + id) ? 'tp_' + id : null);
+scSiteTopics().forEach(t => {
+  if ((SC_COVER[t.id] || []).some(scHasDom)) return;
+  const id = t.id, big = 1; // שאלות האתר ארוכות יותר מתרגיל קצר – 2 מבדקים בעמוד (חצי עמוד לכל מבדק)
+  SCD['tp_' + id] = { name: t.name, site: id, skills: { ['tp_' + id]: { name: t.name, site: id, noWq: 1, big, opts: [], title: () => t.name,
+    gen: () => scIx().map(i => { const lv = SC_STEP_LV[Math.min(i, 4)]; return { site: mk(id, pick(TOPIC[id].levels[lv]), lv), rtl: 1, x: [] }; }) } } };
+});
 const SC_COLORS = ['#d9482b', '#e2b357', '#7fa8d6', '#2f8f55', '#d98a9a', '#4c5fd5', '#9db27a', '#a48cc9', '#6fb3ad', '#c77d3a', '#5f8fbf'];
 // אפשרויות הדיוק (בחלון): כפולות, רמה, סוג שאלות וכו'
 function scOptHTML(c, o) {
@@ -28939,7 +29006,7 @@ function succHome() {
     </div>
     <h2 class="noprint">${S.mode === 'diff' ? `רבע ${cur + 1} – ` : ''}בחרו נושא</h2>
     <div class="topics sc-topics noprint">${Object.entries(SCD).filter(([k]) => scDomOk(k)).map(([k, D], i) => `<button class="topic${c.d === k ? ' sc-cur' : ''}" style="--c:${SC_COLORS[i % SC_COLORS.length]}" data-scd="${k}">
-        <span class="ic">${i + 1}</span><span class="nm">${D.name}</span><span class="ds">${scSkills(D).map(([, x]) => x.name).join(' · ')}</span>${c.d === k ? '<span class="best">✔ נבחר</span>' : ''}</button>`).join('')}</div>
+        <span class="ic">${i + 1}</span><span class="nm">${D.name}</span><span class="ds">${D.site ? 'שאלות מהנושא באתר, מהקל לקשה' : scSkills(D).map(([, x]) => x.name).join(' · ')}</span>${c.d === k ? '<span class="best">✔ נבחר</span>' : ''}</button>`).join('')}</div>
     <div class="card noprint sc-sum">
       <div class="sc-now">📋 ${S.mode === 'diff' ? `רבע ${cur + 1}: ` : ''}<b>${scTitle(c)}</b> <button type="button" class="ghost" id="scEdit">✏️ שינוי הגדרות</button></div>
       <div class="actions"><button id="scPrint" class="race-go">${ic('printer')} הדפסה</button><button id="scNew" class="secondary">${ic('retry')} מספרים חדשים</button><button id="scPlay" class="secondary">${ic('bulb')} מבדק על המסך${S.mode === 'diff' ? ` (רבע ${cur + 1})` : ''}</button><button id="scLink" class="ghost">🔗 קישור לתלמידים</button></div>
@@ -29024,6 +29091,8 @@ function succRun(cfg, fromBuilder) {
   const name = scTitle(cfg), qs = scGen(cfg), st = { i: 0, first: 0, tries: 0, wrong: [] };
   window.__scQs = qs; // לבדיקות אוטומטיות
   track('מבדק הצלחה', name);
+  // מבדק "לפי נושא" (שאלות מהאתר): על המסך – במנוע התרגול של האתר (רמז אחרי טעות, ניסיון שני), בלי בחירת רמה
+  if (qs.some(q => q.site)) return startPractice(qs[0].site.topic, { list: qs.map(q => q.site), label: '⭐ מבדק הצלחה – ' + name, hideLevel: true });
   navPush('view');
   const back = () => { scFullExit(); fromBuilder ? succHome() : home(); };
   const show = () => {
