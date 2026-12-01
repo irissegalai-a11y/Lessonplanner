@@ -2560,13 +2560,29 @@ html.embed body { padding-top: 0; }
     .sc-view { display: none; }
   }
 
+  /* שיעור בהקרנה (1.12, איריס): כל הכרטיסייה גדלה (לא רק הטקסט) וממלאת את המסך – רק במסך */
+  @media screen and (min-width: 701px) {
+    #app > .lzoom { zoom: var(--lz, 1); max-width: min(860px, calc((100vw - 40px) / var(--lz, 1))); margin-inline: auto; }
+    html.lz-big:has(#app > .lzoom) .wrap, html.lz-fs:has(#app > .lzoom) .wrap { max-width: none; }
+    html.lz-fs:has(#app > .lzoom) .crumbs { display: none; }
+    html.lz-fs:has(#app > .lzoom), html.lz-fs:has(#app > .lzoom) body { background-image: none !important; background-color: #fff !important; }
+    html.lz-fs:has(#app > .lzoom) body { padding-top: 8px; padding-bottom: 8px; }
+    html.lz-fs:has(#app > .lzoom) footer.credit { display: none; }
+    .lz-view { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .lz-view .ghost { min-width: 40px; min-height: 40px; font-weight: 700; border: 1.5px solid var(--line, #d8d2c4) !important; border-radius: 999px; background: #fff; }
+    .lz-view .lz-v { min-width: 3.2em; font-size: 0.9rem; font-weight: 600; color: var(--muted); padding-inline: 6px; }
+  }
+  @media screen and (max-width: 700px) {
+    .lz-view { display: none; }
+  }
+
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="wcwash" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="14"></feDisplacementMap><feGaussianBlur stdDeviation="0.8"></feGaussianBlur></filter></defs></svg>
 <div class="wrap" id="app"></div>
 <div class="pwm" aria-hidden="true" data-raw><div class="pwm-foot"><img class="pwm-logo" alt="" src="data:image/png;base64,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"><b>mathinclass</b> · © 2026 איריס סגל · כל הזכויות שמורות · אין להעתיק, לשכפל או להפיץ ללא אישור</div></div>
-<footer class="credit noprint">© איריס סגל <span class="ver" data-raw>· גרסה 12.10 שמג</span><br><button type="button" class="ct-btn">✉️ יצירת קשר</button> <button type="button" class="pv-btn">🔒 פרטיות</button></footer>
+<footer class="credit noprint">© איריס סגל <span class="ver" data-raw>· גרסה 12.10 שמד</span><br><button type="button" class="ct-btn">✉️ יצירת קשר</button> <button type="button" class="pv-btn">🔒 פרטיות</button></footer>
 <script>
 // כפתור "יצירת קשר": הכתובת מופיעה רק בחלון שנפתח בלחיצה
 (() => {
@@ -12826,6 +12842,56 @@ function openLessonModal(id, k) {
   renderLesson();
 }
 
+// ---- שיעור (כרטיסיות "לומדים") בהקרנה (1.12, איריס): מסך מלא + הגדלה של כל הכרטיסייה, לא רק הטקסט ----
+// במסך מלא הכרטיסייה מותאמת אוטומטית לרוחב המסך; − / + = הגדלה ידנית (נשמרת במכשיר), לחיצה על האחוזים = חזרה להתאמה.
+// במסגרת (ספריית המחברות) המסגרת עצמה עוברת למסך מלא – בלי הסרגלים מסביב. בטלפון (עד 700px) הכפתורים מוסתרים.
+const LZ_ZOOMS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+function lzManual() { let z = 0; try { z = Number(localStorage.getItem('l-zoom')) || 0; } catch (e) { /* */ } return LZ_ZOOMS.includes(z) ? z : 0; }
+function lzFsEl() { const fe = window.frameElement; try { if (fe && fe.ownerDocument.fullscreenElement === fe) return fe; } catch (e) { /* */ } return document.fullscreenElement; }
+function lzFullExit() { const el = lzFsEl(); if (!el) return; try { el.ownerDocument.exitFullscreen().catch(() => {}); } catch (e) { /* */ } }
+function lzBtns() {
+  return `<span class="lz-view noprint"><button type="button" class="ghost" id="lzM" aria-label="הקטנת הכרטיסייה">−</button><button type="button" class="ghost lz-v" id="lzV" title="התאמה לגודל המסך">100%</button><button type="button" class="ghost" id="lzP" aria-label="הגדלת הכרטיסייה">+</button><button type="button" class="ghost" id="lzFull">🖥️ ${lzFsEl() ? 'יציאה ממסך מלא' : 'מסך מלא להקרנה'}</button></span>`;
+}
+function lzCur() { return Number(getComputedStyle(document.documentElement).getPropertyValue('--lz')) || 1; }
+// התאמה: במסך מלא הכרטיסייה ממלאת את רוחב המסך, בין 100% ל-250%
+function lzFit() {
+  const box = app.querySelector(':scope > .lzoom');
+  if (!box) return;
+  const de = document.documentElement, man = lzManual(), fs = !!lzFsEl();
+  let z = 1;
+  if (man) z = man;
+  else if (fs && innerWidth > 700) {
+    // ממלאים את רוחב המסך (הכרטיסייה כולה גדלה יחד – טקסט, ציורים וכפתורים); עד 250%
+    z = Math.max(1, Math.min(2.5, (innerWidth - 40) / 860));
+    z = Math.floor(z * 20) / 20;
+  }
+  de.style.setProperty('--lz', z);
+  de.classList.toggle('lz-big', z > 1);
+  const t = $('lzV'); if (t) t.textContent = man || !fs ? Math.round(z * 100) + '%' : 'מותאם ' + Math.round(z * 100) + '%';
+}
+function lzWire() {
+  if (!$('lzFull')) return;
+  lzFit();
+  const step = d => { const cur = lzManual() || lzCur(); const n = d > 0 ? (LZ_ZOOMS.find(x => x > cur + 0.001) || LZ_ZOOMS[LZ_ZOOMS.length - 1]) : ([...LZ_ZOOMS].reverse().find(x => x < cur - 0.001) || 1); try { localStorage.setItem('l-zoom', String(n)); } catch (e) { /* */ } lzFit(); };
+  $('lzM').onclick = () => step(-1);
+  $('lzP').onclick = () => step(1);
+  $('lzV').onclick = () => { try { localStorage.removeItem('l-zoom'); } catch (e) { /* */ } lzFit(); };
+  $('lzFull').onclick = () => {
+    if (lzFsEl()) return lzFullExit();
+    const el = window.frameElement || document.documentElement;
+    let pr;
+    try { pr = el.requestFullscreen(); } catch (e) { pr = Promise.reject(e); }
+    Promise.resolve(pr).then(() => { try { localStorage.removeItem('l-zoom'); } catch (e) { /* */ } }).catch(() => { const b = $('lzFull'); if (b) b.textContent = 'לחצו F11 למסך מלא'; });
+  };
+  if (!window.__lzL) {
+    window.__lzL = 1;
+    let t;
+    const on = () => { clearTimeout(t); t = setTimeout(() => { const b = $('lzFull'); if (b) b.textContent = '🖥️ ' + (lzFsEl() ? 'יציאה ממסך מלא' : 'מסך מלא להקרנה'); document.documentElement.classList.toggle('lz-fs', !!lzFsEl()); if (lessonView && !lessonView.modal) lzFit(); else document.documentElement.style.setProperty('--lz', 1); }, 120); };
+    document.addEventListener('fullscreenchange', on); addEventListener('resize', on);
+    try { if (window.frameElement) window.frameElement.ownerDocument.addEventListener('fullscreenchange', on); } catch (e) { /* */ }
+  }
+}
+
 function renderLesson() {
   const lv = lessonView, L = LESSONS[lv.id], CARDS = cardsOf(lv.id), c = CARDS[lv.k], N = CARDS.length;
   const learned = learnedSet(lv.id);
@@ -12837,9 +12903,9 @@ function renderLesson() {
     ${lv.modal ? '' : `${crumbs(lessonTopic(L), TOPIC[lessonTopic(L)] && TOPIC[lessonTopic(L)].name === L.name ? 'כרטיסיות הסבר' : L.name)}<div class="topbar">
       <span class="title">${L.name}</span>
       <span>כרטיסייה ${lv.k + 1} מתוך ${N}</span>
-      <span><button class="ghost" data-font>א+</button><button class="ghost navhome" data-home>${ic('home')} לדף הבית</button></span>
+      ${lzBtns()}<span><button class="ghost" data-font>א+</button><button class="ghost navhome" data-home>${ic('home')} לדף הבית</button></span>
     </div>`}
-    <div class="dots">${CARDS.map((_, i) => `<button class="dot${i === lv.k ? ' cur' : ''}${learned.has(i) ? ' ok' : ''}" data-go="${i}" aria-label="כרטיסייה ${i + 1}">${learned.has(i) ? '✔' : i + 1}</button>`).join('')}</div>
+    ${lv.modal ? '' : '<div class="lzoom">'}<div class="dots">${CARDS.map((_, i) => `<button class="dot${i === lv.k ? ' cur' : ''}${learned.has(i) ? ' ok' : ''}" data-go="${i}" aria-label="כרטיסייה ${i + 1}">${learned.has(i) ? '✔' : i + 1}</button>`).join('')}</div>
     <div class="card lcard" style="border-top:6px solid ${L.color}">
       <div class="qhead">
         <h2 class="ltitle">${c.title}</h2>
@@ -12862,17 +12928,18 @@ function renderLesson() {
       ${last
         ? (lv.modal ? '<button data-closeend>✔ חזרה לשאלה</button>' : `<span class="lend"><button data-practice>✏️ בואו נתרגל ${L.name}!</button><button class="secondary" data-home2>🏠 לתפריט</button></span>`)
         : '<button data-next>הבא ←</button>'}
-    </div>`;
+    </div>${lv.modal ? '' : '</div>'}`;
   const q = s => lv.box.querySelector(s);
   if (c.setup) c.setup(lv.box.querySelector('.lbody'));
   lv.box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { lv.k = Number(b.dataset.go); renderLesson(); });
   if (q('[data-prev]')) q('[data-prev]').onclick = () => { lv.k--; renderLesson(); scrollTop(); };
   if (q('[data-next]')) q('[data-next]').onclick = () => { if (!c.try) markLearned(lv.id, lv.k); lv.k++; renderLesson(); scrollTop(); };
-  if (q('[data-home]')) q('[data-home]').onclick = home;
-  if (q('[data-home2]')) q('[data-home2]').onclick = home;
+  if (q('[data-home]')) q('[data-home]').onclick = () => { lzFullExit(); home(); };
+  if (q('[data-home2]')) q('[data-home2]').onclick = () => { lzFullExit(); home(); };
   if (q('[data-font]')) q('[data-font]').onclick = cycleFont;
   if (q('[data-closeend]')) q('[data-closeend]').onclick = lv.close;
-  if (q('[data-practice]')) q('[data-practice]').onclick = () => startLessonPractice(lv.id);
+  if (!lv.modal) lzWire();
+  if (q('[data-practice]')) q('[data-practice]').onclick = () => { lzFullExit(); startLessonPractice(lv.id); };
   if (q('[data-speak]')) q('[data-speak]').onclick = e => {
     const sbtn = e.currentTarget;
     const body = q('.lbody').cloneNode(true);
