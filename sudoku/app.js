@@ -24,6 +24,40 @@
   // אותו מנגנון הרשאות כמו באתר (auth.js). קוד החוברות לא נותן מצב מורה
   const teacher = () => !!window.MIC_AUTH && window.MIC_AUTH.teacherOn();
 
+  /* ---------- דיווח לאתר הבקרה (30.11, איריס) – אותו טופס כמו באתר, בלי שם ובלי פרטים מזהים ---------- */
+  const TRACK = { form: 'https://docs.google.com/forms/d/e/1FAIpQLScbU-3oB6Sx3hsec4cxoQQUWUfSnuvGH8X7DOKLR5hldhe6CA/formResponse',
+    f: { device: 'entry.218291459', grade: 'entry.2065505054', name: 'entry.1804780443', action: 'entry.285567241', detail: 'entry.1501454704' } };
+  // מדידה אנונימית (30.11, איריס – שלב 2): מזהה ביקור אקראי שחי רק בלשונית הזו (sessionStorage) ונמחק כשסוגרים אותה,
+  // וסימון "חוזר" שמחושב במכשיר עצמו. במכשיר נשמר רק תאריך הביקור האחרון – בלי מזהה קבוע ובלי שם.
+  // נשלח בעמודת הגרסה: " · s=<6 תווים> · r=new|today|week|month|older". אותם מפתחות בקורסים ובגופים – לשונית אחת = ביקור אחד.
+  function micSess() {
+    try {
+      let s = sessionStorage.getItem('mic-s'), r = sessionStorage.getItem('mic-r');
+      if (!s || !/^[a-z0-9]{6}$/.test(s)) {
+        const a = new Uint8Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; });
+        s = Array.from(a, x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
+        const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        let last = ''; try { last = localStorage.getItem('mic-last') || ''; localStorage.setItem('mic-last', today); } catch (e) { /* לא חובה */ }
+        const days = /^\d{4}-\d\d-\d\d$/.test(last) ? Math.round((Date.parse(today) - Date.parse(last)) / 864e5) : -1;
+        r = days < 0 ? 'new' : days === 0 ? 'today' : days <= 7 ? 'week' : days <= 30 ? 'month' : 'older';
+        sessionStorage.setItem('mic-s', s); sessionStorage.setItem('mic-r', r);
+      }
+      return ` · s=${s} · r=${r || 'new'}`;
+    } catch (e) { return ''; }
+  }
+  function track(action, detail) {
+    const MA = window.MIC_AUTH;
+    if (!TRACK.form || URLP.has('notrack') || URLP.has('teacher') || (MA && MA.isAdmin())) return;
+    try {
+      const nm = MA && MA.isStaff() ? 'מורה' : ''; // פרטיות (29.11): בלי שמות
+      const body = new URLSearchParams({ [TRACK.f.device]: 'סודוקו' + micSess(), [TRACK.f.grade]: GRADE, [TRACK.f.name]: nm, [TRACK.f.action]: 'סודוקו: ' + action, [TRACK.f.detail]: String(detail || '').slice(0, 200) });
+      fetch(TRACK.form, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
+    } catch (e) { /* לא חובה */ }
+  }
+  const gDesc = () => `${TNAME(G.puz.type)} · ${LV[G.puz.level]}${G.mode === 'daily' ? ' · אתגר יומי' : ''}`;
+  // הדפסת חוברת / דף (booklet.js ממלא את #print לפני window.print)
+  window.addEventListener('beforeprint', () => { const n = document.querySelectorAll('#print .pg').length; track('הדפסה', n ? `חוברת · ${n} עמודים` : 'דף'); });
+
   /* ---------- טקסטים ---------- */
   const LV = E.LEVEL_NAME;
   const STARS = lv => '★'.repeat(lv) + '☆'.repeat(4 - lv);
@@ -207,6 +241,7 @@
   }
   let BV = null; // תצוגת הלוח הנוכחי
   function gameScreen() {
+    if (!G.tracked && !G.done) { G.tracked = 1; track('התחלת לוח', gDesc()); }
     const P = G.puz, n = P.n, bw = bwFor(n);
     const title = G.mode === 'daily' ? `📅 האתגר היומי · ${TNAME(P.type)} · ${LV[P.level]}` : `${TNAME(P.type)} · ${LV[P.level]}`;
     app.innerHTML = `<div class="game" style="--bw:${bw}px">
@@ -383,6 +418,7 @@
     ST.solved[k] = (ST.solved[k] || 0) + 1;
     if (indep) { ST.indep[k] = (ST.indep[k] || 0) + 1; (P.grade.strategies || []).forEach(s => { ST.strat[s] = (ST.strat[s] || 0) + 1; }); }
     if (G.mode === 'daily') ST.daily[G.key] = 1;
+    track('סיום לוח', `${gDesc()} · ${Math.min(120, Math.max(1, Math.round((Date.now() - (G.t0 || Date.now())) / 60000)))} דק' · ${G.hints} רמזים`);
     const got = awardMedals(); saveST(); save();
     draw(); showWin(got);
   }
@@ -699,6 +735,7 @@
 
   /* ---------- כניסה ---------- */
   window.SDKAPP = { newGame, route, get G() { return G; }, ST: () => ST, openDaily, guideCard };
+  try { if (!sessionStorage.getItem('sdk-vis')) { sessionStorage.setItem('sdk-vis', '1'); track('כניסה', GRADE ? 'כיתה ' + GRADE : ''); } } catch (e) { /* לא חובה */ }
   const pid = URLP.get('p');
   if (pid && E.parseId(pid)) { push('home'); openById(pid); }
   else if (URLP.has('teacher') || location.hash === '#teach') route('teach');
