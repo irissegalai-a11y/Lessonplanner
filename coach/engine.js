@@ -4,7 +4,7 @@
    ========================================================= */
 (function () {
   const C = window.COACH = window.COACH || {};
-  const VER = '4.25';
+  const VER = '4.27';
   C.VER = VER;
   // סדר קבוע! המיקום ברשימה נכנס לקוד ההמשך. קורס חדש מוסיפים רק בסוף.
   C.COURSE_IDS = ['equiv', 'dec', 'pct', 'fracop', 'area', 'mult', 'frac', 'fmul', 'fdiv'];
@@ -180,10 +180,28 @@
   const TRACK = { form: 'https://docs.google.com/forms/d/e/1FAIpQLScbU-3oB6Sx3hsec4cxoQQUWUfSnuvGH8X7DOKLR5hldhe6CA/formResponse',
     f: { device: 'entry.218291459', grade: 'entry.2065505054', name: 'entry.1804780443', action: 'entry.285567241', detail: 'entry.1501454704' } };
   // פרטיות (29.11): עמודת השם תמיד ריקה – גם אם מישהו מעביר שם
+  // מדידה אנונימית (30.11, איריס – שלב 2): מזהה ביקור אקראי שחי רק בלשונית הזו (sessionStorage) ונמחק כשסוגרים אותה,
+  // וסימון "חוזר" שמחושב במכשיר עצמו. במכשיר נשמר רק תאריך הביקור האחרון – בלי מזהה קבוע ובלי שם.
+  // נשלח בעמודת הגרסה: " · s=<6 תווים> · r=new|today|week|month|older". אותם מפתחות בקורסים ובגופים – לשונית אחת = ביקור אחד.
+  function micSess() {
+    try {
+      let s = sessionStorage.getItem('mic-s'), r = sessionStorage.getItem('mic-r');
+      if (!s || !/^[a-z0-9]{6}$/.test(s)) {
+        const a = new Uint8Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; });
+        s = Array.from(a, x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
+        const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        let last = ''; try { last = localStorage.getItem('mic-last') || ''; localStorage.setItem('mic-last', today); } catch (e) { /* לא חובה */ }
+        const days = /^\d{4}-\d\d-\d\d$/.test(last) ? Math.round((Date.parse(today) - Date.parse(last)) / 864e5) : -1;
+        r = days < 0 ? 'new' : days === 0 ? 'today' : days <= 7 ? 'week' : days <= 30 ? 'month' : 'older';
+        sessionStorage.setItem('mic-s', s); sessionStorage.setItem('mic-r', r);
+      }
+      return ` · s=${s} · r=${r || 'new'}`;
+    } catch (e) { return ''; }
+  }
   function track(name, action, detail) {
     if (!TRACK.form || URLP.has('teacher') || URLP.has('notrack') || irisOk() || staffOn()) return;
     try {
-      const body = new URLSearchParams({ [TRACK.f.device]: 'קורסים v' + VER, [TRACK.f.grade]: URLP.get('grade') || '', [TRACK.f.name]: '', [TRACK.f.action]: 'קורס: ' + action, [TRACK.f.detail]: String(detail).slice(0, 200) });
+      const body = new URLSearchParams({ [TRACK.f.device]: 'קורסים v' + VER + micSess(), [TRACK.f.grade]: URLP.get('grade') || '', [TRACK.f.name]: '', [TRACK.f.action]: 'קורס: ' + action, [TRACK.f.detail]: String(detail).slice(0, 200) });
       fetch(TRACK.form, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
     } catch (e) { /* לא חובה */ }
   }
