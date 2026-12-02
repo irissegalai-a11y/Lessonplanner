@@ -97,13 +97,13 @@
   .opts.shp .opt .ol { position: absolute; top: 6px; right: 8px; flex: none; width: 26px; height: 26px; font-size: .85rem; }
   .opts.shp .opt svg { width: 86px; height: 86px; }
   /* צורות */
-  .srow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+  .srow { direction: ltr; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
   .cell { width: 74px; height: 74px; border: 1.5px solid #cfc8e0; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
   .cell svg { width: 64px; height: 64px; }
   .cell.q { border: 2px dashed var(--brand); color: var(--brand); font-size: 1.8rem; font-weight: 800; background: #fbfaff; }
-  .mxg { display: grid; grid-template-columns: repeat(3, 84px); gap: 6px; justify-content: center; }
+  .mxg { direction: ltr; display: grid; grid-template-columns: repeat(3, 84px); gap: 6px; justify-content: center; }
   .mxg .cell { width: 84px; height: 84px; } .mxg .cell svg { width: 72px; height: 72px; }
-  .rotbox { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .rotbox { direction: ltr; display: flex; align-items: center; justify-content: center; gap: 14px; }
   .rotbox .cell { width: 110px; height: 110px; } .rotbox .cell svg { width: 96px; height: 96px; }
   .rotbox .turn { font-size: 2.4rem; color: var(--brand); line-height: 1; }
   .bgrid { display: inline-grid; gap: 2px; direction: ltr; background: #8f86a8; border: 2px solid #8f86a8; }
@@ -156,10 +156,10 @@
 </header>
 <main class="wrap" id="app" aria-live="polite"></main>
 <div class="sr" id="sr" aria-live="assertive"></div>
-<footer class="credit" style="text-align:center;color:var(--muted);font-size:.8rem;padding:0 0 24px">© איריס סגל · אתגרי חשיבה · גרסה 1.0</footer>
+<footer class="credit" style="text-align:center;color:var(--muted);font-size:.8rem;padding:0 0 24px">© איריס סגל · אתגרי חשיבה · גרסה 1.1</footer>
 <script src="auth-config.js?v=301130a"></script>
 <script src="auth.js?v=301130a"></script>
-<script src="think/bank.js?v=1"></script>
-<script src="think/app.js?v=1"></script>
+<script src="think/bank.js?v=2"></script>
+<script src="think/app.js?v=2"></script>
 </body>
 </html>
