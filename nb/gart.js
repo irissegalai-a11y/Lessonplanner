@@ -113,6 +113,7 @@
     xsdkGo: () => svg(`<rect x="14" y="14" width="72" height="72" rx="4" ${WF}/><path d="M32 14v72M68 14v72M14 32h72M14 68h72" stroke="currentColor" stroke-width="1" opacity=".6"/><path d="M50 14v72M14 50h72" ${K}/>${[[0, 0, '1'], [1, 2, '3'], [2, 1, '4'], [3, 3, '2'], [0, 3, '4'], [3, 0, '3']].map(([r, c, d]) => T(23 + c * 18, 29 + r * 18, d, 11)).join('')}`),
     // אתגרי חשיבה: מילה, מספרים וצורה
     xthkGo: () => svg(`<rect x="8" y="12" width="40" height="30" rx="7" ${WF}/>${T(28, 33, 'אב', 14)}<rect x="52" y="12" width="40" height="30" rx="7" ${WF}/>${T(72, 33, '2,4,?', 11)}<rect x="28" y="54" width="44" height="36" rx="7" ${WF}/><path d="M40 82l10-20 10 20z" ${k}/><circle cx="50" cy="75" r="3" fill="currentColor"/>`),
+    xgftGo: () => svg(`<circle cx="50" cy="38" r="26" ${WF}/><path d="M40 32a10 10 0 0 1 20 0c0 7-10 8-10 14" ${k}/><circle cx="50" cy="54" r="2.6" fill="currentColor"/><path d="M14 92h72" ${k}/><path d="M26 92v-6M42 92v-10M58 92v-14M74 92v-18" ${k}/>`),
     // מדפסת ודף שיוצא ממנה
     printC: () => svg(`<path d="M28 34V10h44v24" ${WF}/><path d="M36 18h28M36 26h20" ${k}/><rect x="12" y="34" width="76" height="34" rx="8" ${LF}/><circle cx="76" cy="46" r="3" fill="currentColor"/><path d="M28 58h44v32H28z" ${WF}/><path d="M36 68h28M36 76h22M36 84h16" ${k}/>`),
     // ספריית כלים: ישר מספרים, אבני בסיס ומלבן כפל
@@ -128,7 +129,7 @@
   const PAL = ['#E2B65C', '#4FA3A5', '#6E8FC4', '#79A88A', '#D88A6A', '#8C8FB8', '#C98FA8', '#9DB660'];
   const GC = { raceGo: 0, dfgGo: 1, memGo: 2, erGo0: 5, whGo0: 4, tfGo0: 3, pathGo2: 0, milGo: 6, warGo1: 2, dlGo: 1, fjGo: 2, fdGo: 5, cityGo: 3, gbGo: 7, jeoGoG: 4, clsGamesG: 1,
     lpTop: 2, clsOpen: 1, clsGames: 4, dfT: 0, succTab: 3, exitTab: 6, testPick: 2, mkGo: 4, testLink: 1, kfGoHome: 0, kdGoHome: 1,
-    logic: 2, lgSeq: 1, lgAna: 6, lgNum: 0, lgFold: 4, lgAll: 5, xpalGo: 3, xeulerGo: 7, xcubGo: 2, xmagGo: 0, xgrwGo: 1, xsdkGo: 5, xthkGo: 6, dfGo: 0, mulAreaGo: 4, printC: 2, toolsLib: 1, jeoGo: 4, warGo2: 2, mtGo0: 6, dlTeamGo: 1, tfTeamGo: 3, cqGo0: 7, bingoGo: 0, hxGo: 2, mdGo: 4, esGo: 3, tgGo: 0, odGo: 5, doGo: 6, dlTool: 1, fjTool: 2, fdTool: 5 };
+    logic: 2, lgSeq: 1, lgAna: 6, lgNum: 0, lgFold: 4, lgAll: 5, xpalGo: 3, xeulerGo: 7, xcubGo: 2, xmagGo: 0, xgrwGo: 1, xsdkGo: 5, xthkGo: 6, xgftGo: 3, dfGo: 0, mulAreaGo: 4, printC: 2, toolsLib: 1, jeoGo: 4, warGo2: 2, mtGo0: 6, dlTeamGo: 1, tfTeamGo: 3, cqGo0: 7, bingoGo: 0, hxGo: 2, mdGo: 4, esGo: 3, tgGo: 0, odGo: 5, doGo: 6, dlTool: 1, fjTool: 2, fdTool: 5 };
   const art = id => (GA[id] || GA.lgAll)();
   const color = (id, i) => PAL[GC[id] != null ? GC[id] : (i || 0) % PAL.length];
   window.NB_GART = { art, color, has: id => !!GA[id] };
