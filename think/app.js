@@ -74,6 +74,14 @@
       return `<svg viewBox="0 0 330 56" width="330" role="img" aria-label="שורות של 1, 2 ו-3 ריבועים מגפרורים">${row(1, 6)}${row(2, 66)}${row(3, 170)}</svg>`;
     },
     tri: () => { let s = '', ox = 8; for (let k = 1; k <= 4; k++) { for (let r = 0; r < k; r++) for (let c = 0; c <= r; c++) s += `<circle cx="${ox + c * 14 + (k - 1 - r) * 7}" cy="${10 + r * 13}" r="5" fill="${INK}"/>`; s += `<text x="${ox + (k - 1) * 7}" y="72" font-size="12" text-anchor="middle" fill="#4f5668">שלב ${k}</text>`; ox += k * 14 + 26; } return `<svg viewBox="0 0 ${ox} 80" width="${ox * 1.3}" role="img" aria-label="תבנית משולשים של נקודות">${s}</svg>`; },
+    chain: () => { // שרשרת עיגולים: שורה תחתונה ומספר מעל כל חץ (משמאל לימין)
+      const B = [5, 14, 26, 41, 47], U = ['3', '4', '?', '2'], x = i => 34 + i * 92, xu = i => 80 + i * 92;
+      const c = (cx, cy, t, q) => `<circle cx="${cx}" cy="${cy}" r="21" fill="${q ? '#fff6d6' : '#fff'}" stroke="${q ? '#d99a00' : INK}" stroke-width="2.5"/><text x="${cx}" y="${cy + 6}" font-size="17" font-weight="700" text-anchor="middle" fill="${INK}">${t}</text>`;
+      let s = '<defs><marker id="chh" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#4f5668"/></marker></defs>';
+      for (let i = 0; i < 4; i++) s += `<line x1="${x(i) + 23}" y1="112" x2="${x(i + 1) - 25}" y2="112" stroke="#4f5668" stroke-width="2" marker-end="url(#chh)"/><line x1="${xu(i) + 9}" y1="52" x2="${x(i + 1) - 11}" y2="91" stroke="#4f5668" stroke-width="2" marker-end="url(#chh)"/>`;
+      B.forEach((v, i) => { s += c(x(i), 112, v); }); U.forEach((v, i) => { s += c(xu(i), 34, v, v === '?'); });
+      return `<svg viewBox="0 0 436 140" width="436" style="max-width:100%;height:auto;direction:ltr" role="img" aria-label="שורה תחתונה: 5, 14, 26, 41, 47. מעל החצים: 3, 4, סימן שאלה, 2">${s}</svg>`;
+    },
     venn: () => `<svg viewBox="0 0 260 130" width="260" role="img" aria-label="עיגול שחמט בתוך עיגול מתמטיקה, ורוני מחוץ לשניהם"><ellipse cx="120" cy="65" rx="100" ry="58" fill="#efe8f8" stroke="${INK}" stroke-width="2"/><ellipse cx="135" cy="72" rx="44" ry="30" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="5 3"/><text x="135" y="77" font-size="14" text-anchor="middle">שחמט</text><text x="80" y="38" font-size="14" text-anchor="middle">מתמטיקה</text><circle cx="243" cy="65" r="6" fill="${INK}"/><text x="243" y="92" font-size="13" text-anchor="middle">רוני</text></svg>`
   };
   function bars(b) { // עמודות עם המספר מעל כל עמודה (לא תלוי בצבע). היום הראשון מימין
@@ -83,7 +91,7 @@
   }
   // תרגילים בתוך משפט בעברית – תמיד משמאל לימין (כמו SBD.eqWrap בסודוקו): עוטפים כל רצף של מספרים ופעולות
   // חילוק ":" רק עם רווח משני הצדדים (אחרת זו נקודתיים של משפט: "רבע מ-32: ...")
-  const NUM = '\\d+(?:[.,]\\d+)?';
+  const NUM = '\\d+(?:[.,/]\\d+)?';
   const EQ_RE = new RegExp(`${NUM}(?:(?:\\s*[+\\-−×=<>]\\s*|\\s+:\\s+)${NUM})+`, 'g');
   const eqWrap = html => String(html).split(/(<[^>]*>)/).map(part => part.startsWith('<') ? part : part.replace(EQ_RE, m => `<span class="eq" dir="ltr">${m}</span>`)).join('');
   const ROT_TXT = { 90: 'רבע סיבוב עם כיוון השעון', '-90': 'רבע סיבוב נגד כיוון השעון', 180: 'חצי סיבוב', 270: 'שלושה רבעים של סיבוב עם כיוון השעון' };
@@ -157,7 +165,7 @@
   }
   function optHTML(q, k) {
     const o = q.opts[k];
-    if (q.cat !== 's') return `<span class="ot">${o}</span>`;
+    if (q.cat !== 's') return `<span class="ot">${eqWrap(o)}</span>`;
     if (q.grid) return bgrid(o);
     return glyph(o);
   }
