@@ -133,6 +133,22 @@ const decode = b => { try { return decodeURIComponent(String(b).replace(/\+/g, '
     R.ok(p.errors.length === 0, 'סודוקו: שגיאות JS – ' + p.errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
+  // 6ג. אתגרי חשיבה (2.12): כניסה וסיום סבב – בלי שם, בלי תשובות ובלי נוסח שאלה, עם מזהה ביקור
+  {
+    const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);
+    await p.goto(srv.url + '/think.html?grade=6'); await p.waitForTimeout(600);
+    await p.evaluate(() => THKAPP.start('v', 1));
+    for (let i = 0; i < 12 && await p.$('.opt'); i++) { await p.click('.opt'); await p.click('#nxt'); }
+    await p.waitForTimeout(400);
+    check('אתגרי חשיבה', ctx.sent);
+    const acts = ctx.sent.map(s => decode(s.body));
+    for (const a of ['אתגרי חשיבה: כניסה', 'אתגרי חשיבה: סיום סבב']) R.ok(acts.some(x => x.includes(a)), `אתגרי חשיבה: לא נשלח "${a}" – ${acts.map(x => x.slice(0, 90)).join(' // ')}`);
+    const qs = await p.evaluate(() => THK.Q.map(q => String(q.q || '').replace(/<[^>]*>/g, '').slice(0, 20)).filter(t => t.length > 8));
+    R.ok(!acts.some(x => qs.some(t => x.includes(t))), 'אתגרי חשיבה: נוסח שאלה נשלח לטופס');
+    R.ok(ctx.sent.every(s => / · s=[a-z0-9]{6} · r=\w+$/.test(new URLSearchParams(s.body).get('entry.218291459') || '')), 'אתגרי חשיבה: חסר מזהה ביקור');
+    R.ok(p.errors.length === 0, 'אתגרי חשיבה: שגיאות JS – ' + p.errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
   // 7. אין שדה "שם מלא" באף דף
   for (const url of ['/math.html?role', '/math6.html?grade=4&old', '/coach.html?grade=6&course=fmul', '/geo6.html']) {
     const ctx = await H.context(b, { storage: storage() }); const p = await H.page(ctx);

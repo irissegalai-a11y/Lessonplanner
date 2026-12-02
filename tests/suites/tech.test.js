@@ -21,7 +21,7 @@ const rtl = () => (document.documentElement.getAttribute('dir') || getComputedSt
   R.ok(v1.equals(v2), 'math6.html שונה מ-math6-v2.html (צריך cp)');
   R.ok(/גרסה 12\.10 [א-ת]+/.test(v2.toString()), 'אין חותמת גרסה באתר');
   // 1. כל הדפים: שגיאות, גלילה לרוחב, RTL, קישורים פנימיים
-  const PAGES = ['/index.html', '/math.html?choose', '/privacy.html', '/set-codes.html', '/coach.html?grade=6', '/geo6.html', '/sudoku.html?grade=4', '/euler.html', '/groups.html', '/print6.html', '/hanukkah/index.html', ...GRADES.map(g => `/nb6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}&old`), ...GRADES.map(g => `/math6.html?grade=${g}&print`)];
+  const PAGES = ['/index.html', '/math.html?choose', '/privacy.html', '/set-codes.html', '/coach.html?grade=6', '/geo6.html', '/sudoku.html?grade=4', '/think.html?grade=6', '/euler.html', '/groups.html', '/print6.html', '/hanukkah/index.html', ...GRADES.map(g => `/nb6.html?grade=${g}`), ...GRADES.map(g => `/math6.html?grade=${g}&old`), ...GRADES.map(g => `/math6.html?grade=${g}&print`)];
   const links = new Set();
   for (const role of ['student', 'teacher']) for (const width of [1280, 390]) {
     for (const url of PAGES) {

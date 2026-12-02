@@ -32,6 +32,12 @@
   html.nbext.pg-geo6 { --bg: #fff; --grid: #F3F5F7; --ink: #253B49; --muted: #4A5D6A; --line: #DCE2E6; --accent: #2F5670; --accent-dark: #24465C; --accent-soft: #E4EDF4; }
   html.nbext.pg-geo6 .crumbs a:first-child { font-family: inherit; }
 
+  /* ---------- אתגרי חשיבה ---------- */
+  html.nbext.pg-think { --bg: #fff; --ink: #253B49; --muted: #4A5D6A; --line: #DCE2E6; --brand: #2F5670; --brand-dark: #24465C; --brand-soft: #E4EDF4; }
+  html.nbext.pg-think .top { display: none !important; } /* mathinclass + שם הדף – כבר בכותרת המעטפת */
+  html.nbext.pg-think footer.credit { display: none; }
+  html.nbext.pg-think .prog span.done { background: #8FAAC0; }
+
   /* ---------- אוילר ---------- */
   html.nbext.pg-euler { --bg: #fff; --ink: #253B49; --muted: #4A5D6A; --pri: #2F5670; --pri2: #E4EDF4; }
   html.nbext.pg-euler header { background: none; color: var(--nbx-ink); padding: 14px 16px 6px; }

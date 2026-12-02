@@ -97,7 +97,7 @@ const H = require('../lib/harness');
     for (const u of local) R.ok(u.endsWith('?v=' + sk), `nb6.html: ${u} בלי ?v=${sk} (SKIN_V)`, 'ver:' + u);
   }
   // 8. auth-config.js / auth.js נטענים בכל הדפים עם מספר גרסה (אחרת דפדפן עם עותק ישן במטמון לא מקבל את הקודים החדשים)
-  for (const f of ['math.html', 'math6.html', 'math6-v2.html', 'nb6.html', 'coach.html', 'geo6.html', 'sudoku.html', 'print6.html', 'hanukkah/index.html']) {
+  for (const f of ['math.html', 'math6.html', 'math6-v2.html', 'nb6.html', 'coach.html', 'geo6.html', 'sudoku.html', 'think.html', 'print6.html', 'hanukkah/index.html']) {
     const h = fs.readFileSync(path.join(H.ROOT, f), 'utf8');
     for (const n of ['auth-config.js', 'auth.js']) R.ok(new RegExp('src="(\\.\\./)?' + n.replace('.', '\\.') + '\\?v=[0-9a-z]+"').test(h), `${f}: ${n} בלי ?v=`, 'av:' + f + n);
   }

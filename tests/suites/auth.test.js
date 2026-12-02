@@ -91,12 +91,13 @@ const roleState = () => ({
     await ctx.close();
   }
   // 4. אותו מנגנון בכל הדפים
-  const pages = [['/coach.html?grade=6', () => C.E.teacher()], ['/geo6.html', () => document.documentElement.className], ['/sudoku.html', () => 1], ['/hanukkah/index.html', () => 1]];
+  const pages = [['/coach.html?grade=6', () => C.E.teacher()], ['/geo6.html', () => document.documentElement.className], ['/sudoku.html', () => 1], ['/think.html?grade=6', () => 1], ['/hanukkah/index.html', () => 1]];
   for (const [url] of pages) {
     const { ctx, p } = await open(url, { config: EMPTY, local: { 'math-book-key': LEGACY['math-book-key'], 'math-role': 't' } });
     const t = await p.evaluate(() => window.MIC_AUTH ? window.MIC_AUTH.teacherOn() : 'אין auth.js');
     R.ok(t === false, `${url}: קוד החוברות נותן מצב מורה (${t})`);
     if (url.startsWith('/coach')) { const ct = await p.evaluate(() => window.COACH && COACH.E ? COACH.E.teacher() : null); R.ok(ct !== true, `${url}: מצב מורה במאמן עם קוד חוברות`); }
+    if (url.startsWith('/think')) { await p.evaluate(() => THKAPP.start('v', 1)); R.ok(!(await p.$('#tSol')), `${url}: קוד החוברות מציג כפתורי פתרון למורה`); }
     if (url.startsWith('/hanukkah')) R.ok(!(await p.$('[data-sol="1"]')), `${url}: קוד החוברות פותח פתרונות מורה`);
     R.ok(p.errors.length === 0, `${url}: שגיאות JS – ${p.errors.slice(0, 2).join(' | ')}`);
     await ctx.close();

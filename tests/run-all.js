@@ -22,6 +22,7 @@ const RUNS = [
   ['משחק חנוכה כיתתי – חישובים', 'cgames/tests/qa-hk.js', [quick ? '60' : '300']],
   ['חנוכה – חישובים', 'hanukkah/tests/qa-math.js', []],
   ['חנוכה – עמודים', 'hanukkah/tests/qa-pages.js', []],
+  ['אתגרי חשיבה – מאגר (פותרים בלתי תלויים)', 'think/tests/qa-bank.js', []],
   ['סודוקו – מאמן', 'sudoku/tests/qa-coach.js', [quick ? '5' : '20'], /bad [1-9]/],
 ];
 const lines = [], t0 = Date.now(); let bad = 0;
