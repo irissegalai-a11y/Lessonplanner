@@ -38,6 +38,12 @@
   html.nbext.pg-think footer.credit { display: none; }
   html.nbext.pg-think .prog span.done { background: #8FAAC0; }
 
+  /* ---------- שאלות לדוגמה למבחני מחוננים ---------- */
+  html.nbext.pg-gifted { --bg: #fff; --ink: #253B49; --muted: #4A5D6A; --line: #DCE2E6; --brand: #2F5670; --brand-dark: #24465C; --brand-soft: #E4EDF4; }
+  html.nbext.pg-gifted .top { display: none !important; }
+  html.nbext.pg-gifted footer.credit { display: none; }
+  html.nbext.pg-gifted .prog span.done { background: #8FAAC0; }
+
   /* ---------- אוילר ---------- */
   html.nbext.pg-euler { --bg: #fff; --ink: #253B49; --muted: #4A5D6A; --pri: #2F5670; --pri2: #E4EDF4; }
   html.nbext.pg-euler header { background: none; color: var(--nbx-ink); padding: 14px 16px 6px; }
