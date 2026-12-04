@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '041226a';
+  const SKIN_V = '041226c';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -376,7 +376,7 @@
   }
   function tocItem(it, n, lv) {
     const isT = it.k === 'topic';
-    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button></div>` : '';
+    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button>${it.id === 'decDense' ? `<button type="button" class="mini" data-ndense="${it.id}">${ic('game', 's')} משחק</button>` : ''}</div>` : '';
     return `<li${isT ? ' class="tli"' : ''}><button type="button" class="it" data-item="${n}">
       <span class="n">${it.k === 'tool' ? ic('tool', 's') : it.k === 'link' ? ic('book', 's') : n + 1}</span>
       <span class="nm">${esc(it.name)}</span>
@@ -384,7 +384,7 @@
       <span class="go">${ic('chevL', 's')}</span></button>${acts}</li>`;
   }
   // פעילויות שקשורות לנושא המחברת – רק מה שקיים באתר בכיתה הזו (משחקים עם מסלול/חפיסה של הנושא, בדיקת שליטה, קורסים, כלים, הדפסה)
-  const GAME_CAT = { dfgGo: ['nat'], dlGo: ['dec'], fjGo: ['frac'], fdGo: ['frac'], cityGo: ['geo'], gbGo: ['geo'], eulerGo: ['exc'] };
+  const GAME_CAT = { dfgGo: ['nat'], dlGo: ['dec'], dnGameG: ['dec'], fjGo: ['frac'], fdGo: ['frac'], cityGo: ['geo'], gbGo: ['geo'], eulerGo: ['exc'] };
   const RACE_CAT = { a10: ['nat'], a20: ['nat'], a100: ['nat'], x2510: ['nat'], mul: ['nat'], div: ['nat'], mental: ['nat'], dec: ['dec'], dlab: ['dec'], frac: ['frac'] };
   const MEM_CAT = { dots: ['nat'], sum10: ['nat'], sum20: ['nat'], x2510: ['nat'], mul: ['nat'], div: ['nat'], dsum: ['dec'], fdec: ['frac', 'dec'], feq: ['frac'], fmul: ['frac'], fdiv: ['frac'], pct: ['pct'] };
   function nbInfo(cat) {
@@ -741,7 +741,7 @@
       let step = '';
       if (info) {
         const a = fi.active;
-        step = a === 'check' ? 'בדיקת שליטה' : a === 'game' ? 'מתרגלים במשחק' : /^lv\d/.test(a) ? `תרגול · רמה ${a.slice(2)}` : a.startsWith('l:') ? 'לומדים' : a && a !== 'ov' ? (fi.title && fi.title !== nm ? fi.title : '') : '';
+        step = a === 'check' ? 'בדיקת שליטה' : a === 'game' ? 'בונים דרך בין המספרים' : /^lv\d/.test(a) ? `תרגול · רמה ${a.slice(2)}` : a.startsWith('l:') ? 'לומדים' : a && a !== 'ov' ? (fi.title && fi.title !== nm ? fi.title : '') : '';
         if (!a && fi.title && fi.title !== nm) step = fi.title;
       } else if (mode.v === 'act' && fi.title && fi.title !== nm && !atHome()) step = fi.title;
       parts.push(step ? `<button type="button" data-step="ov">${esc(nm)}</button>` : `<b>${esc(nm)}</b>`);
@@ -776,7 +776,7 @@
           ${info.demo ? `<li class="grp">מלמדים בשיעור (מורה)</li><li><button type="button" data-step="demo"><span class="st">${ic('circle', 's')}</span>הדגמה לכיתה<span class="x">5 דק'</span></button></li>` : ''}
           <li class="grp">מתרגלים – בוחרים רמה</li>
           ${[1, 2, 3].map(k => `<li><button type="button" data-step="lv${k}"${cur('lv' + k)}><span class="st">${stI(false, a === 'lv' + k)}</span>רמה ${k} – ${esc(info.tags[k - 1])}${k === info.cur ? `<span class="x">${info.started ? 'הרמה שלך' : 'מומלץ להתחלה'}</span>` : ''}</button></li>`).join('')}
-          ${info.game ? `<li><button type="button" data-step="game"${cur('game')}><span class="st">${stI(false, a === 'game')}</span>מתרגלים במשחק<span class="x">10 משימות</span></button></li>` : ''}
+                    ${info.game ? `<li class="grp">משחקים</li><li><button type="button" data-step="game"${cur('game')}><span class="st">${stI(false, a === 'game')}</span>🌉 בונים דרך בין המספרים<span class="x">5 שלבים</span></button></li>` : ''}
           <li class="grp">בודקים את עצמי</li>
           <li><button type="button" data-step="check"${cur('check')}><span class="st">${stI(false, a === 'check')}</span>בדיקת שליטה עצמאית<span class="x">5 שאלות</span></button></li>
           ${info.exc ? `<li><button type="button" data-step="exam"${cur('sim')}><span class="st">${ic('circle', 's')}</span>מבחן לדוגמה<span class="x">20 דק'</span></button></li>` : ''}
@@ -924,6 +924,7 @@
     view.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const [c, k] = b.dataset.ti.split(':'); openItem(data.items[c][+k], c); });
     view.querySelectorAll('[data-npr]').forEach(b => b.onclick = () => { const id = b.dataset.npr; openTopic(id, mode.cat, `[data-pick="${run(`currentLevel(${J(id)})`) || 1}"]`); });
     view.querySelectorAll('[data-nchk]').forEach(b => b.onclick = () => openTopic(b.dataset.nchk, mode.cat, '#tpCheck'));
+    view.querySelectorAll('[data-ndense]').forEach(b => b.onclick = () => openTopic(b.dataset.ndense, mode.cat, '#tpGame'));
     view.querySelectorAll('[data-nexam]').forEach(b => b.onclick = () => openTopic(b.dataset.nexam, mode.cat, '#tpExam'));
     view.querySelectorAll('[data-ngame]').forEach(b => b.onclick = () => openArea('games', '#' + b.dataset.ngame, 'nb:' + mode.cat, b.dataset.grun || '', b.textContent.trim()));
     view.querySelectorAll('[data-next]').forEach(b => b.onclick = () => openTopic(b.dataset.next, mode.cat, `[data-tl="${b.dataset.l}"]`));
