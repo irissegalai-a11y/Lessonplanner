@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '041226a';
+  const SKIN_V = '041226b';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -376,7 +376,7 @@
   }
   function tocItem(it, n, lv) {
     const isT = it.k === 'topic';
-    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button></div>` : '';
+    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button>${it.id === 'decDense' ? `<button type="button" class="mini" data-ngame="${it.id}">${ic('game', 's')} משחק</button>` : ''}</div>` : '';
     return `<li${isT ? ' class="tli"' : ''}><button type="button" class="it" data-item="${n}">
       <span class="n">${it.k === 'tool' ? ic('tool', 's') : it.k === 'link' ? ic('book', 's') : n + 1}</span>
       <span class="nm">${esc(it.name)}</span>
@@ -924,6 +924,7 @@
     view.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const [c, k] = b.dataset.ti.split(':'); openItem(data.items[c][+k], c); });
     view.querySelectorAll('[data-npr]').forEach(b => b.onclick = () => { const id = b.dataset.npr; openTopic(id, mode.cat, `[data-pick="${run(`currentLevel(${J(id)})`) || 1}"]`); });
     view.querySelectorAll('[data-nchk]').forEach(b => b.onclick = () => openTopic(b.dataset.nchk, mode.cat, '#tpCheck'));
+    view.querySelectorAll('[data-ngame]').forEach(b => b.onclick = () => openTopic(b.dataset.ngame, mode.cat, '#tpGame'));
     view.querySelectorAll('[data-nexam]').forEach(b => b.onclick = () => openTopic(b.dataset.nexam, mode.cat, '#tpExam'));
     view.querySelectorAll('[data-ngame]').forEach(b => b.onclick = () => openArea('games', '#' + b.dataset.ngame, 'nb:' + mode.cat, b.dataset.grun || '', b.textContent.trim()));
     view.querySelectorAll('[data-next]').forEach(b => b.onclick = () => openTopic(b.dataset.next, mode.cat, `[data-tl="${b.dataset.l}"]`));

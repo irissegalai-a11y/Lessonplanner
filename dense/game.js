@@ -113,7 +113,9 @@
     return { g, px };
   }
 
-  root.dnGameOpen = function dnGameOpen() {
+  root.dnGameOpen = function dnGameOpen(from) {
+    // from === 'games' – נפתח מלשונית המשחקים: החזרה היא ללשונית המשחקים
+    const FG = from === 'games', back = () => { if (FG && typeof home === 'function') { homeTab = 'games'; home(); } else topicHome('decDense'); }, backT = FG ? 'למשחקים' : 'לדף הנושא';
     if (typeof state !== 'undefined') state = null;
     if (typeof lessonView !== 'undefined') lessonView = null;
     if (typeof stopSpeak === 'function') stopSpeak();
@@ -121,7 +123,7 @@
     window.scrollTo(0, 0);
     const G = { lv: 1, okAtLv: 0, done: 0, stars: 0, streak: 0, best: 0, first: 0, task: null, tries: 0, busy: false, plan: DNG.plan(), log: [] };
     app.innerHTML = `${typeof crumbs === 'function' ? crumbs('decDense', 'מתרגלים במשחק') : ''}
-      <div class="topbar"><span class="title">🎮 מתרגלים במשחק – צפיפות</span><button class="ghost navhome" id="dgQuit">${typeof ic === 'function' ? ic('back') : '→'} לדף הנושא</button></div>
+      <div class="topbar"><span class="title">🎮 מתרגלים במשחק – צפיפות</span><button class="ghost navhome" id="dgQuit">${typeof ic === 'function' ? ic('back') : '→'} ${backT}</button></div>
       <div class="dg" id="dg">
         <div class="dg-hud"><div class="dg-path" aria-label="התקדמות"></div><div class="dg-score"><span class="dg-stars" aria-label="כוכבים">⭐ <b>0</b></span><span class="dg-streak" title="רצף">🔥 <b>0</b></span><span class="dg-lv"></span></div></div>
         <div class="dg-stage">
@@ -132,7 +134,7 @@
         <div class="dg-foot"><button type="button" class="ghost dg-still"></button></div>
       </div>`;
     const dg = document.getElementById('dg'), q = s => dg.querySelector(s);
-    document.getElementById('dgQuit').onclick = () => topicHome('decDense');
+    document.getElementById('dgQuit').onclick = back;
     const stillBtn = () => { const b = q('.dg-still'); b.textContent = still() ? '🐢 בלי תנועה: פועל' : '🐢 בלי תנועה'; b.setAttribute('aria-pressed', still()); dg.classList.toggle('dg-noanim', still()); };
     q('.dg-still').onclick = () => { if (root.DN_STILL) root.DN_STILL.set(!still()); stillBtn(); };
     stillBtn();
@@ -196,9 +198,9 @@
       say(pct >= 0.6 ? '<b>איזה משחק!</b> בין כל שני מספרים תמיד יש עוד מספרים – ומצאתם אותם.' : '<b>כל הכבוד שהתמדתם!</b> עוד סבב – ותראו כמה זה נהיה קל יותר.', 'happy');
       q('.dg-task').innerHTML = `<div class="dg-end"><div class="dg-trophy">${trophy}</div><div class="dg-endt">⭐ ${G.stars} מתוך ${max}</div><div class="muted">נכון בניסיון הראשון: ${G.first} מתוך ${DNG.ROUND} · הרצף הכי ארוך: 🔥 ${G.best}</div>
         <div class="dg-rule">💡 בין כל שני מספרים עשרוניים יש תמיד עוד מספרים. מוסיפים אפס בסוף, כמו ${N('0.45 = 0.450')}, ומגלים מקום למספרים חדשים.</div></div>`;
-      act(`<button type="button" class="dg-go" id="dgAgain">🎮 עוד סבב</button><button type="button" class="secondary" id="dgBack">לדף הנושא</button>`);
-      document.getElementById('dgAgain').onclick = dnGameOpen;
-      document.getElementById('dgBack').onclick = () => topicHome('decDense');
+      act(`<button type="button" class="dg-go" id="dgAgain">🎮 עוד סבב</button><button type="button" class="secondary" id="dgBack">${backT}</button>`);
+      document.getElementById('dgAgain').onclick = () => dnGameOpen(from);
+      document.getElementById('dgBack').onclick = back;
       burst(q('.dg-trophy'));
       if (typeof track === 'function') track('צפיפות: משחק', `סיום · ${G.first}/${DNG.ROUND} · ⭐${G.stars}`);
     }
@@ -413,4 +415,8 @@
     next();
     if (typeof track === 'function') track('צפיפות: משחק', 'כניסה');
   };
+  // קישור ישיר: math6.html?grade=6&dngame – פותח את המשחק מיד (כיתה ו')
+  try {
+    if (root.location && new URLSearchParams(root.location.search).has('dngame') && typeof GRADE !== 'undefined' && GRADE === 6 && typeof EMBED !== 'undefined' && !EMBED && document.getElementById('app')) root.dnGameOpen('games');
+  } catch (e) { /* בלי דף – node */ }
 })(typeof window !== 'undefined' ? window : globalThis);
