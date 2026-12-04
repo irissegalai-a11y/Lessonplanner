@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '021226b';
+  const SKIN_V = '041226a';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -700,14 +700,15 @@
     const tid = cr ? ((cr.querySelector('[data-crumb]:not([data-crumb=""])') || {}).dataset || {}).crumb : null;
     const b = cr ? clean((cr.querySelector('b') || {}).textContent) : '';
     const title = clean((D.querySelector('#app .topbar .title') || D.querySelector('#app h2') || {}).textContent);
-    const active = run(`state ? (state.chk ? 'check' : state.mode === 'practice' ? 'lv' + state.level : state.mode) : lessonView ? 'l:' + lessonView.id : (document.querySelector('#app .tp-head') ? 'ov' : '')`) || '';
+    const active = run(`state ? (state.chk ? 'check' : state.mode === 'practice' ? 'lv' + state.level : state.mode) : lessonView ? 'l:' + lessonView.id : document.getElementById('dg') ? 'game' : (document.querySelector('#app .tp-head') ? 'ov' : '')`) || '';
     return { tid, b, title, active };
   }
   function topicInfo(id) {
     return run(`(() => { const id = ${J(id)}, t = TOPIC[id]; if (!t) return null; const s = store.topics[id];
       return { name: t.name, desc: t.desc, m: s ? s.mastery : 0, started: !!s, cur: currentLevel(id), tags: [1, 2, 3].map(k => LEVEL_TAG[k]),
         ls: topicLessons(id).map(l => ({ id: l, name: LESSONS[l].name, k: learnedSet(l).size, all: cardsOf(l).length })),
-        tools: TOOL_CARDS.filter(c => c.topics.includes(id)).map(c => ({ id: c.id, chip: c.chip })), exc: catOf(id) === 'exc', lbl: masteryLabel(s ? s.mastery : 0) }; })()`);
+        tools: TOOL_CARDS.filter(c => c.topics.includes(id)).map(c => ({ id: c.id, chip: c.chip })), exc: catOf(id) === 'exc', lbl: masteryLabel(s ? s.mastery : 0),
+        demo: id === 'decDense' && teacherOn() && typeof dnDemoOpen === 'function', game: id === 'decDense' && typeof dnGameOpen === 'function' }; })()`);
   }
   function updateStage() {
     const fi = frameInfo();
@@ -740,7 +741,7 @@
       let step = '';
       if (info) {
         const a = fi.active;
-        step = a === 'check' ? 'בדיקת שליטה' : /^lv\d/.test(a) ? `תרגול · רמה ${a.slice(2)}` : a.startsWith('l:') ? 'לומדים' : a && a !== 'ov' ? (fi.title && fi.title !== nm ? fi.title : '') : '';
+        step = a === 'check' ? 'בדיקת שליטה' : a === 'game' ? 'מתרגלים במשחק' : /^lv\d/.test(a) ? `תרגול · רמה ${a.slice(2)}` : a.startsWith('l:') ? 'לומדים' : a && a !== 'ov' ? (fi.title && fi.title !== nm ? fi.title : '') : '';
         if (!a && fi.title && fi.title !== nm) step = fi.title;
       } else if (mode.v === 'act' && fi.title && fi.title !== nm && !atHome()) step = fi.title;
       parts.push(step ? `<button type="button" data-step="ov">${esc(nm)}</button>` : `<b>${esc(nm)}</b>`);
@@ -772,8 +773,10 @@
         <ol class="steps">
           <li><button type="button" data-step="ov"${cur('ov')}><span class="st">${ic('home', 's')}</span>דף הנושא – מה הצעד הבא</button></li>
           ${info.ls.length ? `<li class="grp">לומדים – כרטיסיות הסבר</li>${info.ls.map(l => `<li><button type="button" data-step="l:${l.id}"${cur('l:' + l.id)}><span class="st${l.k >= l.all ? ' ok' : ''}">${stI(l.k >= l.all, a === 'l:' + l.id)}</span>${esc(l.name)}<span class="x">${l.k}/${l.all}</span></button></li>`).join('')}` : ''}
+          ${info.demo ? `<li class="grp">מלמדים בשיעור (מורה)</li><li><button type="button" data-step="demo"><span class="st">${ic('circle', 's')}</span>הדגמה לכיתה<span class="x">5 דק'</span></button></li>` : ''}
           <li class="grp">מתרגלים – בוחרים רמה</li>
           ${[1, 2, 3].map(k => `<li><button type="button" data-step="lv${k}"${cur('lv' + k)}><span class="st">${stI(false, a === 'lv' + k)}</span>רמה ${k} – ${esc(info.tags[k - 1])}${k === info.cur ? `<span class="x">${info.started ? 'הרמה שלך' : 'מומלץ להתחלה'}</span>` : ''}</button></li>`).join('')}
+          ${info.game ? `<li><button type="button" data-step="game"${cur('game')}><span class="st">${stI(false, a === 'game')}</span>מתרגלים במשחק<span class="x">10 משימות</span></button></li>` : ''}
           <li class="grp">בודקים את עצמי</li>
           <li><button type="button" data-step="check"${cur('check')}><span class="st">${stI(false, a === 'check')}</span>בדיקת שליטה עצמאית<span class="x">5 שאלות</span></button></li>
           ${info.exc ? `<li><button type="button" data-step="exam"${cur('sim')}><span class="st">${ic('circle', 's')}</span>מבחן לדוגמה<span class="x">20 דק'</span></button></li>` : ''}
@@ -806,7 +809,7 @@
   function doStep(s) {
     stage.classList.remove('tocopen');
     if (mode.v !== 'topic') return;
-    const sel = s === 'ov' ? null : s.startsWith('l:') ? `[data-tl="${s.slice(2)}"]` : s.startsWith('lv') ? `[data-pick="${s.slice(2)}"]` : s === 'check' ? '#tpCheck' : s === 'exam' ? '#tpExam' : s.startsWith('tool:') ? `[data-tool="${s.slice(5)}"]` : null;
+    const sel = s === 'ov' ? null : s.startsWith('l:') ? `[data-tl="${s.slice(2)}"]` : s.startsWith('lv') ? `[data-pick="${s.slice(2)}"]` : s === 'check' ? '#tpCheck' : s === 'exam' ? '#tpExam' : s === 'demo' ? '#tpDemo' : s === 'game' ? '#tpGame' : s.startsWith('tool:') ? `[data-tool="${s.slice(5)}"]` : null;
     if (isSite && run('state && state.mode') && !confirm('לצאת מהסבב? ההתקדמות בסבב הזה לא תישמר.')) return;
     openTopic(mode.id, mode.cat, sel);
   }
