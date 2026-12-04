@@ -16,6 +16,7 @@ const RUNS = [
   ['עימוד חוברות ודפי עבודה (מחשב = טלפון, בלי עמודים ריקים)', 'tests/suites/booklet.test.js', quick ? ['--grades=6'] : []],
   ['כרטיסי יציאה ומבדקי הצלחה – כל הנושאים', 'tests/suites/exit-succ.test.js', []],
   ['צפיפות – דפי הדפסה (חישוב בלתי תלוי, עמודים, PDF)', 'tests/suites/dense.test.js', [quick ? '--n=60' : '--n=300']],
+  ['צפיפות – משחק "מתרגלים במשחק" (בודק בלתי תלוי)', 'tests/suites/dense-game.test.js', [quick ? '--n=300' : '--n=2000']],
   ['מסלולי כניסה, קישורים ישנים וחותמת גרסה', 'tests/suites/routes.test.js', []],
   ['גופים – מנוע תלת-ממד', 'geo6/tests/qa-engine.js', [], /FAILURES/],
   ['גופים – מחוללים', 'geo6/tests/qa-gen.js', [quick ? '60' : '300']],
