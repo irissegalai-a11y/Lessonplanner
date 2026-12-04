@@ -141,8 +141,10 @@
 
   root.dnBridgeOpen = function dnBridgeOpen(from) {
     const FG = from === 'games';
-    const back = () => { if (FG && typeof home === 'function') { homeTab = 'games'; home(); } else topicHome('decDense'); };
-    const backT = FG ? 'למשחקים' : 'לדף הנושא';
+    // from: 'games' – לשונית המשחקים · 'class' – משחק לכל הכיתה (מורה, בהקרנה) · אחרת – דף הנושא
+    const FC = from === 'class';
+    const back = () => { if (FC && typeof classSub === 'function') classSub('games'); else if (FG && typeof home === 'function') { homeTab = 'games'; home(); } else topicHome('decDense'); };
+    const backT = FC ? 'למשחק לכל הכיתה' : FG ? 'למשחקים' : 'לדף הנושא';
     if (typeof state !== 'undefined') state = null;
     if (typeof lessonView !== 'undefined') lessonView = null;
     if (typeof stopSpeak === 'function') stopSpeak();

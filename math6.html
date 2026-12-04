@@ -13977,6 +13977,11 @@ function home() {
             <span class="gc-ds">משרטטים צורות על רשת נקודות – והאתר מחשב שטח והיקף. יש גם משימות!</span>
           </button>
           ${T ? `<h3 class="games-sub">בכיתה – בקבוצות (מורה)</h3>
+          ${GRADE === 6 ? `<button class="game-card" id="dnGameCG">
+            <span class="gc-ic" style="--gw:rgba(76,95,213,0.45)">🌉</span>
+            <span class="gc-nm">בונים דרך בין המספרים – בהקרנה</span>
+            <span class="gc-ds">צפיפות עשרוניים: מקרינים, והכיתה מחליטה יחד איזה קרש לבנות – בוחרים, גוררים ומרכיבים מספרים. 5 עולמות, בלי שעון.</span>
+          </button>` : ''}
           <button class="game-card" id="jeoGoG">
             <span class="gc-ic" style="--gw:rgba(217,138,154,0.6)">${ic('grid')}</span>
             <span class="gc-nm">ג'פרדי כיתתי</span>
@@ -14118,6 +14123,7 @@ function home() {
     $('clsGames').onclick = () => classSub('games');
   }
   if ($('jeoGoG')) $('jeoGoG').onclick = () => jeoHome();
+  if ($('dnGameCG')) $('dnGameCG').onclick = () => { if (typeof dnGameOpen === 'function') dnGameOpen('class'); };
   if ($('clsGamesG')) $('clsGamesG').onclick = () => classSub('games');
   $('warGo1').onclick = () => warHome('solo');
   $('tfGo0').onclick = () => tfHome();
@@ -25486,6 +25492,11 @@ function classSub(kind) {
           <div class="sc-opt"><b>כמה שקפים?</b> ${opNChips(opNPref(), 'data-opn')}</div>
           <div class="race-tracks">${OP_SPECIAL.map(t => `<button class="race-track op-special" data-org="${t.id}"><span class="nm">⭐ ${t.name}</span><span class="best">${t.desc}</span></button>`).join('')}</div>` : ''}`
     : kind === 'games' ? `
+          ${GRADE === 6 ? `<button class="game-card" id="dnGameC">
+            <span class="gc-ic" style="--gw:rgba(76,95,213,0.45)">🌉</span>
+            <span class="gc-nm">בונים דרך בין המספרים – בהקרנה</span>
+            <span class="gc-ds">צפיפות עשרוניים: מקרינים, והכיתה מחליטה יחד איזה קרש לבנות – בוחרים, גוררים ומרכיבים מספרים. 5 עולמות, בלי שעון.</span>
+          </button>` : ''}
           <button class="game-card" id="jeoGo">
             <span class="gc-ic" style="--gw:rgba(217,138,154,0.6)">${ic('grid')}</span>
             <span class="gc-nm">ג'פרדי כיתתי</span>
@@ -25538,7 +25549,7 @@ function classSub(kind) {
   app.innerHTML = `<div class="topbar"><span class="title">${ic(T[0])} ${T[1]}</span><button class="secondary" id="clsBack">${ic('home')} חזרה</button></div>${body}`;
   $('clsBack').onclick = () => { homeTab = 'class'; home(); };
   const on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
-  on('opGo', opHome); on('jeoGo', () => jeoHome()); on('mtGo0', () => milTeamHome()); on('cqGo0', () => cqHome()); on('warGo2', () => warHome('teams')); on('bingoGo', () => bingoHome()); on('tfTeamGo', () => tfHome('teams')); on('dlTeamGo', () => dlHome('teams')); if (typeof cgCardsBind === 'function') cgCardsBind(); on('cmpSheetGo', () => cmpSheetHome());
+  on('opGo', opHome); on('dnGameC', () => { if (typeof dnGameOpen === 'function') dnGameOpen('class'); }); on('jeoGo', () => jeoHome()); on('mtGo0', () => milTeamHome()); on('cqGo0', () => cqHome()); on('warGo2', () => warHome('teams')); on('bingoGo', () => bingoHome()); on('tfTeamGo', () => tfHome('teams')); on('dlTeamGo', () => dlHome('teams')); if (typeof cgCardsBind === 'function') cgCardsBind(); on('cmpSheetGo', () => cmpSheetHome());
   app.querySelectorAll('[data-org]').forEach(b => b.onclick = () => { const n = opNPref(); op = { topic: b.dataset.org, n, slides: opBuild(b.dataset.org, null, n), k: 0, show: false }; opDraw(); });
   app.querySelectorAll('[data-opn]').forEach(b => b.onclick = () => { try { localStorage.setItem(OPN_KEY, b.dataset.opn); } catch (e) { /* לא חובה */ } const y = window.scrollY; classSub('open'); window.scrollTo(0, y); });
   window.scrollTo(0, 0);
@@ -30024,7 +30035,7 @@ if (EMBED && URLP.get('bank')) embedBank(); else if (EMBED && URLP.get('sheet') 
 <script src="dense/demo.js?v=1"></script>
 <script src="dense/game.js?v=2"></script>
 <link rel="stylesheet" href="dense/bridge.css?v=1">
-<script src="dense/bridge.js?v=1"></script>
+<script src="dense/bridge.js?v=2"></script>
 <script src="cgames/content.js"></script>
 <script src="cgames/games.js"></script>
 <script src="cgames/hk-content.js"></script>
