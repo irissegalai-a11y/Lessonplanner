@@ -150,19 +150,22 @@
     if (typeof stopSpeak === 'function') stopSpeak();
     if (typeof navPush === 'function') navPush('dngame');
     window.scrollTo(0, 0);
-    const G = { si: 0, st: null, ti: 0, tries: 0, planks: [], stars: 0, fixed: 0, cx: 22, cy: Y, view: [0, 1000], fine: 1, lbl: 'ends', marker: null, zone: false, tok: null, busy: false, ds: ['', '', ''], flag: 0, bridge: 0, hot: null };
+    const G = { si: 0, st: null, ti: 0, tries: 0, planks: [], stars: 0, fixed: 0, cx: 22, cy: Y, view: [0, 1000], fine: 1, lbl: 'ends', marker: null, zone: false, tok: null, busy: false, ds: ['', '', ''], bad: [], flag: 0, bridge: 0, hot: null };
     app.innerHTML = `${typeof crumbs === 'function' ? crumbs('decDense', 'בונים דרך בין המספרים') : ''}
       <div class="topbar"><span class="title">🌉 בונים דרך בין המספרים</span><button class="ghost navhome" id="dgQuit">${typeof ic === 'function' ? ic('back') : '→'} ${backT}</button></div>
       <div class="dnb" id="dg">
         <div class="dnb-hud"><div class="dnb-map" aria-label="השלבים"></div><div class="dnb-score"><span class="dnb-stars" aria-label="כוכבים">⭐ <b>0</b></span><button type="button" class="dnb-still"></button></div></div>
         <div class="dnb-scene"><svg viewBox="0 0 ${W} ${H}" dir="ltr" role="img" aria-label="צפיפי על ישר המספרים מעל הנהר"><g class="dnb-world"></g><g class="dnb-line"></g><g class="dnb-flag"></g><g id="dnbCh" transform="translate(22,${Y})">${CHAR}</g><g class="dnb-tok"></g></svg><div class="dnb-fx" aria-hidden="true"></div></div>
         <div class="dnb-bub" aria-live="polite"></div>
+        <div class="dnb-q" hidden></div>
         <div class="dnb-act"></div>
       </div>`;
     const dg = document.getElementById('dg'), q = s => dg.querySelector(s), svg = q('svg'), ch = q('#dnbCh');
     document.getElementById('dgQuit').onclick = back;
     const say = h => { const b = q('.dnb-bub'); b.innerHTML = `<span class="dnb-who">צפיפי:</span> ${h}`; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
     const act = h => { q('.dnb-act').innerHTML = h; };
+    // השאלה של הקרש – נשארת גלויה גם כשצפיפי נותנת רמז
+    const ask = h => { const e = q('.dnb-q'); e.innerHTML = h ? `<span class="dnb-qk">השאלה:</span> ${h}` : ''; e.hidden = !h; };
     const stillBtn = () => { const b = q('.dnb-still'); b.textContent = still() ? '🐢 בלי תנועה: פועל' : '🐢 בלי תנועה'; b.setAttribute('aria-pressed', still()); dg.classList.toggle('dnb-noanim', still()); };
     q('.dnb-still').onclick = () => { if (root.DN_STILL) root.DN_STILL.set(!root.DN_STILL.get()); stillBtn(); };
     stillBtn();
@@ -260,7 +263,7 @@
       G.view = [lo, lo + D]; G.fine = 0; G.cx = 22; G.cy = Y;
       q('.dnb-world').innerHTML = worldSVG(G.st.id);
       dg.dataset.world = G.st.id;
-      map(); paint();
+      map(); paint(); ask('');
       say(`<b>שלב ${i + 1}: ${G.st.name}.</b> צריך לבנות גשר מ-${E(fmt(A))} ל-${E(fmt(B))}. על הישר הם נראים ממש קרובים… בואו נתקרב!`);
       act(`<div class="dnb-btns"><button type="button" class="dnb-go" id="dnbZoom">🔍 פותחים את הישר</button></div>`);
       q('#dnbZoom').onclick = () => {
@@ -276,20 +279,23 @@
     }
     const used = () => G.planks.map(p => p.v);
     function task() {
-      const st = G.st, t = st.tasks[G.ti]; G.tries = 0; G.marker = null; G.zone = false; G.lbl = 'ends'; G.tok = null; G.hot = null;
+      const st = G.st, t = st.tasks[G.ti]; G.tries = 0; G.marker = null; G.zone = false; G.lbl = 'ends'; G.tok = null; G.hot = null; G.bad = [];
       paint();
       const { A, B } = st, n = `קרש ${G.ti + 1} מתוך ${DNB.PER}`;
       if (t.kind === 'pick') {
         say(`${n}: <b>איזה קרש מתאים לגשר?</b> בחרו מספר שנמצא <b>בין</b> ${E(fmt(A))} ל-${E(fmt(B))}.`);
+        ask(`בחרו מספר שנמצא <b>בין</b> ${E(fmt(A))} ל-${E(fmt(B))}.`);
         act(`<div class="dnb-opts">${t.opts.map((o, i) => `<button type="button" class="dnb-opt" data-o="${i}"><span dir="ltr">${o.s}</span></button>`).join('')}</div>`);
         dg.querySelectorAll('.dnb-opt').forEach(b => b.onclick = () => { if (G.busy) return; const o = t.opts[+b.dataset.o]; if (o.ok) { b.classList.add('ok'); lockOpts(); good(o.v); } else { b.classList.add('bad'); b.disabled = true; miss(o.v, o.why); } });
       } else if (t.kind === 'drag') {
         say(`${n}: <b>גררו את הקרש ${E(fmt(t.t))} למקום שלו על הגשר.</b> אפשר גם ללחוץ על השנתה הנכונה.`);
+        ask(`גררו את ${E(fmt(t.t))} לשנתה שלו על הישר (או לחצו על השנתה).`);
         G.tok = { v: t.t, x: 200, y: 84, hx: 200, hy: 84 };
         act(`<p class="dnb-note">✋ גוררים את הקרש מלמעלה אל השנתה – או לוחצים על השנתה.</p>`);
         paint();
       } else {
         G.ds = ['', '', ''];
+        ask(G.planks.length ? `מרכיבים מספר <b>בין</b> ${E(fmt(A))} ל-${E(fmt(B))} – שעוד לא בנינו ממנו קרש.` : `מרכיבים מספר <b>בין</b> ${E(fmt(A))} ל-${E(fmt(B))}.`);
         say(G.planks.length ? `${n}: <b>מרכיבים מספר נוסף</b> בין ${E(fmt(A))} ל-${E(fmt(B))} – מספר שעוד לא בנינו ממנו קרש.` : `${n}: <b>מרכיבים מספר</b> בין ${E(fmt(A))} ל-${E(fmt(B))}.`);
         buildUI();
       }
@@ -299,7 +305,8 @@
       const st = G.st, cur = G.ds.indexOf('');
       act(`<div class="dnb-build" dir="ltr" aria-label="המספר שמרכיבים"><span class="dnb-w">${st.whole}</span><span class="dnb-pt">.</span>${G.ds.map((x, i) => `<span class="dnb-slot${i === cur ? ' cur' : ''}">${x || ''}</span>`).join('')}</div>
         <div class="dnb-pad" dir="ltr">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="del" aria-label="מחיקה">⌫</button></div>
-        <div class="dnb-btns"><button type="button" class="dnb-go" id="dnbBuild"${G.ds[0] === '' ? ' disabled' : ''}>🔨 בונים את הקרש</button></div>`);
+        <div class="dnb-btns"><button type="button" class="dnb-go" id="dnbBuild"${G.ds[0] === '' ? ' disabled' : ''}>🔨 בונים את הקרש</button></div>
+        ${G.bad.length ? `<p class="dnb-tried">ניסיתם: ${G.bad.map(x => `<span class="eq" dir="ltr">${fmt(x)}</span> ✗`).join(' · ')} – מקלידים מספר חדש.</p>` : ''}`);
       dg.querySelectorAll('.dnb-pad button').forEach(b => b.onclick = () => {
         if (G.busy) return;
         const k = b.dataset.k, i = G.ds.indexOf('');
@@ -312,8 +319,8 @@
         const v = DNB.built(st.whole, G.ds); if (v == null) return;
         const why = DNB.judge(st, v, used());
         if (why === 'ok') good(v);
-        else if (why === 'used') { G.marker = null; drawLine(); say(`את הקרש ${E(fmt(v))} כבר בנינו 🙂 <b>מצאו מספר אחר</b> בין ${E(fmt(st.A))} ל-${E(fmt(st.B))} – יש עוד הרבה!`); }
-        else miss(v, why);
+        else if (why === 'used') { G.marker = null; drawLine(); say(`את הקרש ${E(fmt(v))} כבר בנינו 🙂 <b>מצאו מספר אחר</b> בין ${E(fmt(st.A))} ל-${E(fmt(st.B))} – יש עוד הרבה!`); G.ds = ['', '', '']; buildUI(); }
+        else { miss(v, why); if (G.tries < 3) { if (!G.bad.includes(v)) G.bad.push(v); G.ds = ['', '', '']; buildUI(); } }
       };
     }
     // גרירה
@@ -353,7 +360,7 @@
     function good(v) {
       const st = G.st, first = G.tries === 0, dg2 = Math.max(digits(v), st.fd);
       if (first) G.stars++; else if (G.tries < 3) G.fixed++;
-      G.marker = null; G.busy = true; map();
+      G.marker = null; G.busy = true; map(); ask('');
       if (first) { const s = q('.dnb-stars'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
       const why = `${E(`${pad(st.A, dg2)} &lt; ${pad(v, dg2)} &lt; ${pad(st.B, dg2)}`)}`;
       const extra = st.tasks[G.ti].kind === 'build' ? ' בין כל שני מספרים יש עוד מספרים – גם בין שני מספרים קרובים מאוד.' : st.tasks[G.ti].kind === 'drag' ? ` כל שנתה גדולה ב-${E(fmt(st.d))} מהקודמת.` : '';
@@ -397,7 +404,7 @@
       mood('think'); setTimeout(() => { if (ch.getAttribute('class') === 'think') mood(''); }, 1400);
       G.marker = v; G.lbl = 'pad';
       if (G.tries === 1) { drawLine(); say(`<b>כמעט!</b> ${why(st, v, w)} נסו שוב.`); return; }
-      if (G.tries === 2) { say(`${why(st, v, w)} ${hint2(st)}`); return; }
+      if (G.tries === 2) { say(`${why(st, v, w)} ${hint2(st)} <b>נסו שוב.</b>`); return; }
       // בונים יחד
       const tk = st.tasks[G.ti], ans = tk.kind === 'pick' ? tk.ok : DNB.example(st, used());
       if (tk.kind === 'pick') dg.querySelectorAll('.dnb-opt').forEach(b => { if (tk.opts[+b.dataset.o].ok) b.classList.add('ok'); });
@@ -410,13 +417,13 @@
       mood('think'); setTimeout(() => { if (ch.getAttribute('class') === 'think') mood(''); }, 1400);
       const dist = (tk.t - st.A) / st.d;
       if (G.tries === 1) { G.lbl = 'two'; drawLine(); say(`<b>כמעט!</b> השנתה הזו היא ${E(pad(v, st.fd))}. כל שנתה גדולה ב-${E(fmt(st.d))} מהקודמת – ספרו מ-${E(fmt(st.A))}: ${E(pad(st.A + st.d, st.fd))}, ${E(pad(st.A + 2 * st.d, st.fd))}, … נסו שוב.`); return; }
-      if (G.tries === 2) { G.lbl = 'all'; drawLine(); say(`💡 הוספתי לישר את כל ערכי השנתות. ${E(fmt(tk.t))} = ${E(pad(tk.t, st.fd))} – השנתה ה-${dist} אחרי ${E(fmt(st.A))}.`); return; }
+      if (G.tries === 2) { G.lbl = 'all'; drawLine(); say(`💡 הוספתי לישר את כל ערכי השנתות. ${E(fmt(tk.t))} = ${E(pad(tk.t, st.fd))} – השנתה ה-${dist} אחרי ${E(fmt(st.A))}. <b>נסו שוב.</b>`); return; }
       say(`בואו נבנה יחד: ${E(fmt(tk.t))} הוא השנתה ה-${dist} אחרי ${E(fmt(st.A))}.`);
       G.busy = true; setTimeout(() => { G.busy = false; dropAt(dist); }, still() ? 0 : 1100);
     }
     function finale() {
       const max = STAGES.length * DNB.PER;
-      G.si = STAGES.length; map();
+      G.si = STAGES.length; map(); ask('');
       q('.dnb-line').innerHTML = ''; q('.dnb-flag').innerHTML = ''; G.st = null; G.tok = null; drawTok();
       q('.dnb-world').innerHTML = worldSVG('castle') + STAGES.map((s, i) => `<g class="dnb-fin" style="--d:${i * 0.15}s"><line x1="${70 + i * 65}" y1="${Y}" x2="${70 + i * 65}" y2="${Y - 46}" class="dnb-polef"/><path d="M${70 + i * 65} ${Y - 46} l-22 7 l22 7 Z" class="dnb-fl up"/><text x="${58 + i * 65}" y="${Y - 54}" text-anchor="middle" font-size="16">${s.icon}</text></g>`).join('') + `<rect x="0" y="${Y}" width="${W}" height="9" class="dnb-deck"/>`;
       dg.dataset.world = 'castle';
