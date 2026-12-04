@@ -415,8 +415,4 @@
     next();
     if (typeof track === 'function') track('צפיפות: משחק', 'כניסה');
   };
-  // קישור ישיר: math6.html?grade=6&dngame – פותח את המשחק מיד (כיתה ו')
-  try {
-    if (root.location && new URLSearchParams(root.location.search).has('dngame') && typeof GRADE !== 'undefined' && GRADE === 6 && typeof EMBED !== 'undefined' && !EMBED && document.getElementById('app')) root.dnGameOpen('games');
-  } catch (e) { /* בלי דף – node */ }
 })(typeof window !== 'undefined' ? window : globalThis);

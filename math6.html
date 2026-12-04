@@ -13922,9 +13922,9 @@ function home() {
             <span class="gc-ds">בוחרים נושא וטווח מספרים${GRADE >= 6 ? ' – גם מספרים עשרוניים' : ''}, מסובבים את הגלגל ופותרים את התרגיל שיצא!</span>
           </button>
           ${GRADE === 6 && !EMBED ? `<button class="game-card" id="dnGameG">
-            <span class="gc-ic" style="--gw:rgba(76,95,213,0.45)">🔍</span>
-            <span class="gc-nm">מה יש בין לבין? – צפיפות</span>
-            <span class="gc-ds">10 משימות עם נקודי: מוצאים מספר בין שני מספרים, גוררים לישר ומתקרבים לקטע. מתחילים בקל ומתקדמים.</span>
+            <span class="gc-ic" style="--gw:rgba(76,95,213,0.45)">🌉</span>
+            <span class="gc-nm">בונים דרך בין המספרים</span>
+            <span class="gc-ds">עוזרים לצפיפי לבנות גשר מעל הנהר: בוחרים, גוררים ומרכיבים מספרים עשרוניים שנמצאים בין שני מספרים קרובים. 5 עולמות, בלי שעון.</span>
           </button>` : ''}
           ${GRADE >= 4 ? '' : `<button class="game-card" id="eulerGo">
             <span class="gc-ic" style="--gw:rgba(108,76,241,0.5)">✏️</span>
@@ -14398,8 +14398,11 @@ function topicHome(id) {
         </button>`).join('')}
       </div>
       <label class="lockrow"><input type="checkbox" id="tpLock"> 🔒 להישאר ברמה שבחרתי לאורך כל הסבב (בלי עלייה או ירידה אוטומטית)</label>
-      ${id === 'decDense' && !EMBED && typeof dnGameOpen === 'function' ? `<button type="button" class="tp-check tp-game" id="tpGame">🎮 מתרגלים במשחק<span class="desc">10 משימות קצרות עם נקודי: בוחרים, גוררים לישר, מגדילים קטע. מתחילים בקל ומתקדמים</span></button>` : ''}
+      
     </section>
+    ${id === 'decDense' && !EMBED && typeof dnGameOpen === 'function' ? `<section class="card tp-step tp-games"><h2 class="tp-h">🎮 משחקים</h2>
+      <button type="button" class="tp-check tp-game" id="tpGame">🌉 בונים דרך בין המספרים<span class="desc">משחק: עוזרים לצפיפי לבנות גשר מעל הנהר – בוחרים, גוררים ומרכיבים מספרים שנמצאים בין שני מספרים קרובים. 5 שלבים, בלי שעון</span></button>
+    </section>` : ''}
     <section class="card tp-step">${step('בודקים את עצמי')}
       <button type="button" class="tp-check" id="tpCheck">✅ בדיקת שליטה עצמאית<span class="desc">5 שאלות ב${LEVEL_NAME[cur]}, לבד: בלי רמזים ובלי משוב בדרך. בסוף – התוצאה, הפתרונות וההסברים</span></button>
       ${catOf(id) === 'exc' ? `<button type="button" class="tp-check" id="tpExam">⏱️ מבחן לדוגמה<span class="desc">15 חידות מכל הסוגים, מהקל לקשה, 20 דקות, אפשר לדלג ולחזור – הציון וההסברים בסוף</span></button>` : ''}
@@ -30020,6 +30023,8 @@ if (EMBED && URLP.get('bank')) embedBank(); else if (EMBED && URLP.get('sheet') 
 <link rel="stylesheet" href="dense/dense.css?v=1">
 <script src="dense/demo.js?v=1"></script>
 <script src="dense/game.js?v=2"></script>
+<link rel="stylesheet" href="dense/bridge.css?v=1">
+<script src="dense/bridge.js?v=1"></script>
 <script src="cgames/content.js"></script>
 <script src="cgames/games.js"></script>
 <script src="cgames/hk-content.js"></script>
