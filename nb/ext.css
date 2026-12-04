@@ -22,7 +22,7 @@
   html.nbext.pg-sudoku {
     --bg: #fff; --ink: #253B49; --muted: #4A5D6A; --line: #DCE2E6;
     --brand: #2F5670; --brand-dark: #24465C; --brand-soft: #E4EDF4;
-    --sel: #D3E1EC; --peer: #EEF3F7; --same: #BFD3E3; --user: #2F5670; --box-line: #2F3E4A;
+    --sel: #D3E1EC; --peer: #EEF3F7; --same: #BFD3E3; --user: #2F5670; --box-line: #3d7bd6;
   }
   html.nbext.pg-sudoku .top { display: none !important; } /* mathinclass + שם הדף – כבר בכותרת המעטפת */
   html.nbext.pg-sudoku footer.credit { display: none; }
