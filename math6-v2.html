@@ -2677,11 +2677,11 @@ html.embed body { padding-top: 0; }
 </script>
 
 
-<link rel="stylesheet" href="decops/decops.css?v=5">
-<script src="decops/core.js?v=5"></script>
-<script src="decops/ui.js?v=5"></script>
-<script src="decops/lessons.js?v=5"></script>
-<script src="decops/games.js?v=5"></script>
+<link rel="stylesheet" href="decops/decops.css?v=6">
+<script src="decops/core.js?v=6"></script>
+<script src="decops/ui.js?v=6"></script>
+<script src="decops/lessons.js?v=6"></script>
+<script src="decops/games.js?v=6"></script>
 <script>
 /* =========================================================
    כיתה: ?grade=5 (ברירת מחדל: כיתה ו'), ?neutral=1 – כותרת בלי מספר כיתה
@@ -21720,7 +21720,7 @@ const DOP_ON = GRADE === 6 && typeof DOP !== 'undefined' && typeof DOPL !== 'und
 // מנוף הספרות – חיבור במאונך במספרים שלמים בכיתות ב'–ה' (אותו משחק של decops, בלי עשרוניים)
 const LV_ON = GRADE >= 2 && GRADE <= 5 && typeof DOP !== 'undefined' && !!DOP.makeW && typeof dopGameOpen === 'function';
 const lvGameOpen = from => dopGameOpen('addV', from, { whole: String(DOP.wkey(GRADE, g3big() ? 2 : 1)), topic: GRADE === 2 || GRADE === 3 ? 'addsub' : null });
-const LV_DESC = GRADE === 2 ? 'חיבור במאונך עד 100 – בלי העברה, עם העברה ועם שלושה מחוברים.' : GRADE === 3 ? 'חיבור במאונך עד ' + (g3big() ? '10,000' : '1,000') + ' – מיישרים, מחברים עמודה אחרי עמודה ומעבירים הלאה.' : GRADE === 4 ? 'חיבור במאונך במספרים גדולים עד מיליון – כמה העברות ברצף.' : 'חיבור במאונך עד מיליונים – מספרים באורך שונה, שלושה מחוברים ובעיות.';
+const LV_DESC = GRADE === 2 ? 'חיבור במאונך עד 100 – בלי העברה, עם העברה ועם שלושה מחוברים.' : GRADE === 3 ? 'חיבור במאונך עד 1,000 – מיישרים, מחברים עמודה אחרי עמודה ומעבירים הלאה.' : GRADE === 4 ? 'חיבור במאונך במספרים גדולים עד מיליון – כמה העברות ברצף.' : 'חיבור במאונך עד מיליונים – מספרים באורך שונה, שלושה מחוברים ובעיות.';
 const DOP_SK = {}; // נושא → מיומנות
 const dopNum = s => Number(String(s).replace(/,/g, ''));
 const dopD = e => String(e).replace(/ - /g, ' − ').replace(/ x /g, ' × ');
