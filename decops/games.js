@@ -42,12 +42,14 @@
   // ======================================================================
   // המסגרת
   // ======================================================================
-  root.dopGameOpen = function dopGameOpen(skill, from) {
-    const GM = GAMES[skill], SK = DOP.SKILLS[skill], MS = MASC[skill];
+  root.dopGameOpen = function dopGameOpen(skill, from, opts) {
+    const WH = opts && opts.whole ? opts.whole : null; // חיבור במאונך במספרים שלמים (כיתות ב'–ה')
+    const GM = WH ? wholeGM(WH) : GAMES[skill], SK = DOP.SKILLS[skill], MS = MASC[skill];
+    const TOP = WH ? (opts.topic || null) : SK.topic;
     if (!GM) return;
     const FG = from === 'games', FC = from === 'class', FH = from === 'hub';
-    const back = () => { if (FC && typeof W.classSub === 'function') W.classSub('games'); else if (FH) dopHub(); else if (FG && typeof W.home === 'function') { try { homeTab = 'games'; } catch (e) { /* */ } W.home(); } else W.topicHome(SK.topic); };
-    const backT = FC ? 'למשחק לכל הכיתה' : FH ? 'לכל המשחקים' : FG ? 'למשחקים' : 'לדף הנושא';
+    const back = () => { if (FC && typeof W.classSub === 'function') W.classSub('games'); else if (FH) dopHub(); else if (FG && typeof W.home === 'function') { try { homeTab = 'games'; } catch (e) { /* */ } W.home(); } else if (TOP) W.topicHome(TOP); else if (typeof W.home === 'function') { try { homeTab = 'games'; } catch (e) { /* */ } W.home(); } };
+    const backT = FC ? 'למשחק לכל הכיתה' : FH ? 'לכל המשחקים' : FG || !TOP ? 'למשחקים' : 'לדף הנושא';
     try { if (typeof W.stopRace === 'function') W.stopRace(); } catch (e) { /* */ }
     try { state = null; } catch (e) { /* */ }
     try { lessonView = null; } catch (e) { /* */ }
@@ -56,13 +58,14 @@
     window.scrollTo(0, 0);
     const app = document.getElementById('app');
     const G = { si: 0, ti: 0, stars: 0, total: 0, fixed: 0, stageStars: [], used: new Set(), tower: 0 };
-    app.innerHTML = `${typeof W.crumbs === 'function' ? W.crumbs(SK.topic, GM.title) : ''}
+    app.innerHTML = `${typeof W.crumbs === 'function' && TOP ? W.crumbs(TOP, GM.title) : ''}
       <div class="topbar"><span class="title">${GM.icon} ${GM.title}</span><button class="ghost navhome" id="dgQuit">${typeof W.ic === 'function' ? W.ic('back') : '→'} ${backT}</button></div>
       <div class="dog dog-${skill}" id="dg" style="--gc:${SK.color}">
         <div class="dog-hud"><div class="dog-map" aria-label="השלבים"></div><div class="dog-score"><span class="dog-stars" aria-label="כוכבים">⭐ <b>0</b></span><button type="button" class="dog-still"></button></div></div>
         <div class="dog-scene"><div class="dog-world"></div><div class="dog-play"></div><svg class="dog-ch" viewBox="-40 -70 80 100" aria-hidden="true">${MS.svg}</svg><div class="dog-fx" aria-hidden="true"></div></div>
         <div class="dog-bub" aria-live="polite"></div>
         <div class="dog-act"></div>
+        <div class="dog-tch"></div>
       </div>`;
     const dg = document.getElementById('dg'), q = s => dg.querySelector(s), play = q('.dog-play'), ch = q('.dog-ch');
     document.getElementById('dgQuit').onclick = back;
@@ -81,6 +84,7 @@
     const starBump = () => { const s = q('.dog-stars'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); };
     // משימה הסתיימה: first = בלי טעות ובלי רמז
     function win(first, msg) {
+      tchClear();
       G.total++; if (first) { G.stars++; G.stageStars[G.si] = (G.stageStars[G.si] || 0) + 1; starBump(); } else G.fixed++;
       map(); mood('cheer'); confetti(first ? 22 : 10);
       say(`${first ? '⭐ ' : ''}${msg || 'נכון!'}`);
@@ -90,26 +94,28 @@
       q('#dogNext').focus();
     }
     // יצירת תרגיל חדש לשלב (בלי חזרות)
-    function gen(s) { for (let t = 0; t < 40; t++) { const P = DOP.make(skill, s.lv, s.fam); const k = JSON.stringify([P.a, P.b, P.c, P.n, P.d]); if (!G.used.has(k)) { G.used.add(k); return P; } } return DOP.make(skill, s.lv, s.fam); }
+    function gen(s) { if (WH) { for (let t = 0; t < 40; t++) { const P = DOP.makeW(WH, 0, s.wi); const k = JSON.stringify([P.a, P.b, P.c]); if (!G.used.has(k)) { G.used.add(k); return P; } } return DOP.makeW(WH, 0, s.wi); } for (let t = 0; t < 40; t++) { const P = DOP.make(skill, s.lv, s.fam); const k = JSON.stringify([P.a, P.b, P.c, P.n, P.d]); if (!G.used.has(k)) { G.used.add(k); return P; } } return DOP.make(skill, s.lv, s.fam); }
     function world() { q('.dog-world').innerHTML = WORLD[skill](G); }
     // ---------- מסכים ----------
     function intro() {
+      tchClear();
       G.si = 0; G.ti = 0; map(); world(); play.innerHTML = ''; mood('wave');
       say(`<b>שלום! אני ${MS.name}.</b> ${GM.goal}`);
       act(`<div class="dog-how">${GM.stages.map((s, i) => `<div><b>${s.icon} שלב ${i + 1}</b><span>${s.name}</span></div>`).join('')}</div>
         <p class="dog-note">${GM.stages.length} שלבים, ${TASKS} משימות בכל שלב, בלי שעון. טעות? מקבלים רמז ומנסים שוב – ואפשר גם לפתור יחד.</p>
         <div class="dog-btns"><button type="button" class="dog-go" id="dogStart">▶ מתחילים!</button></div>`);
       q('#dogStart').onclick = () => startStage(0);
-      tr('עשרוניים: משחק', `${GM.title} · כניסה`);
+      tr(WH ? 'חיבור במאונך: משחק' : 'עשרוניים: משחק', `${GM.title} · ${WH ? 'כיתה ' + String(WH).replace('3b', '3').replace(/^(\d)$/, '$1') + ' · ' : ''}כניסה`);
     }
     function startStage(i) {
       G.si = i; G.ti = 0; map();
       const s = GM.stages[i];
       play.innerHTML = `<div class="dog-banner"><span>${s.icon}</span><b>שלב ${i + 1}: ${s.name}</b></div>`;
-      say(STAGE_SAY[skill][i] || ''); act('');
+      say(WH ? WSAY[i] || '' : STAGE_SAY[skill][i] || ''); act('');
       setTimeout(task, U.still() ? 50 : 1300);
     }
     function stageEnd() {
+      tchClear();
       const s = GM.stages[G.si], k = G.stageStars[G.si] || 0;
       confetti(40); mood('cheer'); map();
       play.innerHTML = `<div class="dog-banner end"><span>${s.icon}</span><b>סיימתם את שלב ${G.si + 1}!</b><em>${'⭐'.repeat(k)}${'☆'.repeat(TASKS - k)}</em></div>`;
@@ -118,16 +124,30 @@
       else final();
     }
     function final() {
+      tchClear();
       G.si = GM.stages.length; map(); mood('cheer'); confetti(60);
       play.innerHTML = `<div class="dog-banner end big"><span>🏆</span><b>כל הכבוד! סיימתם את ${GM.title}</b><em>⭐ ${G.stars} מתוך ${GM.stages.length * TASKS}</em></div>`;
       say(G.stars >= GM.stages.length * TASKS - 2 ? 'אלופים! כמעט הכול בניסיון הראשון.' : `סיימתם את כל השלבים! ${G.fixed ? `${G.fixed} משימות פתרתם אחרי רמז – ככה לומדים.` : ''}`);
-      act(`<div class="dog-btns"><button type="button" class="dog-go" id="dogAgain">↺ משחק חדש</button><button type="button" class="secondary" id="dogLes">📖 לשיעור</button><button type="button" class="secondary" id="dogBack">${backT}</button></div>`);
+      act(`<div class="dog-btns"><button type="button" class="dog-go" id="dogAgain">↺ משחק חדש</button>${TOP && !WH ? '<button type="button" class="secondary" id="dogLes">📖 לשיעור</button>' : ''}<button type="button" class="secondary" id="dogBack">${backT}</button></div>`);
       q('#dogAgain').onclick = () => { G.stars = 0; G.fixed = 0; G.total = 0; G.stageStars = []; G.used.clear(); G.tower = 0; intro(); };
-      q('#dogLes').onclick = () => { if (typeof W.startLesson === 'function') { try { topicBack = SK.topic; } catch (e) { /* */ } W.startLesson(SK.topic); } };
+      if (q('#dogLes')) q('#dogLes').onclick = () => { if (typeof W.startLesson === 'function') { try { topicBack = SK.topic; } catch (e) { /* */ } W.startLesson(SK.topic); } };
       q('#dogBack').onclick = back;
-      tr('עשרוניים: משחק', `${GM.title} · סיום · ⭐${G.stars}/${GM.stages.length * TASKS}`);
+      tr(WH ? 'חיבור במאונך: משחק' : 'עשרוניים: משחק', `${GM.title} · סיום · ⭐${G.stars}/${GM.stages.length * TASKS}`);
     }
-    function task() { map(); mood(''); const s = GM.stages[G.si], P = gen(s); dg.dopP = P; PLAY[skill](P, s, T); } // dopP – לבדיקות האוטומטיות
+    // מורה: הצגת הפתרון ודילוג בלי לפתור (לא נספר בכוכבים ולא בונה את המגדל)
+    const isT = () => { try { return typeof teacherOn === 'function' && !!teacherOn(); } catch (e) { return false; } };
+    const tchClear = () => { q('.dog-tch').innerHTML = ''; };
+    function tchBar(P) {
+      if (!isT()) return;
+      q('.dog-tch').innerHTML = `<span class="dog-tch-l">👩‍🏫 למורה:</span><button type="button" class="secondary" id="dogTSol">👁️ הצגת הפתרון</button><button type="button" class="secondary" id="dogTSkip">⏭ דילוג למשימה הבאה</button><button type="button" class="secondary" id="dogTStage">⏭⏭ דילוג לשלב הבא</button>`;
+      q('#dogTSol').onclick = () => {
+        const ans = P.ans != null ? P.ans : P.x, steps = (P.way || []).map(w => w.say || (w.e && M(U.disp(w.e)))).filter(Boolean);
+        say(`<b>הפתרון:</b> ${ans != null ? M(U.disp(ans)) : ''}${steps.length ? `<br>${steps.join('<br>')}` : ''}`);
+      };
+      q('#dogTSkip').onclick = () => { G.ti++; tchClear(); if (G.ti < TASKS) task(); else stageEnd(); };
+      q('#dogTStage').onclick = () => { tchClear(); if (G.si + 1 < GM.stages.length) startStage(G.si + 1); else final(); };
+    }
+    function task() { map(); mood(''); const s = GM.stages[G.si], P = gen(s); dg.dopP = P; PLAY[skill](P, s, T); tchBar(P); } // dopP – לבדיקות האוטומטיות
     const T = { say, act, play, q, dg, win, mood, confetti, G, still: U.still, wait: U.wait };
     intro();
   };
@@ -141,6 +161,11 @@
     mul: G => `<svg viewBox="0 0 400 120" preserveAspectRatio="none" class="dog-bg"><rect width="400" height="120" fill="#e6f7d9"/><rect y="96" width="400" height="24" fill="#a3773f"/>${Array.from({ length: Math.min(G.tower, 15) }, (_, i) => `<g transform="translate(${18 + i * 25},92)"><path d="M0 0 V-12" stroke="#2f8f55" stroke-width="2"/><circle cy="-14" r="4" fill="${['#ff5d8f', '#ffd84d', '#ff9a4d'][i % 3]}"/></g>`).join('')}</svg>`,
     conv: G => `<svg viewBox="0 0 400 120" preserveAspectRatio="none" class="dog-bg"><rect width="400" height="120" fill="#e3f7f8"/><rect x="300" y="30" width="80" height="70" rx="8" fill="#7fd6dd" stroke="#0b3d42" stroke-width="2"/><circle cx="340" cy="65" r="14" fill="#fff" stroke="#0b3d42" stroke-width="2" class="dog-gear"/>${Array.from({ length: Math.min(G.tower, 15) }, (_, i) => `<rect x="${12 + i * 19}" y="100" width="15" height="10" rx="2" fill="#00838f" opacity=".7"/>`).join('')}</svg>`
   };
+  const WSAY = ['מחברים מימין לשמאל: יחידות, עשרות, מאות… כשהסכום בעמודה הוא 10 או יותר – כותבים את האחדות ומעבירים 1.', 'עכשיו יש העברה! כתבו את האחדות של הסכום, והמנוף יעלה 1 לעמודה הבאה.', 'המספרים לא באותו אורך. <b>יחידות מתחת ליחידות</b> – יישרו קודם, ואז מחברים.', 'שלושה מחוברים – אותו כלל, עוד שורה בעמודה. ההעברה יכולה להיות גדולה מ-1.', 'סיפור! קודם מבינים מה מחברים, כותבים במאונך ומחברים.'];
+  function wholeGM(key) {
+    const g = GAMES.addV;
+    return Object.assign({}, g, { goal: 'לבנות מגדל: כל תרגיל נכון = קומה חדשה. מיישרים ומחברים עמודה אחרי עמודה, וכשיש 10 או יותר – מעבירים הלאה.', stages: DOP.WSTAGES[key].map((st, i) => ST(st.name, st.icon, 1, 'whole', { wi: i })) });
+  }
   const STAGE_SAY = {
     addV: ['מחברים מספרים עם אותו מספר ספרות אחרי הנקודה. זכרו: מימין לשמאל, ו-10 עוברים הלאה.', 'עכשיו למספרים יש <b>מספר שונה</b> של ספרות אחרי הנקודה. קודם מיישרים – ואז משלימים אפס.', 'מספר שלם? הנקודה שלו מסתתרת אחרי האחדות: 7 = 7.00.', 'שלושה מחוברים – אותו כלל, עוד שורה.', 'עד האלפיות! ההעברה יכולה לעבור כמה עמודות.'],
     subV: ['מחסרים מימין לשמאל. אין מספיק בעמודה? מכים בגביש משמאל – הוא נשבר ל-10.', 'בעמודה העליונה חסרה ספרה – משלימים 0 ואז פורטים.', 'מחסרים משלם: 14 = 14.00.', 'פריטה מעבר לאפסים: 0 לא יכול לתת – ממשיכים שמאלה, וכל 0 בדרך הופך ל-9.', 'המערה העמוקה: מספרים שלמים פחות אלפיות.'],
@@ -156,25 +181,26 @@
   function playV(P, s, T, op) {
     const nums = [P.a, P.b, P.c].filter(x => x != null), sym = op === '+' ? '+' : '−';
     let miss = 0, colMiss = 0, helped = false, est = false;
-    T.play.innerHTML = `<div class="dog-q">${M(nums.join(` ${sym} `))}</div><div class="dog-boardw ${op === '+' ? 'crane' : 'mine'}"><div class="dog-hookv" aria-hidden="true"></div><div class="dog-board"></div></div>`;
+    const bo = P.whole ? { whole: true, misalign: P.misalign } : {};
+    T.play.innerHTML = `${P.text ? `<p class="dog-word">${P.text}</p>` : ''}<div class="dog-q">${M(nums.join(` ${sym} `))}</div><div class="dog-boardw ${op === '+' ? 'crane' : 'mine'}${P.whole ? ' sq' : ''}"><div class="dog-hookv" aria-hidden="true"></div><div class="dog-board"></div></div>`;
     const askEst = () => { // אומדן לפני הפתרון (במשימה הראשונה בכל שלב)
-      U.board(T.q('.dog-board'), nums, op, { mode: 'demo' }); // התרגיל כפי שנכתב – עוד לא מיושר
-      const v = P.est.v, opts = DOP.shuf([v, DOP.str(DOP.add(DOP.parse(v), DOP.parse('10'))), op === '+' ? DOP.str(DOP.parse(String(Math.max(1, Math.round(DOP.num(v) / 10))))) : DOP.str(DOP.add(DOP.parse(v), DOP.parse('5')))]).filter((x, i, a) => a.indexOf(x) === i);
+      U.board(T.q('.dog-board'), nums, op, Object.assign({ mode: 'demo' }, bo)); // התרגיל כפי שנכתב – עוד לא מיושר
+      const v = P.est.v, unit = P.whole ? Math.max(10, 10 ** (String(v).length - 2)) : 10, opts = DOP.shuf([v, DOP.str(DOP.add(DOP.parse(v), DOP.parse(String(unit)))), op === '+' ? DOP.str(DOP.parse(String(Math.max(1, Math.round(DOP.num(v) / 10))))) : DOP.str(DOP.add(DOP.parse(v), DOP.parse('5')))]).filter((x, i, a) => a.indexOf(x) === i);
       T.say(`לפני שמתחילים – <b>אומדן</b>: בערך כמה ${op === '+' ? 'הסכום' : 'ההפרש'}?`);
       T.act(`<div class="dog-opts">${opts.map(o => `<button type="button" class="dog-opt" data-o="${o}">בערך ${M(o)}</button>`).join('')}</div>`);
       T.q('.dog-opts').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; if (b.dataset.o === v) { est = true; b.classList.add('ok'); T.say(`נכון: ${M(`${U.disp(P.est.t)} = ${v}`)}. נזכור את זה לבדיקה בסוף.`); setTimeout(solve, U.still() ? 50 : 900); } else { b.classList.add('bad'); b.disabled = true; miss++; T.say(`מעגלים כל מספר לשלם הקרוב: ${M(U.disp(P.est.t))}.`); } };
     };
     const solve = () => {
       const hook = T.q('.dog-hookv');
-      const B = U.board(T.q('.dog-board'), nums, op, { mode: 'solve',
-        onPhase: ph => { colMiss = 0; T.say(ph === 'align' ? (op === '+' ? 'המנוף הביא את המספרים – אבל <b>הנקודות לא אחת מתחת לשנייה</b>. לחצו על השורה שצריך להזיז.' : 'הנקודות לא מיושרות! לחצו על השורה שצריך להזיז.') : ph === 'pad' ? 'יש משבצת ריקה – לחצו עליה כדי להשלים <b>0</b>.' : ph === 'calc' ? `מתחילים מימין: ה${B.names[B.state().k]}.` : ''); },
+      const B = U.board(T.q('.dog-board'), nums, op, Object.assign({ mode: 'solve' }, bo, {
+        onPhase: ph => { colMiss = 0; T.say(ph === 'align' ? (P.whole ? 'המנוף הביא את המספרים – אבל <b>היחידות לא אחת מתחת לשנייה</b>. לחצו על השורה שצריך להזיז.' : op === '+' ? 'המנוף הביא את המספרים – אבל <b>הנקודות לא אחת מתחת לשנייה</b>. לחצו על השורה שצריך להזיז.' : 'הנקודות לא מיושרות! לחצו על השורה שצריך להזיז.') : ph === 'pad' ? 'יש משבצת ריקה – לחצו עליה כדי להשלים <b>0</b>.' : ph === 'calc' ? `מתחילים מימין: ה${B.names[B.state().k]}.` : ''); },
         onMove: (t, k) => { colMiss = 0; T.mood('hop'); if (hook) { hook.classList.remove('go'); void hook.offsetWidth; hook.classList.add('go'); }
           if (t === 'borrow') { T.mood('strike'); shards(T.q('.dog-board'), k); T.say('💥 פרטנו! עכשיו יש מספיק בעמודה.'); }
           else if (t === 'col' && B.state().phase === 'calc') { const c = B.state().carry[k]; T.say(c ? `✔ ו-1 עולה בווי המנוף ל${B.names[k - 1]}.` : `✔ עכשיו ה${B.names[B.state().k]}.`); } },
         onWrong: (w, d) => { miss++; colMiss++; T.mood('oops'); vibrate();
           if (colMiss >= 3 && w !== 'alignFirst' && w !== 'padFirst') { helped = true; T.say(`🤝 פותרים יחד: ${U.HINT(B, P.skill)}`); B.help(); colMiss = 0; return; }
           T.say(colMiss >= 2 ? `💡 ${U.HINT(B, P.skill)}` : U.WRONG(w, d, B, P.skill)); },
-        onDone: () => T.win(!miss && !helped, `${M(`${nums.join(` ${sym} `)} = ${P.ans}`)}${est ? ` – קרוב לאומדן ${M(P.est.v)} ✔` : ''}`) });
+        onDone: () => T.win(!miss && !helped, `${M(`${nums.join(` ${sym} `)} = ${P.ans}`)}${est ? ` – קרוב לאומדן ${M(P.est.v)} ✔` : ''}`) }));
       T.act(`${U.pad10()}<div class="dog-btns"><button type="button" class="secondary" id="dogHint">💡 רמז</button><button type="button" class="secondary" id="dogTog">🤝 פותרים יחד צעד אחד</button></div>`);
       T.q('.dpad').onclick = e => { const b = e.target.closest('[data-d]'); if (b) B.enter(b.dataset.d); };
       T.q('#dogHint').onclick = () => { miss++; T.say(`💡 ${U.HINT(B, P.skill)}`); };
@@ -183,6 +209,79 @@
     };
     if (T.G.ti === 0) askEst(); else solve();
   }
+  // ======================================================================
+  // כלי המחשה למורות – חיבור במאונך במספרים שלמים (כיתות ב'–ה'): מקלידים מחוברים, מציגים צעד אחרי צעד על דף משבצות
+  // ======================================================================
+  root.lvToolOpen = function lvToolOpen(key) {
+    try { state = null; } catch (e) { /* */ }
+    try { lessonView = null; } catch (e) { /* */ }
+    if (typeof W.stopSpeak === 'function') W.stopSpeak();
+    if (typeof W.navPush === 'function') W.navPush('lvtool');
+    window.scrollTo(0, 0);
+    const app = document.getElementById('app'), E = U.esc || (x => x);
+    app.innerHTML = `<div class="topbar"><span class="title">🏗️ חיבור וחיסור במאונך – כלי המחשה</span><button class="ghost navhome" id="lvBack">${typeof W.ic === 'function' ? W.ic('back') : '→'} חזרה</button></div>
+      <div class="lvt" id="lvt">
+        <div class="lvt-op" role="radiogroup" aria-label="פעולה"><label><input type="radio" name="lvop" value="+" checked> ➕ חיבור (מנוף הספרות)</label><label><input type="radio" name="lvop" value="-"> ➖ חיסור (מכרה הפריטה)</label></div>
+        <div class="lvt-in"><label id="lvLA">מחובר ראשון <input id="lvA" inputmode="numeric" maxlength="8" autocomplete="off" value=""></label><span class="lvt-pl" id="lvS1">+</span><label id="lvLB">מחובר שני <input id="lvB" inputmode="numeric" maxlength="8" autocomplete="off"></label><span class="lvt-pl" id="lvS2">+</span><label id="lvLC">שלישי (לא חובה) <input id="lvC" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+          <button type="button" class="dog-go" id="lvShow">הצגה</button><button type="button" class="secondary" id="lvRnd">🎲 תרגיל לדוגמה</button></div>
+        <label class="lvt-mis"><input type="checkbox" id="lvMis" checked> המספר הקצר כתוב בצד הלא נכון (מיישרים בהדגמה)</label>
+        <div class="lvt-err" id="lvErr" role="alert"></div>
+        <div class="lvt-ctl" hidden><button type="button" class="secondary" id="lvPrev">→ הקודם</button><button type="button" class="dog-go" id="lvNext">הבא ←</button><button type="button" class="secondary" id="lvAll">הצגת הכול</button><button type="button" class="secondary" id="lvRst">↺ מההתחלה</button><button type="button" class="secondary" id="lvSolve">✏️ הכיתה פותרת</button><span class="lvt-z"><button type="button" class="secondary" id="lvZm" aria-label="הקטנה">−</button><button type="button" class="secondary" id="lvZp" aria-label="הגדלה">+</button></span></div>
+        <div class="lvt-say" id="lvSay" aria-live="polite"></div>
+        <div class="dog-boardw sq"><div class="lvt-b" id="lvB1"></div></div>
+        <div class="lvt-pad" id="lvPad"></div>
+      </div>`;
+    const $ = id => document.getElementById(id), spec = DOP.WSTAGES[key] || DOP.WSTAGES[3];
+    let nums = [], B = null, A = [], idx = 0, z = 1, busy = false, mode = 'demo', op = '+';
+    const syncOp = () => { op = document.querySelector('input[name=lvop]:checked').value; $('lvLA').firstChild.textContent = op === '+' ? 'מחובר ראשון ' : 'מחוסר (למעלה) '; $('lvLB').firstChild.textContent = op === '+' ? 'מחובר שני ' : 'מחסר (למטה) '; $('lvS1').textContent = op === '+' ? '+' : '−'; $('lvS2').hidden = $('lvLC').hidden = op === '-'; };
+    document.querySelectorAll('input[name=lvop]').forEach(r => { r.onchange = () => { syncOp(); nums = []; $('lvt').querySelector('.lvt-ctl').hidden = true; $('lvB1').innerHTML = ''; $('lvPad').innerHTML = ''; say(''); err(''); }; });
+    $('lvBack').onclick = () => { if (typeof W.home === 'function') W.home(); };
+    const say = h => { $('lvSay').innerHTML = h; };
+    const err = h => { $('lvErr').textContent = h; };
+    const bo = () => ({ whole: true, misalign: $('lvMis').checked && nums.some(x => x.length !== nums[0].length) });
+    function build(n, still) { // n צעדים כבר בוצעו
+      mode = 'demo'; $('lvPad').innerHTML = '';
+      B = U.board($('lvB1'), nums, op, Object.assign({ mode: 'demo' }, bo()));
+      A = B.script();
+      return (async () => { for (let i = 0; i < n; i++) await B.apply(A[i], false); idx = n; ctl(); void still; })();
+    }
+    function ctl() { $('lvPrev').disabled = idx <= 0 || mode !== 'demo'; $('lvNext').disabled = idx >= A.length || mode !== 'demo'; $('lvAll').disabled = idx >= A.length || mode !== 'demo'; }
+    const sym = () => (op === '+' ? '+' : '−');
+    const sayAt = i => say(i <= 0 ? `${op === '+' ? 'נחבר' : 'נחסר'}: ${M(nums.join(` ${sym()} `))}. ${bo().misalign ? 'קודם מיישרים – ' : ''}מתחילים מעמודת האחדות ומתקדמים שמאלה.${op === '-' ? ' כשהספרה שלמעלה קטנה – פורטים.' : ''}` : A[i - 1].say);
+    async function show() {
+      const v = ['lvA', 'lvB', 'lvC'].map(i => $(i).value.replace(/[^\d]/g, '')).filter(x => x !== '');
+      if (op === '-') v.length = Math.min(v.length, 2);
+      if (v.length < 2) { err('כתבו לפחות שני מספרים.'); return; }
+      if (op === '-' && Number(v[0]) < Number(v[1])) { err('במאונך מחסרים את הקטן מהגדול – המחוסר (למעלה) צריך להיות גדול מהמחסר.'); return; }
+      if (v.some(x => x.length > 7) || (op === '+' && v.reduce((a, x) => a + Number(x), 0) > 99999999)) { err('המספרים גדולים מדי – עד 7 ספרות.'); return; }
+      err(''); nums = v.map(x => String(Number(x)));
+      $('lvt').querySelector('.lvt-ctl').hidden = false; await build(0); sayAt(0);
+    }
+    $('lvShow').onclick = show;
+    ['lvA', 'lvB', 'lvC'].forEach(i => { $(i).onkeydown = e => { if (e.key === 'Enter') show(); }; });
+    $('lvRnd').onclick = () => { const P = op === '-' ? DOP.subW(key) : DOP.makeW(key, 0, DOP.R(0, spec.length - 2)); $('lvA').value = P.a; $('lvB').value = P.b; $('lvC').value = P.c || ''; show(); };
+    $('lvMis').onchange = () => { if (nums.length) { build(0).then(() => sayAt(0)); } };
+    $('lvNext').onclick = async () => { if (busy || idx >= A.length) return; busy = true; await B.apply(A[idx], true); idx++; sayAt(idx); busy = false; ctl(); };
+    $('lvPrev').onclick = async () => { if (busy || idx <= 0) return; busy = true; await build(idx - 1); sayAt(idx); busy = false; };
+    $('lvAll').onclick = async () => { if (busy) return; busy = true; await build(A.length); sayAt(idx); busy = false; };
+    $('lvRst').onclick = async () => { if (busy) return; busy = true; await build(0); sayAt(0); busy = false; };
+    const zoom = d => { z = Math.max(0.8, Math.min(2.2, Math.round((z + d) * 10) / 10)); $('lvB1').style.zoom = z; };
+    $('lvZp').onclick = () => zoom(0.2); $('lvZm').onclick = () => zoom(-0.2);
+    $('lvSolve').onclick = () => {
+      mode = 'solve'; ctl(); let miss = 0;
+      B = U.board($('lvB1'), nums, op, Object.assign({ mode: 'solve',
+        onPhase: ph => say(ph === 'align' ? 'המספרים לא ישרים. לחצו על השורה שצריך להזיז – יחידות מתחת ליחידות.' : `מתחילים מימין: ה${B.names[B.state().k]}.`),
+        onMove: (t, k) => { if (t === 'col' && B.state().phase === 'calc') say(`✔ עכשיו ה${B.names[B.state().k]}.`); void k; },
+        onWrong: (w, d) => { miss++; say(U.WRONG(w, d, B, op === '+' ? 'addV' : 'subV')); },
+        onDone: () => say(`🎉 ${M(`${nums.join(` ${sym()} `)} = ${DOP.str(nums.map(DOP.parse).reduce(op === '+' ? DOP.add : DOP.sub))}`)}${miss ? '' : ' – בלי טעות!'}`) }, bo()));
+      $('lvPad').innerHTML = `${U.pad10()}<div class="dog-btns"><button type="button" class="secondary" id="lvHint">💡 רמז</button><button type="button" class="secondary" id="lvHelp">🤝 צעד אחד יחד</button></div>`;
+      $('lvPad').querySelector('.dpad').onclick = e => { const b = e.target.closest('[data-d]'); if (b) B.enter(b.dataset.d); };
+      $('lvHint').onclick = () => say(`💡 ${U.HINT(B, op === '+' ? 'addV' : 'subV')}`); $('lvHelp').onclick = () => B.help();
+    };
+    document.getElementById('lvt').onkeydown = e => { if (mode === 'solve' && /^\d$/.test(e.key) && !/INPUT/.test(e.target.tagName)) B.enter(e.key); };
+    syncOp();
+    tr('חיבור במאונך: כלי המחשה', 'כניסה');
+  };
   // רסיסים: הגביש שמשמאל נשבר ל-10 ועובר ימינה
   function shards(boardEl, k) {
     if (U.still()) return;
@@ -287,6 +386,11 @@
       if (skill === 'addH') { L.set(other, p[2], 'ch'); await L.jump(other, mid, '+' + p[0], 'j1'); await L.jump(mid, mid - corr, '−' + p[4], 'j3', true); L.set(mid - corr, fm(mid - corr), 'ch'); }
       else { await L.jump(at, DOP.num(P.a) - other, '−' + p[2], 'j1', true); await L.jump(DOP.num(P.a) - other, DOP.num(P.a) - other + corr, '+' + p[4], 'j3'); L.set(DOP.num(P.ans), P.ans, 'ch'); }
       return;
+    }
+    if (P.fam === 'wholeMinus' && skill === 'subH') { // 3 − 0.4: קודם קופצים אחורה 1 (לתחנה שלפני), ואז מחזירים את מה שהורדנו יותר מדי
+      const A0 = DOP.num(P.a), b0 = DOP.num(P.b), back = fm(1 - b0), mid = A0 - 1, end = mid + (1 - b0);
+      L.set(A0, P.a, 'ch'); await L.jump(A0, mid, '−1', 'j1', true); L.set(mid, fm(mid), 'ch');
+      await L.jump(mid, end, '+' + back, 'j2'); L.set(DOP.num(P.ans), P.ans, 'ch'); return;
     }
     const e0 = w[0].e.split(' '); // a ± x ± y
     if (P.strat === 'split') { const sg = skill === 'addH' ? 1 : -1, wi = DOP.num(e0[2]), fr = sg * DOP.num(e0[6] || '0'); const t1 = at + sg * wi; await L.jump(at, t1, (sg > 0 ? '+' : '−') + e0[2], 'j1', sg < 0); L.set(t1, fm(t1), 'ch'); const t2 = t1 + fr; await L.jump(t1, t2, (sg > 0 ? '+' : '−') + e0[6], 'j2', sg < 0); L.set(t2, fm(t2), 'ch'); return; }

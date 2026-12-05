@@ -20,6 +20,7 @@ const RUNS = [
   ['צפיפות – משחק "בונים דרך בין המספרים" (בודק בלתי תלוי)', 'tests/suites/dense-bridge.test.js', [quick ? '--n=300' : '--n=2000']],
   ['פעולות בעשרוניים – מנוע (בודק בלתי תלוי)', 'tests/suites/decops.test.js', [quick ? '--n=60' : '--n=300']],
   ['פעולות בעשרוניים – ממשק, משחקים עד הסוף, הדפסה', 'tests/suites/decops-ui.test.js', quick ? ['--quick'] : []],
+  ['מנוף הספרות – מספרים שלמים בכיתות ב׳–ה׳', 'tests/suites/lever-grades.test.js', quick ? ['--quick'] : []],
   ['מסלולי כניסה, קישורים ישנים וחותמת גרסה', 'tests/suites/routes.test.js', []],
   ['גופים – מנוע תלת-ממד', 'geo6/tests/qa-engine.js', [], /FAILURES/],
   ['גופים – מחוללים', 'geo6/tests/qa-gen.js', [quick ? '60' : '300']],

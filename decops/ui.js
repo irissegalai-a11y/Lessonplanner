@@ -23,7 +23,7 @@
   // ======================================================================
   function board(el, nums, op, o = {}) {
     const L = DOP.vlay(nums, op), W = L.W, I = L.I, B = {};
-    const shift0 = nums.map(s => L.P - DOP.dp(s)); // יישור "כמו במספרים שלמים" – כל שורה זזה ימינה לפי הספרות החסרות
+    const mxLen = Math.max(...nums.map(x => String(x).length)), shift0 = o.whole ? nums.map(x => (o.misalign ? mxLen - String(x).length : 0)) : nums.map(s => L.P - DOP.dp(s)); // יישור "כמו במספרים שלמים" – כל שורה זזה ימינה לפי הספרות החסרות
     let S;
     const fresh = () => ({ shift: o.aligned ? nums.map(() => 0) : shift0.slice(), pad: nums.map(() => !!o.padded), top: L.rows[0].digits.map(d => (d === '' ? null : Number(d))),
       chg: Array(W).fill(null), ten: Array(W).fill(false), carry: Array(W).fill(0), res: Array(W).fill(null), k: W - 1, pt: false, phase: 'align', done: false });
@@ -36,6 +36,8 @@
       const cell = (r, k) => {
         const rw = L.rows[r], d = rw.digits[k], isPad = rw.pad[k];
         if (d === '') return '<span class="c e"></span>';
+        // עמודה שכבר נפרטה (גם אפס שהושלם) מציגה את הספרה המחוקה והערך החדש – למשל 0 ← 10
+        if (r === 0 && op === '-' && S.chg[k] != null && (!isPad || S.pad[r])) return `<span class="c chg" data-top="${k}"><s>${d}</s><b>${S.ten[k] ? '<i>1</i>' : ''}${S.ten[k] ? S.top[k] - 10 : S.top[k]}</b></span>`;
         if (isPad) return `<span class="c pad${S.pad[r] ? ' on' : ''}" data-pad="${r}" data-k="${k}">${S.pad[r] ? '0' : ''}</span>`;
         if (r === 0 && op === '-' && S.chg[k] != null) return `<span class="c chg" data-top="${k}"><s>${d}</s><b>${S.ten[k] ? '<i>1</i>' : ''}${S.ten[k] ? S.top[k] - 10 : S.top[k]}</b></span>`;
         return `<span class="c" ${r === 0 && op === '-' ? `data-top="${k}"` : ''}>${d}</span>`;
@@ -120,6 +122,10 @@
         k = nextK(k - 1);
       }
       A.push({ t: 'point', say: `מורידים את הנקודה למטה – <b>מתחת לנקודות</b>: ${M(DOP.S(nums[0], nums[1], op === '+' ? '+' : '-') && (nums.length > 2 ? nums.reduce((x, y) => DOP.S(x, y, '+')) : DOP.S(nums[0], nums[1], op)))}.` });
+      if (o.whole) A.forEach(a => {
+        if (a.t === 'point') a.say = `<b>התשובה:</b> ${M(`${nums.join(' + ')} = ${L.res}`)}`;
+        if (a.t === 'shift') a.say = `<b>יחידות מתחת ליחידות.</b> ${M(nums[a.r])} כתוב בצד הלא נכון – מזיזים אותו כך שהספרה האחרונה שלו תעמוד מתחת ליחידות.`;
+      });
       return A;
     }
     async function apply(a, anim) {
@@ -176,6 +182,7 @@
     B.reset = () => { S = fresh(); if (o.mode === 'solve') startSolve(); else paint(); };
     B.script = script; B.apply = apply; B.enter = enter; B.help = help; B.L = L; B.state = () => S; B.info = () => (S.phase === 'calc' ? colInfo(S.k) : null);
     B.names = DOP.colNames(L);
+    B.whole = !!o.whole;
     B.reset();
     return B;
   }
@@ -490,7 +497,7 @@
   // הודעות טעות ורמזים לפתרון במאונך – משותף לשיעור ולמשחקים
   function WRONG(w, d, B, skill) {
     const nm = B ? B.names : [];
-    if (w === 'alignFirst') return 'קודם מיישרים: <b>נקודה מתחת לנקודה</b> – לחצו על המספר שזז.';
+    if (w === 'alignFirst') return B && B.whole ? 'קודם מיישרים: <b>יחידות מתחת ליחידות, עשרות מתחת לעשרות</b> – לחצו על המספר שזז.' : 'קודם מיישרים: <b>נקודה מתחת לנקודה</b> – לחצו על המספר שזז.';
     if (w === 'padFirst') return 'קודם משלימים <b>אפס</b> במשבצת הריקה – כדי שלא נשכח עמודה.';
     if (w === 'needBorrow') return `אי אפשר להוריד ${d.bot} מ-${d.top}. <b>פורטים:</b> לחצו על הספרה שמשמאל (למעלה).`;
     if (w === 'noBorrow') return `כאן לא צריך לפרוט: ${d && B ? B.info().top + ' ≥ ' + B.info().bot : ''}. פשוט מחסרים.`;
@@ -505,6 +512,7 @@
   }
   function HINT(B, skill) {
     const S = B.state();
+    if (S.phase === 'align' && B.whole) return 'המספר הקצר כתוב בצד הלא נכון. הספרה האחרונה שלו צריכה לעמוד <b>מתחת ליחידות</b> של המספר שמעליו. לחצו עליו – והוא יזוז.';
     if (S.phase === 'align') return 'המספר עם פחות ספרות אחרי הנקודה "ברח" ימינה. לחצו עליו – והוא יזוז כך שהנקודות יעמדו בעמודה אחת.';
     if (S.phase === 'pad') return 'במשבצת הריקה אין ספרה – כותבים 0. זה לא משנה את הערך (2.3 = 2.30).';
     const ci = B.info(); if (!ci) return '';
