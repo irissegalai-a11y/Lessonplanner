@@ -583,19 +583,46 @@
     while (G.mkt.length < size && G.pool.length) G.mkt.push(G.pool.shift());
     if (G.chain.length < G.D.tiles.length && !G.mkt.some(i => doFits(doTile(i)))) { const k = G.pool.findIndex(i => doFits(doTile(i))); if (k >= 0) { const j = G.mkt.findIndex(i => i < 100); const out = G.mkt.splice(j < 0 ? 0 : j, 1)[0]; G.mkt.push(G.pool.splice(k, 1)[0]); G.pool.push(out); } }
   }
-  const tileHTML = (t, cls = '') => `<span class="do-t ${cls}"><span class="do-h">${t.a}</span><span class="do-h">${t.b}</span></span>`;
+  const tileHTML = (t, cls = '', ha = '', hb = '') => `<span class="do-t ${cls}"><span class="do-h ${ha}">${t.a}</span><span class="do-h ${hb}">${t.b}</span></span>`;
+  // השרשרת (איריס 5.12: "לא ברור הרצף"): אריחים ממוספרים לפי סדר הקריאה, "=" צמוד לאריח שאחריו (לא נשאר לבד בסוף שורה),
+  // שני הקצוות הפתוחים צבועים (כתום = קצה ההתחלה, כחול = קצה הסוף) ומוצגים גם בגדול מעל השרשרת, והאריח האחרון שחובר מודגש.
+  function doChainHTML(G, done) {
+    const n = G.chain.length;
+    return G.chain.map((i, k) => {
+      const t = doTile(i), cls = i === G.newI ? 'do-new' : '';
+      const ha = !done && k === 0 ? 'do-end-a' : '', hb = !done && k === n - 1 ? 'do-end-b' : '';
+      const tile = `<span class="do-slot"><span class="do-n">${k + 1}</span>${tileHTML(t, cls, ha, hb)}</span>`;
+      return k === 0 ? `<span class="do-link">${tile}</span>` : `<span class="do-link"><span class="do-join" aria-label="שווה">=</span>${tile}</span>`;
+    }).join('');
+  }
+  // שבירת שורה: "=" לא פותח שורה חדשה – במקומו חץ בסוף השורה הקודמת ("ממשיכים בשורה הבאה")
+  function doWrapMark() {
+    const L = [...document.querySelectorAll('.do-chain > .do-link')];
+    L.forEach(x => x.classList.remove('do-wrap', 'do-rowend'));
+    L.forEach((x, k) => { if (k && x.offsetTop > L[k - 1].offsetTop + 8) { x.classList.add('do-wrap'); L[k - 1].classList.add('do-rowend'); } });
+  }
+  let doWrapOn = false;
+  function doEndsHTML(G) {
+    const a = doTile(G.chain[0]).a, b = doTile(G.chain[G.chain.length - 1]).b;
+    return `<div class="do-ends">
+      <div class="do-end do-ea"><span class="do-el">🟧 הקצה הכתום (אריח 1)</span><span class="do-ev">${a}</span><span class="do-eh">צריך אריח שבצד <b>השמאלי</b> שלו – ערך ששווה לזה</span></div>
+      <div class="do-end do-eb"><span class="do-el">🟦 הקצה הכחול (אריח ${G.chain.length})</span><span class="do-ev">${b}</span><span class="do-eh">צריך אריח שבצד <b>הימני</b> שלו – ערך ששווה לזה</span></div>
+    </div>`;
+  }
   RENDER.do = function doDraw() {
     navPush('cls');
     const G = cg, team = cg.teams[cg.turn], done = G.chain.length >= G.D.tiles.length;
     app.innerHTML = `${topbar('🁫', `דומינו – ${G.D.name}`, `<span class="cg-badge">${modeName(cg.mode)}</span>`)}
       <div class="jeo-turn">${done ? '🎉 השרשרת נסגרה – כל הכבוד לכל הכיתה!' : `התור של: <b style="color:${team.color}">${esc(team.name)}</b>`}</div>
       ${G.last ? `<div class="cg-msg">${G.last}</div>` : ''}
-      <div class="card"><div class="muted small">השרשרת (${G.chain.length} מתוך ${G.D.tiles.length}). אריח חדש מתחבר באחד הקצוות.</div>
-        <div class="do-chain">${G.chain.map(i => tileHTML(doTile(i))).join('<span class="do-join">=</span>')}</div></div>
+      ${done ? '' : doEndsHTML(G)}
+      <div class="card"><div class="muted small">השרשרת (${G.chain.length} מתוך ${G.D.tiles.length}) – קוראים לפי המספרים, מימין לשמאל ושורה אחרי שורה. בין כל שני אריחים הצדדים הנוגעים שווים.</div>
+        <div class="do-chain">${doChainHTML(G, done)}</div></div>
       ${done ? '' : `<div class="card"><b>השוק</b> <span class="muted small">– לוחצים על האריח שהקבוצה בחרה:</span><div class="do-mkt">${G.mkt.map(i => `<button class="do-pick" data-dp="${i}">${tileHTML(doTile(i))}</button>`).join('')}</div></div>`}
       <div class="actions" style="justify-content:center">${done ? '<button class="race-go" id="doEnd">לסיום ←</button>' : '<button class="secondary" id="doEnd">סיום המשחק</button>'}</div>
       ${tmBar()}`;
     bindTop(); tmBind(RENDER.do);
+    doWrapMark(); if (!doWrapOn) { doWrapOn = true; window.addEventListener('resize', () => { if (document.querySelector('.do-chain')) doWrapMark(); }); }
     $('doEnd').onclick = () => tmEnd('🁫', 'דומינו מתמטי', { again: doHome, class: done ? '🔗 הכיתה סגרה את השרשרת יחד!' : '' });
     app.querySelectorAll('[data-dp]').forEach(b => b.onclick = () => doPlay(Number(b.dataset.dp)));
   };
@@ -609,9 +636,11 @@
       ov.querySelector('#doTy').onclick = () => fin(true); ov.querySelector('#doTn').onclick = () => fin(false);
       return;
     }
-    if (t.vb === e.L) G.chain.unshift(i); else if (t.va === e.Rr) G.chain.push(i);
-    else { G.last = `✗ האריח לא מתאים לאף קצה. מה צריך? בקצה אחד – משהו ששווה ל-${doTile(G.chain[0]).a}, ובקצה השני – ל-${doTile(G.chain[G.chain.length - 1]).b}.`; tmNext(); cgSave(); return RENDER.do(); }
-    cg.teams[k].score++; stAdd(k, 'ok'); G.mkt = G.mkt.filter(x => x !== i); G.last = `✓ ${esc(cg.teams[k].name)} חיברו אריח! הסבירו לכיתה למה הצדדים שווים (⭐ הנמקה = עוד נקודה).`;
+    let where;
+    if (t.vb === e.L) { G.chain.unshift(i); where = 'לקצה הכתום'; } else if (t.va === e.Rr) { G.chain.push(i); where = 'לקצה הכחול'; }
+    else { G.newI = null; G.last = `✗ האריח לא מתאים לאף קצה. מה צריך? בקצה הכתום – משהו ששווה ל-${doTile(G.chain[0]).a}, ובקצה הכחול – ל-${doTile(G.chain[G.chain.length - 1]).b}.`; tmNext(); cgSave(); return RENDER.do(); }
+    G.newI = i;
+    cg.teams[k].score++; stAdd(k, 'ok'); G.mkt = G.mkt.filter(x => x !== i); G.last = `✓ ${esc(cg.teams[k].name)} חיברו אריח ${where} (מסומן בירוק)! הסבירו לכיתה למה הצדדים שווים (⭐ הנמקה = עוד נקודה).`;
     tmNext(); doFill(); cgSave(); RENDER.do();
   }
   function doPrint(setId) {
