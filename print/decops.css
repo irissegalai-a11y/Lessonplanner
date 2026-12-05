@@ -1,0 +1,72 @@
+/* פעולות בשברים עשרוניים – דפים להדפסה (print/decops.js). הכול תחת .dpp-page. עיצוב רגוע: רקע לבן, צבע אחד, חוסך דיו. */
+@font-face { font-family: 'DPP Heebo'; font-weight: 400; src: url(../hanukkah/fonts/Heebo-400.ttf) format('truetype'); }
+@font-face { font-family: 'DPP Heebo'; font-weight: 500; src: url(../hanukkah/fonts/Heebo-500.ttf) format('truetype'); }
+@font-face { font-family: 'DPP Heebo'; font-weight: 700; src: url(../hanukkah/fonts/Heebo-700.ttf) format('truetype'); }
+@font-face { font-family: 'DPP Frank'; font-weight: 700; src: url(../hanukkah/fonts/FrankRuhlLibre-700.ttf) format('truetype'); }
+.dpp-page { --c: #17375e; --ink: #1d2430; --muted: #5a6170; --line: #b9c0cc; --sol: #c0262d; --grid: #c9cfda;
+  color: var(--ink); font-size: 12.5pt; line-height: 1.6; direction: rtl; text-align: right; display: flex; flex-direction: column; box-sizing: border-box; background: #fff; }
+#wsout.dpp-bw .dpp-page { --c: #000; --sol: #000; --muted: #333; --line: #888; --grid: #aaa; }
+.dpp-page * { box-sizing: border-box; }
+#wsout .dpp-page, #wsout .dpp-page * { font-family: 'DPP Heebo', sans-serif !important; }
+#wsout .dpp-page .dpp-hd b { font-family: 'DPP Frank', 'DPP Heebo', serif !important; }
+@media screen { .dpp-page { width: calc(186mm + 64px); max-width: none; height: calc(272mm + 56px); padding: 28px 32px; margin: 0 auto 18px; box-shadow: 0 2px 10px rgba(0,0,0,.12); } }
+@media screen and (max-width: 820px) { .dpp-page { zoom: .62; } }
+@media screen and (max-width: 520px) { .dpp-page { zoom: .44; } }
+@media print { .dpp-page { width: 186mm; height: 272mm; overflow: hidden; break-after: page; } }
+.dpp-hd { display: flex; align-items: center; gap: 4mm; border-bottom: .3mm solid var(--line); padding-bottom: 2mm; }
+.dpp-hd .t { flex: 1; }
+.dpp-hd b { font-size: 16pt; color: var(--c); line-height: 1.2; }
+.dpp-hd .lv { font-size: 11pt; color: var(--c); font-weight: 700; }
+.dpp-hd .lv.sol { color: var(--sol); }
+.dpp-who { display: flex; gap: 10mm; margin-top: 2.5mm; font-size: 11.5pt; color: var(--muted); }
+.dpp-who i { display: inline-block; width: 55mm; border-bottom: .3mm solid var(--muted); } .dpp-who i.s { width: 25mm; }
+.dpp-bd { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4mm; padding-top: 3mm; overflow: hidden; }
+.dpp-ft { display: flex; justify-content: space-between; font-size: 9pt; color: var(--muted); border-top: .3mm solid var(--line); padding-top: 1mm; }
+.dpp-ft .br { direction: ltr; }
+.dpp-in { margin: 0; font-weight: 500; }
+.dpp-m { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dpp-m .ov { text-decoration: overline; }
+.dpp-fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .8mm; font-variant-numeric: tabular-nums; }
+.dpp-fr > span:last-child { border-top: .35mm solid currentColor; padding: 0 1mm; }
+.dpp-row { display: grid; gap: 4mm; flex: 0 0 auto; }
+.dpp-row.third { grid-template-columns: repeat(3, 1fr); }
+.dpp-row.half { grid-template-columns: repeat(2, 1fr); }
+.dpp-row.full { grid-template-columns: 1fr; }
+.dpp-page .it { position: relative; border: .3mm solid var(--line); border-radius: 2mm; padding: 2mm 3mm 2.5mm 3mm; padding-right: 9mm; break-inside: avoid; }
+.dpp-page .it .no { position: absolute; right: 2mm; top: 2mm; width: 5.5mm; height: 5.5mm; border-radius: 50%; border: .35mm solid var(--c); color: var(--c); font-weight: 700; font-size: 9.5pt; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.dpp-page .tx { margin-bottom: 1.5mm; }
+.dpp-page .tx.big { font-size: 15pt; font-weight: 700; }
+.dpp-page .lb { font-size: 10.5pt; color: var(--muted); }
+.dpp-page .bl { display: inline-block; width: 28mm; border-bottom: .35mm solid var(--ink); height: 1.1em; vertical-align: baseline; }
+.dpp-page .bl.s { width: 18mm; }
+.dpp-page .an { margin-top: 1.5mm; }
+.dpp-page .wl { height: calc(var(--n) * 8mm); background: repeating-linear-gradient(to bottom, transparent 0 calc(8mm - .3mm), var(--line) calc(8mm - .3mm) 8mm); }
+.dpp-page .sq { height: calc(var(--r) * 6mm); border: .25mm solid var(--grid); background-image: linear-gradient(to right, var(--grid) .25mm, transparent .25mm), linear-gradient(to bottom, var(--grid) .25mm, transparent .25mm); background-size: 6mm 6mm; flex: 1; }
+.dpp-page .row2 { display: flex; gap: 4mm; align-items: flex-end; }
+.dpp-page .chs { display: flex; gap: 6mm; margin: 1.5mm 0; flex-wrap: wrap; }
+.dpp-page .chs span { border: .3mm solid var(--line); border-radius: 4mm; padding: .5mm 4mm; }
+/* מאונך במשבצות */
+.dpp-v { display: inline-flex; flex-direction: column; align-items: flex-start; margin: 1mm auto 0; font-size: 15pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dpp-page .it:has(.dpp-v) { display: flex; flex-direction: column; align-items: center; }
+.dpp-v .vr { display: flex; }
+.dpp-v .vr > i, .dpp-v .vr > u { font-style: normal; text-decoration: none; width: 7.5mm; height: 8mm; display: flex; align-items: center; justify-content: center; border: .25mm solid var(--grid); margin: 0 -.125mm -.25mm 0; }
+.dpp-v .vr > u { border-color: transparent; color: var(--muted); }
+.dpp-v .vr > b { width: 2.6mm; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1mm; }
+.dpp-v .vr.cy > i { height: 5mm; border-style: dashed; font-size: 9pt; }
+.dpp-v .vr.cy > u { height: 5mm; }
+.dpp-v .vl { height: .6mm; background: var(--ink); align-self: stretch; margin: .6mm 0 .6mm 7.5mm; }
+.dpp-v em { display: block; width: 5.6mm; height: 6.2mm; border: .5mm solid var(--c); border-radius: 1mm; }
+.dpp-v.blank .vr > i { width: 7mm; height: 7mm; }
+.dpp-v.blank .vr.ln > i { border-bottom: .6mm solid var(--ink); }
+.dpp-area { display: block; flex: 0 0 auto; }
+.dpp-strip { display: block; margin: 1mm 0; max-width: 100%; }
+/* דף תשובות */
+.dpp-kh { margin: 1mm 0 0; font-size: 12pt; color: var(--sol); }
+.dpp-kh.lvh { color: var(--c); border-bottom: .3mm solid var(--line); padding-bottom: 1mm; margin-top: 2mm; }
+.dpp-ks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm 4mm; flex: 0 0 auto; }
+.dpp-ks.st { grid-template-columns: 1fr; }
+.dpp-k { font-size: 11pt; }
+.dpp-k > b { color: var(--sol); }
+.dpp-k .ks { font-size: 10pt; color: var(--muted); line-height: 1.5; padding-right: 5mm; }
+.dpp-sol .dpp-k .dpp-m { color: var(--sol); }
+.dpp-cs { display: flex; flex-wrap: wrap; gap: 4px 14px; }
