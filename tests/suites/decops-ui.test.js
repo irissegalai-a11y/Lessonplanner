@@ -80,6 +80,41 @@ async function autoplay(p, sk) {
       }
     }
     const games = quick ? ['addV', 'conv'] : ['addV', 'subV', 'addH', 'subH', 'mul', 'conv'];
+    if (W > 500) { // פריטה: כל עמודה שנפרטה מראה את ה-10 (גם כשהאפס הושלם בעצמו) וכל עמודת ביניים מראה 9
+      const bad = await p.evaluate(async n => {
+        const out = []; const div = document.createElement('div'); document.body.appendChild(div);
+        const run = async (nums, tag) => {
+          const B = DOPU.board(div, nums, '-', { mode: 'solve' });
+          for (let g = 0; g < 40 && !B.state().done; g++) await B.help();
+          const L = DOP.vlay(nums, '-'), want = L.ten.filter(Boolean).length, got = div.querySelectorAll('.c.chg i').length;
+          if (want !== got) out.push(`${tag} ${nums.join(' − ')}: ${want} פריטות, מוצגות ${got}`);
+          div.querySelectorAll('.c.chg').forEach(c => { if (/NaN|undefined/.test(c.textContent)) out.push(`${tag} ${nums.join(' − ')}: טקסט פגום`); });
+          const T = B.state().top; // כל ספרה שהשתנתה בפריטה: מחוקה + הערך החדש (10 בעמודה שפרטה, 9 בעמודות הביניים)
+          div.querySelectorAll('.c.chg').forEach(c => { const k = Number(c.dataset.top), got = c.querySelector('b').textContent, exp = B.state().ten[k] ? '1' + (T[k] - 10) : String(T[k]); if (!c.querySelector('s') || got !== exp) out.push(`${tag} ${nums.join(' − ')} עמודה ${k}: מוצג "${got}" במקום "${exp}"`); });
+        };
+        await run(['28.8', '15.94'], 'מקרה איריס');
+        for (const [a, b] of [['3', '0.45'], ['5.2', '1.375'], ['40', '12.5'], ['6.007', '2.9'], ['10', '0.001']]) await run([a, b], 'אפסים');
+        for (let i = 0; i < n; i++) for (const lv of [1, 2, 3]) { const P = DOP.make('subV', lv); await run([P.a, P.b], 'מחולל ר' + lv); }
+        return out;
+      }, quick ? 20 : 80);
+      bad.slice(0, 8).forEach(m => R.fail(`פריטה: ${m}`));
+      R.ok(!bad.length, 'הצגת הפריטה');
+    }
+    if (W > 500) { // רכבת התחנות, "משלם שלם": קופצים אחורה (−1) ואז קדימה; ולמורה – דילוג על שלב/משימה והצגת פתרון
+      await p.evaluate(() => { window.teacherOn = () => true; dopGameOpen('subH', ''); });
+      await p.click('#dogStart'); await p.waitForTimeout(100);
+      R.ok(!!(await p.$('#dogTStage')), 'אין כפתורי מורה (דילוג) במשחק');
+      await p.click('#dogTStage'); await p.waitForTimeout(300);
+      const fam = await p.evaluate(() => document.getElementById('dg').dopP.fam);
+      R.ok(fam === 'wholeMinus', `אחרי דילוג על שלב צריך להגיע לשלב 2 (משלם שלם), התקבל ${fam}`);
+      await p.click('#dogTSol'); R.ok(/הפתרון/.test(await p.$eval('.dog-bub', e => e.textContent)), 'הצגת הפתרון (מורה) לא עובדת');
+      for (let i = 0; i < 6 && !(await p.$('.dog-opt.ok')); i++) { const o = await p.$('.dog-opt:not(.bad):not(.ok):not([disabled])'); if (o) await o.click(); await p.waitForTimeout(40); }
+      await p.waitForTimeout(2500);
+      const svg = await p.$eval('.dog-line', e => e.textContent);
+      R.ok(/[−-]\s?1/.test(svg), `בשלב "משלם שלם" לא מוצגת קפיצה אחורה של 1: ${svg.slice(0, 100)}`);
+      await p.click('#dogTSkip'); await p.waitForTimeout(200);
+      await p.evaluate(() => { delete window.teacherOn; });
+    }
     for (const sk of games) R.ok(await autoplay(p, sk), `משחק ${sk} (${W}px) לא הסתיים`);
     await p.evaluate(() => dopHub('games'));
     R.ok((await p.$$('.dog-hc')).length === 6, 'מרכז המשחקים: לא 6 כרטיסים');

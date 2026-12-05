@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '051226a';
+  const SKIN_V = '051226b';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -376,7 +376,7 @@
   }
   function tocItem(it, n, lv) {
     const isT = it.k === 'topic';
-    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button>${(it.id === 'decDense' || /^dop[A-Z]/.test(it.id)) ? `<button type="button" class="mini" data-ndense="${it.id}">${ic('game', 's')} משחק</button>` : ''}</div>` : '';
+    const acts = isT ? `<div class="tacts"><button type="button" class="mini" data-npr="${it.id}">${ic('pencil', 's')} תרגול · רמה ${lv || 1}</button><button type="button" class="mini" data-nchk="${it.id}" aria-label="בדיקת שליטה עצמאית – ${esc(it.name)}">${ic('check', 's')} בדיקת שליטה</button>${(it.id === 'decDense' || /^dop[A-Z]/.test(it.id) || (it.id === 'addsub' && (GRADE === 2 || GRADE === 3))) ? `<button type="button" class="mini" data-ndense="${it.id}">${ic('game', 's')} משחק</button>` : ''}</div>` : '';
     return `<li${isT ? ' class="tli"' : ''}><button type="button" class="it" data-item="${n}">
       <span class="n">${it.k === 'tool' ? ic('tool', 's') : it.k === 'link' ? ic('book', 's') : n + 1}</span>
       <span class="nm">${esc(it.name)}</span>
@@ -384,7 +384,7 @@
       <span class="go">${ic('chevL', 's')}</span></button>${acts}</li>`;
   }
   // פעילויות שקשורות לנושא המחברת – רק מה שקיים באתר בכיתה הזו (משחקים עם מסלול/חפיסה של הנושא, בדיקת שליטה, קורסים, כלים, הדפסה)
-  const GAME_CAT = { dfgGo: ['nat'], dlGo: ['dec'], dnGameG: ['dec'], dopGameG: ['dec'], fjGo: ['frac'], fdGo: ['frac'], cityGo: ['geo'], gbGo: ['geo'], eulerGo: ['exc'] };
+  const GAME_CAT = { dfgGo: ['nat'], dlGo: ['dec'], dnGameG: ['dec'], dopGameG: ['dec'], lvGameG: ['nat'], fjGo: ['frac'], fdGo: ['frac'], cityGo: ['geo'], gbGo: ['geo'], eulerGo: ['exc'] };
   const RACE_CAT = { a10: ['nat'], a20: ['nat'], a100: ['nat'], x2510: ['nat'], mul: ['nat'], div: ['nat'], mental: ['nat'], dec: ['dec'], dlab: ['dec'], frac: ['frac'] };
   const MEM_CAT = { dots: ['nat'], sum10: ['nat'], sum20: ['nat'], x2510: ['nat'], mul: ['nat'], div: ['nat'], dsum: ['dec'], fdec: ['frac', 'dec'], feq: ['frac'], fmul: ['frac'], fdiv: ['frac'], pct: ['pct'] };
   function nbInfo(cat) {
@@ -810,7 +810,7 @@
   function doStep(s) {
     stage.classList.remove('tocopen');
     if (mode.v !== 'topic') return;
-    const sel = s === 'ov' ? null : s.startsWith('l:') ? `[data-tl="${s.slice(2)}"]` : s.startsWith('lv') ? `[data-pick="${s.slice(2)}"]` : s === 'check' ? '#tpCheck' : s === 'exam' ? '#tpExam' : s === 'demo' ? '#tpDemo' : s === 'game' ? '#tpGame, #tpDopGame' : s.startsWith('tool:') ? `[data-tool="${s.slice(5)}"]` : null;
+    const sel = s === 'ov' ? null : s.startsWith('l:') ? `[data-tl="${s.slice(2)}"]` : s.startsWith('lv') ? `[data-pick="${s.slice(2)}"]` : s === 'check' ? '#tpCheck' : s === 'exam' ? '#tpExam' : s === 'demo' ? '#tpDemo' : s === 'game' ? '#tpGame, #tpLvGame, #tpDopGame' : s.startsWith('tool:') ? `[data-tool="${s.slice(5)}"]` : null;
     if (isSite && run('state && state.mode') && !confirm('לצאת מהסבב? ההתקדמות בסבב הזה לא תישמר.')) return;
     openTopic(mode.id, mode.cat, sel);
   }
@@ -925,7 +925,7 @@
     view.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const [c, k] = b.dataset.ti.split(':'); openItem(data.items[c][+k], c); });
     view.querySelectorAll('[data-npr]').forEach(b => b.onclick = () => { const id = b.dataset.npr; openTopic(id, mode.cat, `[data-pick="${run(`currentLevel(${J(id)})`) || 1}"]`); });
     view.querySelectorAll('[data-nchk]').forEach(b => b.onclick = () => openTopic(b.dataset.nchk, mode.cat, '#tpCheck'));
-    view.querySelectorAll('[data-ndense]').forEach(b => b.onclick = () => openTopic(b.dataset.ndense, mode.cat, b.dataset.ndense === 'decDense' ? '#tpGame' : '#tpDopGame'));
+    view.querySelectorAll('[data-ndense]').forEach(b => b.onclick = () => openTopic(b.dataset.ndense, mode.cat, b.dataset.ndense === 'decDense' ? '#tpGame' : b.dataset.ndense === 'addsub' ? '#tpLvGame' : '#tpDopGame'));
     view.querySelectorAll('[data-nexam]').forEach(b => b.onclick = () => openTopic(b.dataset.nexam, mode.cat, '#tpExam'));
     view.querySelectorAll('[data-ngame]').forEach(b => b.onclick = () => openArea('games', '#' + b.dataset.ngame, 'nb:' + mode.cat, b.dataset.grun || '', b.textContent.trim()));
     view.querySelectorAll('[data-next]').forEach(b => b.onclick = () => openTopic(b.dataset.next, mode.cat, `[data-tl="${b.dataset.l}"]`));

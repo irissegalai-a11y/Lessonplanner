@@ -388,7 +388,7 @@
     return out;
   }
   function colNames(L) {
-    const n = ['אחדות', 'עשרות', 'מאות', 'אלפים'], f = ['עשיריות', 'מאיות', 'אלפיות'];
+    const n = ['אחדות', 'עשרות', 'מאות', 'אלפים', 'עשרות אלפים', 'מאות אלפים', 'מיליונים', 'עשרות מיליונים'], f = ['עשיריות', 'מאיות', 'אלפיות'];
     return Array(L.W).fill(0).map((_, k) => (k < L.I ? n[L.I - 1 - k] : f[k - L.I]));
   }
 
@@ -561,7 +561,75 @@
   // סבירות (לשיעור ולמשחק): האם התשובה קרובה לאומדן
   const near = (P, v) => Math.abs(num(v) - num(P.est.v)) <= Math.max(1, num(P.est.v) * 0.35);
 
-  const DOP = { SKILLS, ORDER, GEN, divDec, repKey, repShow, expTo, termDen, make, list, vlay, wayV, colNames, estOf, round1, areaParts, near, seed,
+
+  // ======================================================================
+  // חיבור במאונך במספרים שלמים (כיתות ב'–ה') – אותו לוח ואותו משחק (מנוף הספרות), בלי שברים עשרוניים
+  // ======================================================================
+  const WORD_W = [
+    (a, b) => ({ t: `בספרייה ${a} ספרים בחדר אחד ו-${b} ספרים בחדר השני. כמה ספרים יש בשני החדרים?`, u: 'ספרים' }),
+    (a, b) => ({ t: `בחנות נמכרו ${a} חולצות ביום ראשון ו-${b} חולצות ביום שני. כמה חולצות נמכרו בשני הימים?`, u: 'חולצות' }),
+    (a, b) => ({ t: `באצטדיון ${a} צופים בשער אחד ו-${b} צופים בשער השני. כמה צופים יש בסך הכול?`, u: 'צופים' }),
+    (a, b) => ({ t: `לדנה היו ${a} שקלים. היא קיבלה עוד ${b} שקלים. כמה שקלים יש לה עכשיו?`, u: 'שקלים' }),
+    (a, b) => ({ t: `בבית ספר אחד ${a} תלמידים ובבית ספר אחר ${b} תלמידים. כמה תלמידים בשני בתי הספר?`, u: 'תלמידים' })
+  ];
+  // שלבי המשחק לפי כיתה: n מספרים, d = מספר ספרות לכל מחובר, carry = none/some/many, max = תקרת הסכום, mis = מספר קצר כתוב בצד הלא נכון
+  const WSTAGES = {
+    2: [{ name: 'בלי העברה', icon: '🧱', d: [2, 2], carry: 'none', max: 99 }, { name: 'עם העברה', icon: '🔟', d: [2, 2], carry: 'some', max: 100 }, { name: 'דו-ספרתי וחד-ספרתי', icon: '📏', d: [2, 1], carry: 'some', max: 100, mis: true }, { name: 'שלושה מחוברים', icon: '🏢', d: [2, 1, 1], carry: 'some', max: 100 }, { name: 'בעיות מילוליות', icon: '📖', d: [2, 2], carry: 'some', max: 100, word: true }],
+    3: [{ name: 'מאות, עשרות, יחידות', icon: '🧱', d: [3, 3], carry: 'none', max: 999 }, { name: 'עם העברה', icon: '🔟', d: [3, 3], carry: 'some', max: 999 }, { name: 'מספרים באורך שונה', icon: '📏', d: [3, 2], carry: 'some', max: 999, mis: true }, { name: 'שלושה מחוברים', icon: '🏢', d: [3, 2, 2], carry: 'some', max: 999 }, { name: 'בעיות מילוליות', icon: '📖', d: [3, 3], carry: 'some', max: 999, word: true }],
+    4: [{ name: 'אלפים', icon: '🧱', d: [4, 4], carry: 'some', max: 9999 }, { name: 'עשרות אלפים', icon: '🏗️', d: [5, 3], carry: 'some', max: 99999, mis: true }, { name: 'כמה העברות', icon: '🔟', d: [6, 5], carry: 'many', max: 999999 }, { name: 'שלושה מחוברים', icon: '🏢', d: [5, 5, 4], carry: 'some', max: 999999 }, { name: 'בעיות מילוליות', icon: '📖', d: [6, 5], carry: 'some', max: 999999, word: true }],
+    5: [{ name: 'מאות אלפים', icon: '🧱', d: [5, 5], carry: 'many', max: 999999 }, { name: 'מספרים באורך שונה', icon: '📏', d: [6, 4], carry: 'some', max: 999999, mis: true }, { name: 'עד מיליונים', icon: '🏗️', d: [7, 6], carry: 'many', max: 9999999 }, { name: 'שלושה מחוברים', icon: '🏢', d: [6, 6, 5], carry: 'many', max: 9999999 }, { name: 'בעיות מילוליות', icon: '📖', d: [7, 6], carry: 'some', max: 9999999, word: true }]
+  };
+  WSTAGES['3b'] = WSTAGES[3]; // תכנית הלימודים: חיבור וחיסור במאונך בכיתה ג' עד 1,000 (גם במחצית ב')
+  const wkey = (grade, sem) => (grade === 3 && sem === 2 ? '3b' : grade);
+  function estW(nums) {
+    const rd = s => { const n = Number(s), len = String(n).length; if (len <= 2) return Math.round(n / 10) * 10; const u = 10 ** (len - 2); return Math.round(n / u) * u; };
+    const r = nums.map(rd), v = r.reduce((x, y) => x + y, 0);
+    return { t: r.join(' + '), v: String(v) };
+  }
+  function addVW(spec) {
+    const rn = d => (d === 1 ? R(2, 9) : R(10 ** (d - 1), 10 ** d - 1));
+    let nums, L, g = 0;
+    for (; g < 400; g++) {
+      nums = spec.d.map(d => String(rn(d)));
+      if (chance(0.5) && nums.length === 2 && spec.d[0] === spec.d[1]) { /* שני מחוברים באותו אורך – בלי החלפה */ }
+      const sum = nums.reduce((x, y) => x + Number(y), 0);
+      if (sum > spec.max || nums[0] === nums[1]) continue;
+      if (nums.some(x => x.length > 1 && /0$/.test(x) && chance(0.6))) continue; // בלי יותר מדי אפסים בסוף
+      L = vlay(nums, '+');
+      const c = L.nCarry;
+      if (spec.carry === 'none' ? c === 0 : spec.carry === 'some' ? c >= 1 : c >= 2) break;
+    }
+    if (g >= 400) return null;
+    if (chance(0.5) && spec.d[0] !== spec.d[1]) { /* הסדר כפי שנוצר: הארוך ראשון */ }
+    const ans = String(nums.reduce((x, y) => x + Number(y), 0));
+    const P = { skill: 'addV', whole: true, lv: 1, fam: spec.word ? 'word' : 'whole', kind: spec.word ? 'word' : nums.length > 2 ? 'calc3' : 'calc', op: '+', a: nums[0], b: nums[1], c: nums[2] != null ? nums[2] : null, ans, lay: L, misalign: !!spec.mis };
+    if (spec.word) { const w = pick(WORD_W)(nums[0], nums[1]); P.text = w.t; P.unit = w.u; }
+    P.way = wayV(P);
+    P.est = (e => ({ t: e.t, v: e.v }))(estW(nums));
+    const m = [mk(addNoCarry(nums[0], nums[1]), 'שכחתם את ההעברה: כשסכום העמודה הוא 10 או יותר – כותבים את האחדות ומעבירים 1 לעמודה הבאה.')];
+    if (nums.length === 2 && nums[0].length !== nums[1].length) { const x = nums[0].length > nums[1].length ? [nums[0], nums[1]] : [nums[1], nums[0]]; m.push(mk(String(Number(x[0]) + Number(x[1]) * 10 ** (x[0].length - x[1].length)), 'חיברתם ספרות שלא באותו ערך. היחידות צריכות לעמוד מתחת ליחידות.')); }
+    P.mist = cleanMist(P, m);
+    return P;
+  }
+  // חיסור במאונך בשלמים (כלי ההמחשה למורה, מכיתה ב'): תמיד לפחות פריטה אחת
+  function subW(key) {
+    const st = WSTAGES[key].filter(x => x.d.length === 2 && x.carry !== 'none' && !x.word), spec = pick(st);
+    const rn = d => (d === 1 ? R(2, 9) : R(10 ** (d - 1), 10 ** d - 1));
+    for (let g = 0; g < 400; g++) {
+      const a = rn(Math.max(...spec.d)), b = rn(Math.min(...spec.d));
+      if (b >= a || a % 10 === 0) continue;
+      const L = vlay([String(a), String(b)], '-');
+      if (L.ten.some(Boolean) && (spec.carry !== 'many' || L.ten.filter(Boolean).length >= 2)) return { a: String(a), b: String(b), ans: String(a - b) };
+    }
+    return { a: '52', b: '27', ans: '25' };
+  }
+  function makeW(grade, sem, idx) {
+    const key = typeof grade === 'string' ? grade : wkey(grade, sem), spec = WSTAGES[key][idx];
+    for (let t = 0; t < 30; t++) { const P = addVW(spec); if (P) return P; }
+    throw new Error('no whole problem');
+  }
+
+  const DOP = { SKILLS, ORDER, GEN, divDec, repKey, repShow, expTo, termDen, make, makeW, subW, addVW, WSTAGES, wkey, estW, list, vlay, wayV, colNames, estOf, round1, areaParts, near, seed,
     parse, str, pad, add, sub, mul, cmp, S, dp, D, num, intPart, fracPart, M, ex, OPS, R: (a, b) => R(a, b), pick: a => pick(a), shuf: a => shuf(a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = DOP;
   root.DOP = DOP;
