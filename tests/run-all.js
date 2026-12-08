@@ -15,6 +15,7 @@ const RUNS = [
   ['הדפסה', 'tests/suites/print.test.js', []],
   ['עימוד חוברות ודפי עבודה (מחשב = טלפון, בלי עמודים ריקים)', 'tests/suites/booklet.test.js', quick ? ['--grades=6'] : []],
   ['כרטיסי יציאה ומבדקי הצלחה – כל הנושאים', 'tests/suites/exit-succ.test.js', []],
+  ['אתגר המוח וחגים (ניווט, כיתות, בלי כפילות)', 'tests/suites/brain-holidays.test.js', []],
   ['צפיפות – דפי הדפסה (חישוב בלתי תלוי, עמודים, PDF)', 'tests/suites/dense.test.js', [quick ? '--n=60' : '--n=300']],
   ['צפיפות – משחק "מתרגלים במשחק" (בודק בלתי תלוי)', 'tests/suites/dense-game.test.js', [quick ? '--n=300' : '--n=2000']],
   ['צפיפות – משחק "בונים דרך בין המספרים" (בודק בלתי תלוי)', 'tests/suites/dense-bridge.test.js', [quick ? '--n=300' : '--n=2000']],
@@ -30,6 +31,7 @@ const RUNS = [
   ['חנוכה – עמודים', 'hanukkah/tests/qa-pages.js', []],
   ['אתגרי חשיבה – מאגר (פותרים בלתי תלויים)', 'think/tests/qa-bank.js', []],
   ['שאלות מחוננים – מאגר (פותרים בלתי תלויים)', 'gifted/tests/qa-bank.js', []],
+  ['אתגר המוח – לוח (חפיפה, כיסוי 2..60, ערבוב)', 'brain/tests/qa-layout.js', []],
   ['סודוקו – מאמן', 'sudoku/tests/qa-coach.js', [quick ? '5' : '20'], /bad [1-9]/],
 ];
 const lines = [], t0 = Date.now(); let bad = 0;

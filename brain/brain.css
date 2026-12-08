@@ -1,0 +1,77 @@
+/* אתגר המוח – עיצוב. אותם משתני צבע וגופנים כמו אתגרי החשיבה / הסודוקו. */
+* { box-sizing: border-box; }
+:root {
+  --bg: #f6f4fb; --card: #fff; --ink: #1d2433; --muted: #4f5668; --line: #e3e0ee;
+  --brand: #6b3fa0; --brand-dark: #55307f; --brand-soft: #efe8f8;
+  --ok: #22683a; --bad: #a32a1f;
+  --hand: 'Playpen Sans Hebrew', 'Assistant', sans-serif;
+  --board: #14305a; --board-2: #1d4378; --board-line: #3f67a3; --node: #24508f; --node-edge: #8fb3e6; --hot: #ffb020; --hot-ink: #1b1300;
+}
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Assistant', 'Segoe UI', 'Arial Hebrew', sans-serif; font-size: 18px; line-height: 1.5; direction: rtl; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top .brand { font-family: var(--hand); font-weight: 700; color: var(--brand); text-decoration: none; }
+.top .ttl { font-weight: 800; flex: 1; font-size: 1rem; }
+.top a.back-site { color: var(--brand); font-weight: 700; font-size: .95rem; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 40px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.credit { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 0 24px; }
+/* לוח מצב: המספר הבא · הודעה · שעון */
+.hud { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px; box-shadow: 0 1px 2px rgba(29,36,51,.06), 0 4px 14px rgba(29,36,51,.06); }
+.hud-l { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.hud-v { display: block; font-family: var(--hand); font-weight: 700; font-size: 2.3rem; line-height: 1.1; min-width: 2.2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.hud-next .hud-v { color: #8a4b00; }
+.hud-next { text-align: center; background: #fff3d6; border: 2px solid #d99a00; border-radius: 14px; padding: 4px 12px; }
+.hud-time { text-align: center; min-width: 74px; }
+.hud-time.low .hud-v { color: var(--bad); }
+.bar { display: block; height: 6px; background: #e6e1f0; border-radius: 99px; overflow: hidden; margin-top: 2px; }
+.bar span { display: block; height: 100%; width: 100%; background: var(--brand); transform-origin: right; transition: transform .1s linear; }
+.hud-time.low .bar span { background: var(--bad); }
+.hud-msg { font-weight: 700; font-size: 1rem; text-align: center; min-height: 3em; display: flex; align-items: center; justify-content: center; }
+.hud-msg.win { color: var(--ok); } .hud-msg.end { color: #8a4b00; }
+/* הלוח */
+.boardwrap { margin: 12px auto 0; width: min(100%, 640px, calc(100vh - 250px)); min-width: 280px; aspect-ratio: 1; touch-action: manipulation; }
+#board { width: 100%; height: 100%; display: block; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--board-2), var(--board) 70%); box-shadow: 0 6px 22px rgba(20,48,90,.35); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#board .guide { fill: none; stroke: var(--board-line); stroke-width: 1.5; stroke-dasharray: 3 7; opacity: .7; }
+#board .node { cursor: pointer; outline: none; }
+#board .node circle { fill: var(--node); stroke: var(--node-edge); stroke-width: 2; transition: fill .12s; }
+#board .node text, #board .center text { fill: #fff; font-family: 'Assistant', sans-serif; font-weight: 800; font-size: 25px; text-anchor: middle; dominant-baseline: central; pointer-events: none; direction: ltr; unicode-bidi: isolate; }
+@media (hover: hover) { #board:not(.idle):not(.over) .node:not(.found):not(.wrong):hover circle { fill: #2f66b5; } }
+#board .node:focus-visible circle { stroke: #fff; stroke-width: 5; }
+#board .node.found circle { fill: var(--hot); stroke: #fff; }
+#board .node.found text { fill: var(--hot-ink); }
+#board .node.found { cursor: default; }
+#board .node.wrong circle { fill: #c0392b; stroke: #fff; }
+#board .node.wrong { animation: bshake .32s; }
+#board .node.hidden text { opacity: 0; }
+#board.idle .node, #board.over .node { cursor: default; }
+#board .center circle { fill: #1f7a46; stroke: #fff; stroke-width: 3; }
+#board .center text { font-size: 30px; }
+@keyframes bshake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 0); } 75% { transform: translate(4px, 0); } }
+/* כפתורים */
+.ctrls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 8px 22px; border-radius: 14px; border: 2px solid var(--brand); background: var(--brand); color: #fff; font-weight: 800; }
+.btn:hover { background: var(--brand-dark); }
+.btn.sec { background: #fff; color: var(--brand); }
+.btn.sec:hover { background: var(--brand-soft); }
+.note { margin: 14px 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
+@media (max-width: 560px) {
+  .wrap { padding: 10px 8px 30px; }
+  .hud { grid-template-columns: auto 1fr auto; gap: 8px; padding: 8px 10px; }
+  .hud-v { font-size: 1.8rem; }
+  .hud-msg { font-size: .86rem; }
+  .boardwrap { width: 100%; min-width: 0; }
+  .top .ttl { font-size: .92rem; } .top a.back-site { padding: 4px 10px; font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+#board .node.target circle { fill: var(--node); stroke: var(--hot); stroke-width: 6; stroke-dasharray: 8 5; }
+.secs { border: 0; margin: 12px 0 0; padding: 0; display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.secs legend { float: right; padding: 0 0 0 8px; font-weight: 700; font-size: .95rem; color: var(--muted); }
+.secs label { position: relative; }
+.secs input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.secs span { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 700; }
+.secs input:checked + span { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+.secs input:focus-visible + span { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.secs input:disabled + span { opacity: .55; }
+@media (max-width: 560px) { .secs { gap: 6px; } .secs legend { float: none; width: 100%; text-align: center; padding: 0; } .secs span { padding: 6px 12px; } }
