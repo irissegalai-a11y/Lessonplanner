@@ -98,6 +98,8 @@
     barEl.style.transform = 'scaleX(' + Math.max(0, Math.min(1, s / S.secs)) + ')';
     timeBox.classList.toggle('low', s <= 10 && state === 'run');
   }
+  const nextT = () => G.targets.slice().sort((a, b) => a - b)[found.size];
+  function showNext() { const n = nextT(); goal.textContent = 'כפולות של ' + S.table + ' לפי הסדר – הבאה: ' + (n === undefined ? '' : n); }
   function showProg() { progBar.style.transform = 'scaleX(' + (found.size / G.targets.length) + ')'; }
 
   /* ---------- מהלך המשחק ---------- */
@@ -114,8 +116,8 @@
     found = new Set(); wrong = 0; announced = {}; rot = 0;
     setup.hidden = true; play.hidden = false; summary.hidden = true;
     draw(); board.classList.add('cd');
-    goal.textContent = 'כפולות של ' + S.table;
-    setMsg('לוחצים על כל הכפולות של ' + S.table + ' – בכל סדר.');
+    showNext();
+    setMsg('לוחצים על הכפולות של ' + S.table + ' לפי הסדר, מהקטנה לגדולה.');
     state = 'countdown'; showTime(S.secs); showProg(); renderCtrls();
     window.scrollTo(0, 0);
     say('לוח ' + S.table + ', ' + secsTxt(S.secs) + '. מוצאים את כל הכפולות של ' + S.table + '. המשחק מתחיל בעוד שלוש שניות.');
@@ -164,15 +166,16 @@
   function pick(n) {
     if (state !== 'run') return;
     const g = els.get(n); if (!g || found.has(n)) return;
-    if (n % S.table === 0) {
+    if (n === nextT()) {
       found.add(n); g.classList.add('found'); g.setAttribute('aria-label', n + ', נמצא'); showProg();
       if (found.size === G.targets.length) return finish(true);
+      showNext();
       say('נכון. נמצאו ' + found.size + ' מתוך ' + G.targets.length + '.');
     } else {
       wrong++;
       g.classList.remove('wrong'); void g.getBoundingClientRect(); g.classList.add('wrong');
       setTimeout(() => g.classList.remove('wrong'), 380);
-      say(n + ' אינו כפולה של ' + S.table + '.'); // בלי הפחתת זמן
+      say(n % S.table === 0 ? n + ' היא כפולה, אבל לא הבאה בסדר. הבאה: ' + nextT() + '.' : n + ' אינו כפולה של ' + S.table + '.'); // בלי הפחתת זמן
     }
   }
 

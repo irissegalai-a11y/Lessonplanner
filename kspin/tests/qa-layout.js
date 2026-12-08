@@ -10,10 +10,14 @@ for (const lv of ['practice', 'extended']) for (const t of K.TABLES) {
   for (let g = 0; g < N_RUNS; g++) {
     const G = K.make(t, lv, rnd), top = lv === 'practice' ? 10 * t : 60;
     R0 = G.R;
-    if (G.N !== top || G.nodes.length !== top) fail(`${t}/${lv}: כמות ${G.nodes.length} במקום ${top}`);
+    const ex = exp(t, lv), want = Math.min(top, Math.max(lv === 'practice' ? 30 : 36, ex.length + 6)); // תקרה לפי החלטת איריס 8.12
+    if (G.N !== want || G.nodes.length !== want) fail(`${t}/${lv}: כמות ${G.nodes.length} במקום ${want}`);
     const seen = new Set(G.nodes.map(n => n.n));
-    for (let i = 1; i <= top; i++) if (!seen.has(i)) fail(`${t}/${lv}: חסר ${i}`);
-    if (seen.size !== top) fail(`${t}/${lv}: כפילות`);
+    if (seen.size !== want) fail(`${t}/${lv}: כפילות`);
+    for (const n of seen) if (n < 1 || n > top) fail(`${t}/${lv}: ${n} מחוץ לטווח`);
+    for (const m of ex) if (!seen.has(m)) fail(`${t}/${lv}: חסרה כפולה ${m}`);
+    if (seen.size - ex.length < Math.min(6, top - ex.length)) fail(`${t}/${lv}: מעט מסיחים`);
+    if (G.nodes.some(n => !seen.has(n.n))) fail('צומת לא תקין');
     if (JSON.stringify(G.targets) !== JSON.stringify(exp(t, lv))) fail(`${t}/${lv}: מטרות ${G.targets} ≠ ${exp(t, lv)}`);
     if (lv === 'practice' && G.targets.length !== 10) fail(`${t}/${lv}: ${G.targets.length} מטרות במקום 10`);
     if (lv === 'practice' && G.targets[G.targets.length - 1] !== 10 * t) fail(`${t}: המטרה האחרונה`);
