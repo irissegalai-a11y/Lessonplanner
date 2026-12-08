@@ -59,7 +59,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     R.ok(await p.locator('#board.cd').count() === 1, tag + 'אין ספירה לאחור');
     await p.waitForFunction(() => KSPINAPP.info().state === 'run', null, { timeout: 8000 });
     let info = await p.evaluate(() => { const i = KSPINAPP.info(); return { N: i.G.N, tg: i.G.targets }; });
-    R.ok(info.N === 70 && info.tg.length === 10 && info.tg[0] === 7 && info.tg[9] === 70, tag + `לוח 7 תרגול: N=${info.N}, מטרות ${info.tg}`);
+    R.ok(info.N === 30 && info.tg.length === 10 && info.tg[0] === 7 && info.tg[9] === 70, tag + `לוח 7 תרגול: N=${info.N}, מטרות ${info.tg}`);
     // סיבוב: המיקומים משתנים, בלי חפיפה, הספרות ישרות (בלי transform), בתוך הלוח
     const a1 = await nodesInfo(p); await sleep(1500); const a2 = await nodesInfo(p);
     const moved = a1.filter((n, i) => Math.hypot(n.x - a2[i].x, n.y - a2[i].y) > 0.8).length;
@@ -73,7 +73,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     R.ok(await p.locator('#bSpin').getAttribute('aria-pressed') === 'true', tag + 'aria-pressed אחרי עצירה');
     // לחיצה שגויה: בלי הפחתת זמן ובלי סימון נמצא
     const tBefore = +(await p.locator('#time').innerText());
-    await clickNode(p, 8); await p.waitForTimeout(100);
+    await clickNode(p, await p.evaluate(() => KSPINAPP.info().G.nodes.find(n => n.n % 7).n)); await p.waitForTimeout(100);
     const afterW = await p.evaluate(() => KSPINAPP.info());
     R.ok(afterW.found.length === 0 && afterW.wrong === 1 && afterW.state === 'run', tag + 'לחיצה שגויה טופלה לא נכון');
     R.ok(+(await p.locator('#time').innerText()) >= tBefore - 1, tag + 'זמן הופחת בלחיצה שגויה');
@@ -106,7 +106,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     await p.locator('input[name="lv"][value="extended"]').check({ force: true });
     await p.click('#bStart'); await p.waitForFunction(() => KSPINAPP.info().state === 'run', null, { timeout: 8000 });
     info = await p.evaluate(() => { const i = KSPINAPP.info(); return { N: i.G.N, tg: i.G.targets }; });
-    R.ok(info.N === 60 && info.tg.join() === '9,18,27,36,45,54', tag + `מורחב לוח 9: N=${info.N} מטרות ${info.tg}`);
+    R.ok(info.N === 36 && info.tg.join() === '9,18,27,36,45,54', tag + `מורחב לוח 9: N=${info.N} מטרות ${info.tg}`);
     await clickNode(p, 9); await clickNode(p, 18);
     await p.evaluate(() => KSPINAPP.finish(false)); await p.waitForTimeout(200);
     R.ok((await p.evaluate(() => KSPINAPP.info().state)) === 'lost', tag + 'מצב הפסד');

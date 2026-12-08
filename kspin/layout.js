@@ -15,6 +15,15 @@
     extended: { id: 'extended', name: 'אתגר מורחב עד 60', top: () => 60 }     // 1 עד 60
   };
   const TIMES = [30, 60, 90];
+  const BOARD_MAX = 30;  // כמה מספרים לכל היותר על הלוח (איריס 8.12: בלוח 8 עם 80 מספרים קשה למצוא)
+  const EXT_MAX = 36;    // באתגר המורחב – מעט יותר, כי ללוח 2 יש 30 כפולות
+  const MIN_DISTRACT = 6;
+  // כמה מספרים על הלוח: כל הכפולות + מסיחים מהטווח, בלי לעבור את התקרה (ובלי יותר מהטווח עצמו)
+  const countOf = (table, level) => {
+    const top = rangeTop(table, level), tg = Math.floor(top / table);
+    const cap = level === 'extended' ? EXT_MAX : BOARD_MAX;
+    return Math.min(top, Math.max(cap, tg + MIN_DISTRACT));
+  };
 
   // האחרון הוא המספר הגדול ביותר בלוח
   const rangeTop = (table, level) => LEVELS[level].top(table);
@@ -67,11 +76,14 @@
     rnd = rnd || Math.random;
     if (!TABLES.includes(table)) throw new Error('לוח כפל לא נתמך: ' + table);
     if (!LEVELS[level]) throw new Error('רמה לא נתמכת: ' + level);
-    const N = rangeTop(table, level), cfg = configFor(N), cnt = distribute(N, cfg.rings);
+    const N = countOf(table, level), cfg = configFor(N), cnt = distribute(N, cfg.rings);
     const used = [];
     cfg.rings.forEach((rg, i) => { if (cnt[i] > 0) used.push({ r: rg.r, n: cnt[i], omega: 0 }); });
     used.forEach((rg, i) => { rg.omega = omegaOf(i); });
-    const nums = []; for (let i = 1; i <= N; i++) nums.push(i);
+    // כל הכפולות + מסיחים אקראיים (לא כפולות) מהטווח 1..top, בערבוב חדש בכל משחק
+    const tg = targetsOf(table, level), top = rangeTop(table, level), pool = [];
+    for (let i = 1; i <= top; i++) if (i % table) pool.push(i);
+    const nums = tg.concat(shuffle(pool, rnd).slice(0, N - tg.length));
     shuffle(nums, rnd);
     const nodes = []; let k = 0;
     used.forEach((rg, ri) => {
@@ -88,6 +100,6 @@
     const a = node.a0 + ringInfo.omega * t * Math.PI / 180;
     return { x: CX + node.r * Math.cos(a), y: CY + node.r * Math.sin(a) };
   }
-  root.KSPIN = { SIZE, CX, CY, EDGE, GAP_IN, GAP_R, TABLES, LEVELS, TIMES, targetsOf, rangeTop, configFor, ringsFor, make, at, shuffle };
+  root.KSPIN = { SIZE, CX, CY, EDGE, GAP_IN, GAP_R, TABLES, LEVELS, TIMES, targetsOf, rangeTop, countOf, configFor, ringsFor, make, at, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.KSPIN;
 })(typeof window !== 'undefined' ? window : globalThis);
