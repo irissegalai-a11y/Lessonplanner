@@ -5,11 +5,16 @@
   const B = window.BRAIN;
   const $ = id => document.getElementById(id);
   let SECS = 60; // נבחר במסך הפתיחה: 30 / 60 / 90 / 120 (ברירת מחדל 60)
-  let LAST = 60; // כמה מספרים: 20 / 30 / 40 / 60 (ברירת מחדל 60)
+  let LAST = 60;
+  let MODE = 'static'; // 'static' | 'slow' | 'fast' – סיבוב המעגלים בזמן המשחק
+  const SPEED = { static: 0, slow: 6, fast: 18 }; // מעלות לשנייה (המעגלים מסתובבים בכיוונים ומהירויות שונים)
+  const RING_MUL = [1, -0.8, 0.65, -1.1];
+  const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf = 0, rotT0 = 0; // כמה מספרים: 20 / 30 / 40 / 60 (ברירת מחדל 60)
   const URLP = new URLSearchParams(location.search);
   const GRADE = URLP.get('grade') || '6';
   const NS = 'http://www.w3.org/2000/svg';
-  const board = $('board'), msg = $('msg'), nextEl = $('next'), timeEl = $('time'), barEl = $('bar'), timeBox = $('timebox'), ctrls = $('ctrls'), secsBox = $('secs'), cntBox = $('cnt'), sr = $('sr');
+  const board = $('board'), msg = $('msg'), nextEl = $('next'), timeEl = $('time'), barEl = $('bar'), timeBox = $('timebox'), ctrls = $('ctrls'), secsBox = $('secs'), cntBox = $('cnt'), modeBox = $('mode'), sr = $('sr');
 
   let state = 'idle', nodes = [], els = new Map(), want = 2, t0 = 0, timer = 0, found = 0, announced = {}, tFinal = 0;
 
@@ -26,10 +31,11 @@
     el('circle', { cx: B.CX, cy: B.CY, r: B.CENTER_R }, c); const ct = el('text', { x: B.CX, y: B.CY + 1 }, c); ct.textContent = '1';
     els = new Map();
     nodes.forEach(n => {
+      n.a0 = Math.atan2(n.y - B.CY, n.x - B.CX); n.rad = Math.hypot(n.x - B.CX, n.y - B.CY); n.x0 = n.x; n.y0 = n.y;
       const g = el('g', { class: 'node' + (hideNums ? ' hidden' : ''), 'data-n': n.n, role: 'button', tabindex: -1, 'aria-label': hideNums ? 'מספר מוסתר' : String(n.n), 'aria-disabled': hideNums ? 'true' : 'false' }, board);
       el('circle', { cx: n.x, cy: n.y, r: C.nodeR }, g);
       const t = el('text', { x: n.x, y: n.y + 1 }, g); t.textContent = n.n;
-      els.set(n.n, g);
+      g._c = g.firstChild; g._t = g.lastChild; els.set(n.n, g);
     });
     board.classList.remove('over');
     board.classList.toggle('idle', !!hideNums);
@@ -38,7 +44,7 @@
   /* ---------- בקרות ---------- */
   function renderCtrls() {
     ctrls.textContent = '';
-    [secsBox, cntBox].forEach(bx => bx.querySelectorAll('input').forEach(i => { i.disabled = state === 'run'; }));
+    [secsBox, cntBox, modeBox].forEach(bx => bx.querySelectorAll('input').forEach(i => { i.disabled = state === 'run' || !!i.dataset.rm; }));
     const btn = (txt, cls, fn, id) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = txt; if (id) b.id = id; b.addEventListener('click', fn); ctrls.appendChild(b); return b; };
     if (state === 'idle') btn('▶ התחלת משחק', '', start, 'bStart');
     else if (state === 'run') btn('↺ איפוס', 'sec', reset, 'bReset');
@@ -52,9 +58,26 @@
     timeBox.classList.toggle('low', s <= 10 && state === 'run');
   }
 
+  /* ---------- סיבוב המעגלים (המספרים נשארים ישרים וקריאים) ---------- */
+  function place(elapsed) {
+    const deg = SPEED[MODE] * elapsed;
+    nodes.forEach(n => {
+      const a = n.a0 + (deg * RING_MUL[n.ring % RING_MUL.length]) * Math.PI / 180;
+      n.x = B.CX + n.rad * Math.cos(a); n.y = B.CY + n.rad * Math.sin(a);
+      const g = els.get(n.n); g._c.setAttribute('cx', n.x.toFixed(1)); g._c.setAttribute('cy', n.y.toFixed(1));
+      g._t.setAttribute('x', n.x.toFixed(1)); g._t.setAttribute('y', (n.y + 1).toFixed(1));
+    });
+  }
+  function spin() {
+    if (state !== 'run' || !SPEED[MODE]) return;
+    place((performance.now() - t0) / 1000);
+    raf = requestAnimationFrame(spin);
+  }
+  function stopSpin() { cancelAnimationFrame(raf); raf = 0; }
+
   /* ---------- מהלך המשחק ---------- */
   function reset() {
-    clearInterval(timer); state = 'idle'; want = 2; found = 0; announced = {};
+    clearInterval(timer); stopSpin(); state = 'idle'; want = 2; found = 0; announced = {};
     nodes = B.make(null, LAST); draw(true);
     nextEl.textContent = '–'; showTime(SECS);
     setMsg('לוחצים על "התחלת משחק" ואז מוצאים את המספרים 2 עד ' + LAST + ' לפי הסדר.');
@@ -62,7 +85,7 @@
     const s = $('bStart'); if (s) s.focus({ preventScroll: true });
   }
   function start() {
-    clearInterval(timer);
+    clearInterval(timer); stopSpin();
     nodes = B.make(null, LAST); draw(false);       // ערבוב חדש בכל סיבוב
     state = 'run'; want = 2; found = 0; announced = {};
     nextEl.textContent = want; showTime(SECS);
@@ -72,6 +95,7 @@
     say('המשחק התחיל. יש ' + (SECS === 120 ? 'שתי דקות' : SECS + ' שניות') + '. מחפשים את 2.');
     t0 = performance.now();
     timer = setInterval(tick, 100);
+    stopSpin(); if (SPEED[MODE] && !REDUCED) raf = requestAnimationFrame(spin);
   }
   function tick() {
     const left = SECS - (performance.now() - t0) / 1000;
@@ -81,7 +105,7 @@
     if ((w === 20 || w === 10 || w === 5) && !announced[w]) { announced[w] = 1; say('נשארו ' + w + ' שניות. מחפשים את ' + want + '.'); }
   }
   function finish(won) {
-    clearInterval(timer);
+    clearInterval(timer); stopSpin();
     if (won) {
       tFinal = Math.min(SECS, (performance.now() - t0) / 1000);
       state = 'won'; showTime(SECS - tFinal);
@@ -140,6 +164,11 @@
     SECS = v; if (state === 'idle') showTime(SECS);
     say('הזמן נבחר: ' + (v === 120 ? 'שתי דקות' : v + ' שניות') + '.');
   });
+  modeBox.addEventListener('change', e => {
+    const v = e.target.value; if (state === 'run' || !(v in SPEED)) return;
+    MODE = v; say('קושי: ' + ({ static: 'מעגלים עומדים', slow: 'סיבוב איטי', fast: 'סיבוב מהיר' })[v] + '.');
+  });
+  if (REDUCED) { modeBox.querySelectorAll('input[value="slow"],input[value="fast"]').forEach(i => { i.disabled = true; i.dataset.rm = '1'; }); }
   cntBox.addEventListener('change', e => {
     const v = +e.target.value; if (state === 'run' || !B.CONFIGS[v]) return;
     LAST = v; reset(); say('כמות המספרים נבחרה: 2 עד ' + v + '.');
