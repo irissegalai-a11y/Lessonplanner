@@ -97,7 +97,7 @@ body.on-hub { background: #fbf7ee; }
   ];
   const hub = document.getElementById('hub'), pages = document.getElementById('pages'), bar = document.getElementById('bar');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const back = (P.get('from') === 'site' ? '../math6.html' : '../nb6.html') + '?grade=' + GRADE;
+  const back = (P.get('from') === 'site' ? '../math6.html?grade=' + GRADE : '../nb6.html?grade=' + GRADE + '#holidays');
 
   function home() {
     document.body.classList.add('on-hub'); pages.hidden = true; bar.hidden = true; pages.innerHTML = ''; hub.hidden = false;

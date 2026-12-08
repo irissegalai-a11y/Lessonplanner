@@ -33,7 +33,7 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '081226b';
+  const SKIN_V = '081226c';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
@@ -155,11 +155,12 @@
     if (push) { try { history.pushState({ nb: 1 }, '', '#' + routeKey(m)); } catch (e) { /* לא חובה */ } }
     render();
   }
-  const routeKey = m => m.v === 'gate' ? 'g-' + m.g : m.v === 'notebook' ? 'nb-' + m.cat : ['library', 'topics', 'courses'].includes(m.v) ? (m.v === 'library' ? '' : m.v) : '';
+  const routeKey = m => m.v === 'gate' ? 'g-' + m.g : m.v === 'notebook' ? 'nb-' + m.cat : ['library', 'topics', 'courses', 'holidays'].includes(m.v) ? (m.v === 'library' ? '' : m.v) : '';
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith('nb-') && CAT[h.slice(3)]) mode = { v: 'notebook', cat: h.slice(3) };
     else if (h === 'topics' || h === 'courses') mode = { v: h };
+    else if (h === 'holidays' && hasHolidays()) mode = { v: 'holidays' };
     else if (h.startsWith('g-')) mode = { v: 'gate', g: h.slice(2) };
     else mode = { v: 'library' };
     render();
@@ -174,8 +175,8 @@
     // הנתונים נקראים מחדש בכל כניסה למסך ספרייה (התקדמות, אתגר אלופים, שם)
     if (isSite && data && Date.now() - lastScrape > 300) scrape();
     if (!data) { view.innerHTML = '<div class="view-in"><p class="muted">טוענים את הספרייה…</p></div>'; return; }
-    view.classList.toggle('lib', mode.v === 'library' || mode.v === 'gate' || mode.v === 'courses' || (mode.v === 'notebook' && mode.cat === 'exc'));
-    view.innerHTML = '<div class="view-in">' + (mode.v === 'gate' ? gateHTML(mode.g) : mode.v === 'notebook' ? (mode.cat === 'exc' && data.items.exc ? excHTML() : notebookHTML(mode.cat)) : mode.v === 'topics' ? topicsHTML() : mode.v === 'courses' ? coursesHTML() : libraryHTML()) + '</div>';
+    view.classList.toggle('lib', mode.v === 'library' || mode.v === 'holidays' || mode.v === 'gate' || mode.v === 'courses' || (mode.v === 'notebook' && mode.cat === 'exc'));
+    view.innerHTML = '<div class="view-in">' + (mode.v === 'gate' ? gateHTML(mode.g) : mode.v === 'notebook' ? (mode.cat === 'exc' && data.items.exc ? excHTML() : notebookHTML(mode.cat)) : mode.v === 'topics' ? topicsHTML() : mode.v === 'holidays' ? holidaysHTML() : mode.v === 'courses' ? coursesHTML() : libraryHTML()) + '</div>';
     view.scrollTop = 0;
     bindView();
   }
@@ -355,14 +356,25 @@
   const HK_ART = '<svg viewBox="0 0 100 80" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + [12, 21, 30, 39, 61, 70, 79, 88].map(x => `<path d="M${x} 44v-16"/><path d="M${x} 22c-2.4-3-1-6 0-8 1 2 2.4 5 0 8z" fill="#fff"/>`).join('')
     + '<path d="M50 44V18"/><path d="M50 12c-2.6-3.3-1.1-6.6 0-8.8 1.1 2.2 2.6 5.5 0 8.8z" fill="#fff"/><path d="M8 44h84M50 44v24M34 70h32"/></svg>';
-  function hanukkahHTML() {
-    if (GRADE !== 6) return '';
+  function hanukkahHTML() { // מחברת חנוכה – יושבת במדף "חגים" (holidaysHTML)
     return bookHTML({ attr: 'data-hk="1"', color: '#1F3A66', name: 'חנוכה מתמטי', art: HK_ART,
       aria: 'מדליקים את החשיבה – דפי עבודה לחנוכה' });
   }
+  // חגים (8.12, איריס): מחברת-על שמכילה את מחברות החגים. כיום רק חנוכה (כיתה ו'); חג נוסף = עוד כריכה ב-holidaysHTML
+  const HOL_ART = '<svg viewBox="0 0 100 80" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="16" width="72" height="56" rx="6"/><path d="M14 30h72M32 8v14M68 8v14"/><path d="M50 38l5.5 9.5H44.5zM50 62l-5.5-9.5h11z" fill="#fff"/></svg>';
+  const hasHolidays = () => GRADE === 6;
+  function holidaysCoverHTML() {
+    if (!hasHolidays()) return '';
+    return bookHTML({ attr: 'data-hol="1"', color: '#7A4E8C', name: 'חגים', art: HOL_ART, aria: 'מחברת חגים – מחברות לחגי ישראל' });
+  }
+  function holidaysHTML() {
+    return `${crumbs('חגים')}<div class="vhead"><h1>${ic('spark')} חגים</h1></div>
+      <div class="books">${hanukkahHTML()}</div>
+      <p class="verline" data-raw>${esc((data && data.ver) || '')}</p>`;
+  }
   function libraryHTML() {
     return `<div class="vhead"><h1>${ic('library')} ספריית המחברות שלי</h1></div>
-      <div class="books">${data.tiles.map(coverHTML).join('')}${hanukkahHTML()}${champHTML()}</div>
+      <div class="books">${data.tiles.map(coverHTML).join('')}${holidaysCoverHTML()}${champHTML()}</div>
       <p class="verline" data-raw>${esc(data.ver || '')}</p>`;
   }
 
@@ -911,6 +923,7 @@
   /* ---------------- אירועים בתצוגות ---------------- */
   function bindView() {
     view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => go({ v: 'notebook', cat: b.dataset.cat }));
+    view.querySelectorAll('[data-hol]').forEach(b => b.onclick = () => go({ v: 'holidays' }));
     view.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => { location.href = 'hanukkah/index.html'; });
     view.querySelectorAll('[data-champ]').forEach(b => b.onclick = () => forward(() => { if (run('champOpen()')) run('champStart()'); }, { v: 'topic', id: 'champ', cat: null }));
     if ($('#contGo2')) $('#contGo2').onclick = () => forward(() => clickHome('#contGo'), { v: 'topic', id: null, cat: null });
