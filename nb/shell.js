@@ -33,12 +33,12 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '081226c';
+  const SKIN_V = '091226a';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
     // הדפים הנפרדים (סודוקו, גופים, אוילר) – עור משלהם, רק במסך
-    const ext = !isSite && !isCoach && (W.location.pathname.match(/\/(sudoku|geo6|euler|think|gifted|brain)\.html$/) || [])[1];
+    const ext = !isSite && !isCoach && (W.location.pathname.match(/\/(sudoku|geo6|euler|think|gifted|brain|kspin)\.html$/) || [])[1];
     if (!isSite && !isCoach && !ext) return;
     if (ext) D.documentElement.classList.add('nbext', 'pg-' + ext);
     const f = D.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap'; D.head.appendChild(f);
@@ -685,6 +685,7 @@
     if (it.k === 'link') { mode = { v: 'ext', cat, name: it.name, from }; F.src = it.href; isSite = false; return render(); }
     if (it.id === 'xsdkGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'sudoku.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'xbrnGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'brain.html?grade=' + GRADE; isSite = false; return render(); }
+    if (it.id === 'kspGoHome') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'kspin.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'xthkGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'think.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'xgftGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'gifted.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'wpGo') return forward(() => clickHome('#wpGo'), { v: 'area', tab: 'wp', cat, name: it.name });
@@ -930,7 +931,7 @@
     view.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
       const list = data.items[mode.cat] || [], it = list.find(x => x.idx === +b.dataset.item); if (it) openItem(it, mode.cat);
     });
-    view.querySelectorAll('[data-gopen]').forEach(b => b.onclick = () => { const [tab, id] = b.dataset.gopen.split(':'); openArea(tab, '#' + id, b.dataset.gfrom || mode.g || tab); });
+    view.querySelectorAll('[data-gopen]').forEach(b => b.onclick = () => { const [tab, id] = b.dataset.gopen.split(':'); if (id === 'kspGoHome') return openItem({ id, name: gateName('kefel', id) || 'כפולות במעגלים' }, null, 'kefel'); openArea(tab, '#' + id, b.dataset.gfrom || mode.g || tab); });
     view.querySelectorAll('[data-cgopen]').forEach(b => b.onclick = () => openClassGame(b.dataset.cgopen));
     view.querySelectorAll('[data-gclass]').forEach(b => b.onclick = () => { gTab = 'class'; try { sessionStorage.setItem('nb-gtab', 'class'); } catch (e) { /* לא חובה */ } go({ v: 'gate', g: 'games' }); });
     view.querySelectorAll('[data-gtab]').forEach(b => b.onclick = () => { gTab = b.dataset.gtab; try { sessionStorage.setItem('nb-gtab', gTab); } catch (e) { /* לא חובה */ } render(); const f = view.querySelector(`[data-gtab="${gTab}"]`); if (f) f.focus(); });
