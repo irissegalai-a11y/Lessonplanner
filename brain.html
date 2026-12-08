@@ -29,13 +29,18 @@
     <div class="hud-msg" id="msg">לוחצים על "התחלת משחק" ואז מוצאים את המספרים 2 עד 60 לפי הסדר.</div>
     <div class="hud-time" id="timebox">
       <span class="hud-l">זמן</span>
-      <span class="hud-v" id="time" dir="ltr" role="timer" aria-live="off">30</span>
+      <span class="hud-v" id="time" dir="ltr" role="timer" aria-live="off">60</span>
       <span class="bar" aria-hidden="true"><span id="bar"></span></span>
     </div>
   </section>
   <div class="boardwrap">
     <svg id="board" viewBox="0 0 600 600" role="group" aria-label="לוח המספרים" preserveAspectRatio="xMidYMid meet"></svg>
   </div>
+  <fieldset class="secs" id="secs"><legend>זמן למשחק</legend>
+    <label><input type="radio" name="secs" value="30"><span>30 שניות</span></label>
+    <label><input type="radio" name="secs" value="60" checked><span>60 שניות</span></label>
+    <label><input type="radio" name="secs" value="90"><span>90 שניות</span></label>
+  </fieldset>
   <div class="ctrls" id="ctrls"></div>
   <p class="note">מוצאים ולוחצים לפי הסדר: קודם 2, אחר כך 3, וכך עד 60. אפשר גם עם המקלדת: חצים לתנועה, Enter או רווח לבחירה. לא נשמר ולא נשלח שום מידע.</p>
 </main>

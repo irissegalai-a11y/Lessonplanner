@@ -4,11 +4,11 @@
   'use strict';
   const B = window.BRAIN;
   const $ = id => document.getElementById(id);
-  const SECS = 30;
+  let SECS = 60; // נבחר במסך הפתיחה: 30 / 60 / 90 (ברירת מחדל 60)
   const URLP = new URLSearchParams(location.search);
   const GRADE = URLP.get('grade') || '6';
   const NS = 'http://www.w3.org/2000/svg';
-  const board = $('board'), msg = $('msg'), nextEl = $('next'), timeEl = $('time'), barEl = $('bar'), timeBox = $('timebox'), ctrls = $('ctrls'), sr = $('sr');
+  const board = $('board'), msg = $('msg'), nextEl = $('next'), timeEl = $('time'), barEl = $('bar'), timeBox = $('timebox'), ctrls = $('ctrls'), secsBox = $('secs'), sr = $('sr');
 
   let state = 'idle', nodes = [], els = new Map(), want = 2, t0 = 0, timer = 0, found = 0, announced = {}, tFinal = 0;
 
@@ -36,6 +36,7 @@
   /* ---------- בקרות ---------- */
   function renderCtrls() {
     ctrls.textContent = '';
+    secsBox.querySelectorAll('input').forEach(i => { i.disabled = state === 'run'; });
     const btn = (txt, cls, fn, id) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = txt; if (id) b.id = id; b.addEventListener('click', fn); ctrls.appendChild(b); return b; };
     if (state === 'idle') btn('▶ התחלת משחק', '', start, 'bStart');
     else if (state === 'run') btn('↺ איפוס', 'sec', reset, 'bReset');
@@ -131,6 +132,12 @@
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.getAttribute('data-n')); }
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'run') tick(); });
+
+  secsBox.addEventListener('change', e => {
+    const v = +e.target.value; if (state === 'run' || ![30, 60, 90].includes(v)) return;
+    SECS = v; if (state === 'idle') showTime(SECS);
+    say('הזמן נבחר: ' + v + ' שניות.');
+  });
 
   ['toSite', 'toSite2'].forEach(id => { const a = $(id); if (!a) return; a.href = 'nb6.html?grade=' + encodeURIComponent(GRADE) + '#nb-exc'; a.addEventListener('click', () => { try { sessionStorage.setItem('math-cat', 'exc'); } catch (e) { /* לא חובה */ } }); });
 

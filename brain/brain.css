@@ -66,3 +66,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 #board .node.target circle { fill: var(--node); stroke: var(--hot); stroke-width: 6; stroke-dasharray: 8 5; }
+.secs { border: 0; margin: 12px 0 0; padding: 0; display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.secs legend { float: right; padding: 0 0 0 8px; font-weight: 700; font-size: .95rem; color: var(--muted); }
+.secs label { position: relative; }
+.secs input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.secs span { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 700; }
+.secs input:checked + span { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+.secs input:focus-visible + span { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.secs input:disabled + span { opacity: .55; }
+@media (max-width: 560px) { .secs { gap: 6px; } .secs legend { float: none; width: 100%; text-align: center; padding: 0; } .secs span { padding: 6px 12px; } }
