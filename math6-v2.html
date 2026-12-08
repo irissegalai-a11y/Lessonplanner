@@ -13853,7 +13853,6 @@ function home() {
           <div class="kf-pick">
             <button type="button" class="kf-opt" id="kfGoHome"><span class="kf-o-t">${ic('times')} אימון לוח הכפל</span><span class="kf-o-d">${kfPeek('mul').placed ? `בשליטה: <b>${kfPeek('mul').m}</b> מתוך 36 עובדות` : 'מתחילים בבדיקת פתיחה קצרה'}</span></button>
             <button type="button" class="kf-opt" id="kdGoHome"><span class="kf-o-t">${ic('divide')} אימון חילוק</span><span class="kf-o-d">${kfPeek('div').placed ? `בשליטה: <b>${kfPeek('div').m}</b> מתוך 36 משפחות חילוק` : `"כפל הפוך": ${M('56 : 8 = ?')} – 8 כפול מה זה 56?`}</span></button>
-            <button type="button" class="kf-opt" id="kspGoHome"><span class="kf-o-t">🎡 כפולות במעגלים</span><span class="kf-o-d">משחק: בוחרים לוח כפל ומוצאים את כל הכפולות שלו על מעגלים מסתובבים</span></button>
           </div>
         </section>` : ''}
         ${wpPanelHTML()}
@@ -13927,6 +13926,11 @@ function home() {
             <span class="gc-nm">גלגל המזל</span>
             <span class="gc-ds">בוחרים נושא וטווח מספרים${GRADE >= 6 ? ' – גם מספרים עשרוניים' : ''}, מסובבים את הגלגל ופותרים את התרגיל שיצא!</span>
           </button>
+          ${GRADE >= 3 && !EMBED ? `<button class="game-card" id="kspGoHome">
+            <span class="gc-ic" style="--gw:rgba(79,163,165,0.45)">⭕</span>
+            <span class="gc-nm">כפולות במעגלים</span>
+            <span class="gc-ds">בוחרים לוח כפל (2 עד 10) ומוצאים את כל הכפולות שלו על מעגלים מסתובבים, לפני שהזמן נגמר.</span>
+          </button>` : ''}
           ${LV_ON && !EMBED ? `<button class="game-card" id="lvGameG">
             <span class="gc-ic" style="--gw:rgba(255,138,61,0.45)">🏗️</span>
             <span class="gc-nm">מנוף הספרות – חיבור במאונך</span>

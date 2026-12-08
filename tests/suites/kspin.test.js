@@ -21,7 +21,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     await p.waitForTimeout(800);
     const old = await p.evaluate(() => document.querySelectorAll('#kspGoHome').length);
     R.ok(old === (g >= 3 ? 1 : 0), `כיתה ${g}: כפתורי "כפולות במעגלים" באתר – ${old}`);
-    await p.goto(s.url + `/nb6.html?grade=${g}#g-kefel`); await p.waitForTimeout(2500);
+    await p.goto(s.url + `/nb6.html?grade=${g}#g-games`); await p.waitForTimeout(2500);
     const n = await p.locator('button,a').filter({ hasText: 'כפולות במעגלים' }).count();
     R.ok(n === (g >= 3 ? 1 : 0), `כיתה ${g}: אריחי "כפולות במעגלים" במחברת – ${n}`);
     const allKsp = await p.locator('button,a').filter({ hasText: 'כפולות במעגלים' }).count();
@@ -30,7 +30,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
       const fr = p.frames().find(f => /kspin\.html/.test(f.url()));
       R.ok(fr && fr.url().includes(`kspin.html?grade=${g}`), `כיתה ${g}: המשחק לא נפתח עם grade (${fr && fr.url()})`);
       const back = p.locator('#stBack'); R.ok(await back.count() === 1, `כיתה ${g}: אין כפתור חזרה של המחברת`);
-      if (await back.count()) { await back.click(); await p.waitForTimeout(1200); R.ok(await p.locator('.kfc').count() >= 3, `כיתה ${g}: החזרה לא מגיעה לאימון כפל וחילוק`); }
+      if (await back.count()) { await back.click(); await p.waitForTimeout(1200); R.ok(await p.locator('.gapp').count() >= 3, `כיתה ${g}: החזרה לא מגיעה למשחקים`); }
     }
     R.ok(p.errors.length === 0, `כיתה ${g}: שגיאות JS ${p.errors.join(' | ')}`);
     await ctx.close();

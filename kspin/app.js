@@ -201,7 +201,7 @@
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'run') tick(); });
 
-  ['toSite', 'toSite2'].forEach(id => { const a = $(id); if (!a) return; a.href = 'nb6.html?grade=' + encodeURIComponent(GRADE) + '#g-kefel'; });
+  ['toSite', 'toSite2'].forEach(id => { const a = $(id); if (!a) return; a.href = 'nb6.html?grade=' + encodeURIComponent(GRADE) + '#g-games'; });
 
   window.KSPINAPP = { start, pick, finish, backToSetup, S, info: () => ({ state, G, found: [...found], wrong, spinOn }) };
   buildSetup();

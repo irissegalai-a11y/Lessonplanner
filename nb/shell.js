@@ -931,7 +931,7 @@
     view.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
       const list = data.items[mode.cat] || [], it = list.find(x => x.idx === +b.dataset.item); if (it) openItem(it, mode.cat);
     });
-    view.querySelectorAll('[data-gopen]').forEach(b => b.onclick = () => { const [tab, id] = b.dataset.gopen.split(':'); if (id === 'kspGoHome') return openItem({ id, name: gateName('kefel', id) || 'כפולות במעגלים' }, null, 'kefel'); openArea(tab, '#' + id, b.dataset.gfrom || mode.g || tab); });
+    view.querySelectorAll('[data-gopen]').forEach(b => b.onclick = () => { const [tab, id] = b.dataset.gopen.split(':'); if (id === 'kspGoHome') return openItem({ id, name: gateName('games', id) || 'כפולות במעגלים' }, null, 'games'); openArea(tab, '#' + id, b.dataset.gfrom || mode.g || tab); });
     view.querySelectorAll('[data-cgopen]').forEach(b => b.onclick = () => openClassGame(b.dataset.cgopen));
     view.querySelectorAll('[data-gclass]').forEach(b => b.onclick = () => { gTab = 'class'; try { sessionStorage.setItem('nb-gtab', 'class'); } catch (e) { /* לא חובה */ } go({ v: 'gate', g: 'games' }); });
     view.querySelectorAll('[data-gtab]').forEach(b => b.onclick = () => { gTab = b.dataset.gtab; try { sessionStorage.setItem('nb-gtab', gTab); } catch (e) { /* לא חובה */ } render(); const f = view.querySelector(`[data-gtab="${gTab}"]`); if (f) f.focus(); });
