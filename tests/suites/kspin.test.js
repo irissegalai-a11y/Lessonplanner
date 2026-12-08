@@ -78,8 +78,13 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     R.ok(afterW.found.length === 0 && afterW.wrong === 1 && afterW.state === 'run', tag + 'לחיצה שגויה טופלה לא נכון');
     R.ok(+(await p.locator('#time').innerText()) >= tBefore - 1, tag + 'זמן הופחת בלחיצה שגויה');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/play-${dev.name}.png` });
-    // כל הכפולות בסדר מעורב → ניצחון
-    const order = info.tg.slice().sort((x, y) => (x * 7) % 11 - (y * 7) % 11);
+    // כפולה שאינה הבאה בסדר (21 לפני 7) = שגויה, בלי הפחתת זמן; הבאה מוצגת בכותרת
+    R.ok(/הבאה: 7/.test(await p.locator('#goal').innerText()), tag + 'הכותרת לא מציגה את הכפולה הבאה');
+    await clickNode(p, 21); await p.waitForTimeout(100);
+    const afterO = await p.evaluate(() => KSPINAPP.info());
+    R.ok(afterO.found.length === 0 && afterO.wrong === 2, tag + 'כפולה שלא לפי הסדר נספרה כנכונה');
+    // כל הכפולות לפי הסדר → ניצחון
+    const order = info.tg.slice().sort((x, y) => x - y);
     for (const v of order.slice(0, 4)) await clickNode(p, v);
     R.ok((await p.evaluate(() => KSPINAPP.info())).found.length === 4, tag + 'כפולות לא נספרו');
     R.ok(await p.locator('#progBar').evaluate(e => e.style.transform) === 'scaleX(0.4)', tag + 'פס התקדמות');
@@ -87,7 +92,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     await p.waitForTimeout(300);
     R.ok((await p.evaluate(() => KSPINAPP.info().state)) === 'won', tag + 'לא הגיע לניצחון');
     R.ok(await p.locator('#summary .mlist li.ok').count() === 10 && await p.locator('#summary .mlist li.no').count() === 0, tag + 'סיכום ניצחון');
-    R.ok(/1 לחיצות|לחיצות על מספרים שאינם כפולות: 1/.test(await p.locator('#summary').innerText()), tag + 'הסיכום לא מציין לחיצה שגויה');
+    R.ok(/2 לחיצות|לחיצות[^<]*: 2/.test(await p.locator('#summary').innerText()), tag + 'הסיכום לא מציין לחיצה שגויה');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/won-${dev.name}.png`, fullPage: true });
     // משחק נוסף – אותו לוח, ערבוב חדש; לוח אחר – חוזר לבחירה
     const sig1 = (await nodesInfo(p)).map(n => n.n).join();
@@ -102,12 +107,12 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     await p.click('#bStart'); await p.waitForFunction(() => KSPINAPP.info().state === 'run', null, { timeout: 8000 });
     info = await p.evaluate(() => { const i = KSPINAPP.info(); return { N: i.G.N, tg: i.G.targets }; });
     R.ok(info.N === 60 && info.tg.join() === '9,18,27,36,45,54', tag + `מורחב לוח 9: N=${info.N} מטרות ${info.tg}`);
-    await clickNode(p, 18);
+    await clickNode(p, 9); await clickNode(p, 18);
     await p.evaluate(() => KSPINAPP.finish(false)); await p.waitForTimeout(200);
     R.ok((await p.evaluate(() => KSPINAPP.info().state)) === 'lost', tag + 'מצב הפסד');
     const miss = await p.locator('#board .node.missed').count();
-    R.ok(miss === 5, tag + `מטרות חסרות מסומנות: ${miss}`);
-    R.ok(/1 מתוך 6/.test(await p.locator('#summary').innerText()), tag + 'סיכום הפסד');
+    R.ok(miss === 4, tag + `מטרות חסרות מסומנות: ${miss}`);
+    R.ok(/2 מתוך 6/.test(await p.locator('#summary').innerText()), tag + 'סיכום הפסד');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/lost-${dev.name}.png`, fullPage: true });
     // גלילה לרוחב ו-RTL
     R.ok(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2), tag + 'גלילה לרוחב');
@@ -127,7 +132,7 @@ async function clickNode(p, n) { const bb = await p.locator(`#board .node[data-n
     const n = await p.evaluate(() => { const g = document.querySelector('#board .node[tabindex="0"]'); g.focus(); return +g.dataset.n; });
     await p.keyboard.press('Enter'); await p.waitForTimeout(100);
     const i = await p.evaluate(() => KSPINAPP.info());
-    R.ok((n % 2 === 0) === (i.found.length === 1) && (n % 2 === 0 || i.wrong === 1), 'מקלדת: Enter על ' + n + ' לא טופל נכון');
+    R.ok((n === 2) === (i.found.length === 1) && (n === 2 || i.wrong === 1), 'מקלדת: Enter על ' + n + ' לא טופל נכון');
     await ctx.close(); }
   await b.close(); s.close();
   const r = R.done(); process.exit(r.fails ? 1 : 0);
