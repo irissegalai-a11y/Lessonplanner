@@ -33,12 +33,12 @@
   /* ---------------- המסגרת: האתר הקיים ---------------- */
   let W = null, D = null, isSite = false, isCoach = false, data = null, quietUntil = 0;
   const run = code => { try { return W.eval(code); } catch (e) { console.warn('[nb]', e); return null; } };
-  const SKIN_V = '051226b';
+  const SKIN_V = '081226a';
   function skin() {
     if (!D || !D.head || D.documentElement.classList.contains('nbskin')) return;
     if (isSite && /[?&]print/.test(W.location.search)) return; // דפי הדפסה – בלי שינוי (מדידת העמודים)
     // הדפים הנפרדים (סודוקו, גופים, אוילר) – עור משלהם, רק במסך
-    const ext = !isSite && !isCoach && (W.location.pathname.match(/\/(sudoku|geo6|euler|think|gifted)\.html$/) || [])[1];
+    const ext = !isSite && !isCoach && (W.location.pathname.match(/\/(sudoku|geo6|euler|think|gifted|brain)\.html$/) || [])[1];
     if (!isSite && !isCoach && !ext) return;
     if (ext) D.documentElement.classList.add('nbext', 'pg-' + ext);
     const f = D.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap'; D.head.appendChild(f);
@@ -672,6 +672,7 @@
     if (it.k === 'topic') return openTopic(it.id, cat);
     if (it.k === 'link') { mode = { v: 'ext', cat, name: it.name, from }; F.src = it.href; isSite = false; return render(); }
     if (it.id === 'xsdkGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'sudoku.html?grade=' + GRADE; isSite = false; return render(); }
+    if (it.id === 'xbrnGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'brain.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'xthkGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'think.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'xgftGo') { mode = { v: 'ext', cat, name: it.name, from }; F.src = 'gifted.html?grade=' + GRADE; isSite = false; return render(); }
     if (it.id === 'wpGo') return forward(() => clickHome('#wpGo'), { v: 'area', tab: 'wp', cat, name: it.name });

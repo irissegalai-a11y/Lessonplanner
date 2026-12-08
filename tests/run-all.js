@@ -30,6 +30,7 @@ const RUNS = [
   ['חנוכה – עמודים', 'hanukkah/tests/qa-pages.js', []],
   ['אתגרי חשיבה – מאגר (פותרים בלתי תלויים)', 'think/tests/qa-bank.js', []],
   ['שאלות מחוננים – מאגר (פותרים בלתי תלויים)', 'gifted/tests/qa-bank.js', []],
+  ['אתגר המוח – לוח (חפיפה, כיסוי 2..60, ערבוב)', 'brain/tests/qa-layout.js', []],
   ['סודוקו – מאמן', 'sudoku/tests/qa-coach.js', [quick ? '5' : '20'], /bad [1-9]/],
 ];
 const lines = [], t0 = Date.now(); let bad = 0;
