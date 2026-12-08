@@ -4,11 +4,12 @@
   'use strict';
   const B = window.BRAIN;
   const $ = id => document.getElementById(id);
-  let SECS = 60; // נבחר במסך הפתיחה: 30 / 60 / 90 (ברירת מחדל 60)
+  let SECS = 60; // נבחר במסך הפתיחה: 30 / 60 / 90 / 120 (ברירת מחדל 60)
+  let LAST = 60; // כמה מספרים: 20 / 30 / 40 / 60 (ברירת מחדל 60)
   const URLP = new URLSearchParams(location.search);
   const GRADE = URLP.get('grade') || '6';
   const NS = 'http://www.w3.org/2000/svg';
-  const board = $('board'), msg = $('msg'), nextEl = $('next'), timeEl = $('time'), barEl = $('bar'), timeBox = $('timebox'), ctrls = $('ctrls'), secsBox = $('secs'), sr = $('sr');
+  const board = $('board'), msg = $('msg'), nextEl = $('next'), timeEl = $('time'), barEl = $('bar'), timeBox = $('timebox'), ctrls = $('ctrls'), secsBox = $('secs'), cntBox = $('cnt'), sr = $('sr');
 
   let state = 'idle', nodes = [], els = new Map(), want = 2, t0 = 0, timer = 0, found = 0, announced = {}, tFinal = 0;
 
@@ -19,13 +20,14 @@
   /* ---------- ציור הלוח ---------- */
   function draw(hideNums) {
     board.textContent = '';
-    B.RINGS.forEach(r => el('circle', { class: 'guide', cx: B.CX, cy: B.CY, r: r.r }, board));
+    const C = B.cfg(LAST);
+    C.rings.forEach(r => el('circle', { class: 'guide', cx: B.CX, cy: B.CY, r: r.r }, board));
     const c = el('g', { class: 'center', 'aria-hidden': 'true' }, board);
     el('circle', { cx: B.CX, cy: B.CY, r: B.CENTER_R }, c); const ct = el('text', { x: B.CX, y: B.CY + 1 }, c); ct.textContent = '1';
     els = new Map();
     nodes.forEach(n => {
       const g = el('g', { class: 'node' + (hideNums ? ' hidden' : ''), 'data-n': n.n, role: 'button', tabindex: -1, 'aria-label': hideNums ? 'מספר מוסתר' : String(n.n), 'aria-disabled': hideNums ? 'true' : 'false' }, board);
-      el('circle', { cx: n.x, cy: n.y, r: B.NODE_R }, g);
+      el('circle', { cx: n.x, cy: n.y, r: C.nodeR }, g);
       const t = el('text', { x: n.x, y: n.y + 1 }, g); t.textContent = n.n;
       els.set(n.n, g);
     });
@@ -36,7 +38,7 @@
   /* ---------- בקרות ---------- */
   function renderCtrls() {
     ctrls.textContent = '';
-    secsBox.querySelectorAll('input').forEach(i => { i.disabled = state === 'run'; });
+    [secsBox, cntBox].forEach(bx => bx.querySelectorAll('input').forEach(i => { i.disabled = state === 'run'; }));
     const btn = (txt, cls, fn, id) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = txt; if (id) b.id = id; b.addEventListener('click', fn); ctrls.appendChild(b); return b; };
     if (state === 'idle') btn('▶ התחלת משחק', '', start, 'bStart');
     else if (state === 'run') btn('↺ איפוס', 'sec', reset, 'bReset');
@@ -53,21 +55,21 @@
   /* ---------- מהלך המשחק ---------- */
   function reset() {
     clearInterval(timer); state = 'idle'; want = 2; found = 0; announced = {};
-    nodes = B.make(); draw(true);
+    nodes = B.make(null, LAST); draw(true);
     nextEl.textContent = '–'; showTime(SECS);
-    setMsg('לוחצים על "התחלת משחק" ואז מוצאים את המספרים 2 עד 60 לפי הסדר.');
+    setMsg('לוחצים על "התחלת משחק" ואז מוצאים את המספרים 2 עד ' + LAST + ' לפי הסדר.');
     renderCtrls(); say('המשחק אופס. לחצו על התחלת משחק.');
     const s = $('bStart'); if (s) s.focus({ preventScroll: true });
   }
   function start() {
     clearInterval(timer);
-    nodes = B.make(); draw(false);       // ערבוב חדש בכל סיבוב
+    nodes = B.make(null, LAST); draw(false);       // ערבוב חדש בכל סיבוב
     state = 'run'; want = 2; found = 0; announced = {};
     nextEl.textContent = want; showTime(SECS);
-    setMsg('מצאו את המספרים לפי הסדר – מ-2 ועד 60!');
+    setMsg('מצאו את המספרים לפי הסדר – מ-2 ועד ' + LAST + '!');
     renderCtrls();
     const first = board.querySelector('.node'); if (first) { first.tabIndex = 0; first.focus({ preventScroll: true }); }
-    say('המשחק התחיל. יש ' + SECS + ' שניות. מחפשים את 2.');
+    say('המשחק התחיל. יש ' + (SECS === 120 ? 'שתי דקות' : SECS + ' שניות') + '. מחפשים את 2.');
     t0 = performance.now();
     timer = setInterval(tick, 100);
   }
@@ -84,12 +86,12 @@
       tFinal = Math.min(SECS, (performance.now() - t0) / 1000);
       state = 'won'; showTime(SECS - tFinal);
       nextEl.textContent = '✓';
-      const m = 'כל הכבוד! מצאתם את כל המספרים עד 60 תוך ' + tFinal.toFixed(1) + ' שניות.';
+      const m = 'כל הכבוד! מצאתם את כל המספרים עד ' + LAST + ' תוך ' + tFinal.toFixed(1) + ' שניות.';
       setMsg('🎉 ' + m, 'win'); say(m);
     } else {
       state = 'lost'; showTime(0);
       nextEl.textContent = want;
-      const m = 'הזמן נגמר. נמצאו ' + found + ' מתוך 59 מספרים' + (found ? ' (עד ' + (want - 1) + ')' : '') + '. המספר הבא היה ' + want + '.';
+      const m = 'הזמן נגמר. נמצאו ' + found + ' מתוך ' + (LAST - 1) + ' מספרים' + (found ? ' (עד ' + (want - 1) + ')' : '') + '. המספר הבא היה ' + want + '.';
       setMsg('⏰ ' + m, 'end'); say(m);
       const tg = els.get(want); if (tg) tg.classList.add('target');
     }
@@ -102,7 +104,7 @@
     const g = els.get(n); if (!g || g.classList.contains('found')) return;
     if (n === want) {
       g.classList.add('found'); found++; want++;
-      if (want > B.LAST) return finish(true);
+      if (want > LAST) return finish(true);
       nextEl.textContent = want;
       say('נכון. עכשיו ' + want + '.');
     } else {
@@ -134,13 +136,17 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'run') tick(); });
 
   secsBox.addEventListener('change', e => {
-    const v = +e.target.value; if (state === 'run' || ![30, 60, 90].includes(v)) return;
+    const v = +e.target.value; if (state === 'run' || ![30, 60, 90, 120].includes(v)) return;
     SECS = v; if (state === 'idle') showTime(SECS);
-    say('הזמן נבחר: ' + v + ' שניות.');
+    say('הזמן נבחר: ' + (v === 120 ? 'שתי דקות' : v + ' שניות') + '.');
+  });
+  cntBox.addEventListener('change', e => {
+    const v = +e.target.value; if (state === 'run' || !B.CONFIGS[v]) return;
+    LAST = v; reset(); say('כמות המספרים נבחרה: 2 עד ' + v + '.');
   });
 
   ['toSite', 'toSite2'].forEach(id => { const a = $(id); if (!a) return; a.href = 'nb6.html?grade=' + encodeURIComponent(GRADE) + '#nb-exc'; a.addEventListener('click', () => { try { sessionStorage.setItem('math-cat', 'exc'); } catch (e) { /* לא חובה */ } }); });
 
   window.BRAINAPP = { start, reset, pick, finish, info: () => ({ state, want, found, nodes }) };
-  nodes = B.make(); draw(true); renderCtrls(); showTime(SECS);
+  nodes = B.make(null, LAST); draw(true); renderCtrls(); showTime(SECS);
 })();
