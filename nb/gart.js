@@ -96,6 +96,7 @@
     testLink: () => doc(`<path d="M32 34h32M32 44h26" ${k}/><g transform="translate(34 54)"><rect x="0" y="6" width="18" height="10" rx="5" ${k}/><rect x="12" y="6" width="18" height="10" rx="5" ${k}/></g>`),
     /* ---------- אימון כפל וחילוק ---------- */
     kfGoHome: () => svg(`<rect x="8" y="16" width="62" height="44" rx="6" ${WF}/>${dots(4, 6, 17, 25, 9)}<path d="M8 72h62" ${k}/>${T(39, 92, '4 × 6', 14)}<path d="M80 20v40" ${k}/>${T(88, 44, '4', 12)}`),
+    kspGoHome: () => svg(`<circle cx="50" cy="50" r="40" ${WF}/><circle cx="50" cy="50" r="22" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/>${T(50, 55, '×', 15)}${T(50, 18, '14', 11)}${T(82, 54, '21', 11)}${T(50, 90, '28', 11)}${T(18, 54, '7', 11)}${T(74, 26, '35', 10)}<path d="M72 74l5 5 9-10" ${k}/>`),
     kdGoHome: () => svg(`${[0, 1, 2].map(g => `<rect x="${8 + g * 30}" y="16" width="26" height="40" rx="8" ${WF}/>${dots(4, 2, 16 + g * 30, 24, 10)}`).join('')}${T(50, 86, '24 : 3', 14)}`),
     /* ---------- מצוינות – ספריית חידות ---------- */
     logic: () => svg(`${range(9).map(i => { const c = i % 3, r = Math.floor(i / 3), x = 14 + c * 25, y = 14 + r * 25, last = i === 6;
@@ -130,7 +131,7 @@
   // צבע רקע לכל איור – צבעי הספרייה (חיים ובהירים); ברירת מחדל לפי סדר
   const PAL = ['#E2B65C', '#4FA3A5', '#6E8FC4', '#79A88A', '#D88A6A', '#8C8FB8', '#C98FA8', '#9DB660'];
   const GC = { raceGo: 0, dfgGo: 1, memGo: 2, erGo0: 5, whGo0: 4, tfGo0: 3, pathGo2: 0, milGo: 6, warGo1: 2, dlGo: 1, fjGo: 2, fdGo: 5, cityGo: 3, gbGo: 7, jeoGoG: 4, clsGamesG: 1,
-    lpTop: 2, clsOpen: 1, clsGames: 4, dfT: 0, succTab: 3, exitTab: 6, testPick: 2, mkGo: 4, testLink: 1, kfGoHome: 0, kdGoHome: 1,
+    lpTop: 2, clsOpen: 1, clsGames: 4, dfT: 0, succTab: 3, exitTab: 6, testPick: 2, mkGo: 4, testLink: 1, kfGoHome: 0, kdGoHome: 1, kspGoHome: 3,
     logic: 2, lgSeq: 1, lgAna: 6, lgNum: 0, lgFold: 4, lgAll: 5, xpalGo: 3, xeulerGo: 7, xcubGo: 2, xmagGo: 0, xgrwGo: 1, xsdkGo: 5, xthkGo: 6, xbrnGo: 3, xgftGo: 3, dfGo: 0, mulAreaGo: 4, printC: 2, toolsLib: 1, jeoGo: 4, warGo2: 2, mtGo0: 6, dlTeamGo: 1, tfTeamGo: 3, cqGo0: 7, bingoGo: 0, hxGo: 2, mdGo: 4, esGo: 3, tgGo: 0, odGo: 5, doGo: 6, dlTool: 1, fjTool: 2, fdTool: 5 };
   const art = id => (GA[id] || GA.lgAll)();
   const color = (id, i) => PAL[GC[id] != null ? GC[id] : (i || 0) % PAL.length];

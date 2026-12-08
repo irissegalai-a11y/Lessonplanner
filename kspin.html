@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light dark"><style id="mic-cs">/* מצב לילה בטלפון: האתר "תומך" בלילה כדי שהדפדפן לא יכהה אותו בכוח – ונשאר במראה של יום */:root{color-scheme:light dark}@media (prefers-color-scheme:dark){:where(html){color:#000}:where(input,select,textarea,button){background-color:#fff;color:#000}:where(input[type=radio],input[type=checkbox],input[type=range],progress,meter){color-scheme:light}:where(input,textarea)::placeholder{color:#757575}}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כפולות במעגלים – mathinclass</title>
+<meta name="description" content="כפולות במעגלים: בוחרים לוח כפל ומוצאים את כל הכפולות שלו על מעגלים מסתובבים, לפני שהזמן נגמר">
+<link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f6f4fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;600;700&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kspin/kspin.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" id="toSite" href="nb6.html?grade=6">mathinclass</a>
+  <span class="ttl">🎡 כפולות במעגלים</span>
+  <a class="back-site" id="toSite2" href="nb6.html?grade=6">→ חזרה לאתר</a>
+</header>
+<main class="wrap" id="app">
+
+  <!-- מסך בחירה -->
+  <section id="setup" aria-labelledby="setupT">
+    <h1 id="setupT" class="h1">כפולות במעגלים</h1>
+    <p class="lead">בוחרים לוח כפל, רמה וזמן. במשחק לוחצים על <b>כל הכפולות</b> של הלוח שבחרתם – בכל סדר – בזמן שהמעגלים מסתובבים.</p>
+    <fieldset class="pick" id="tblBox"><legend>איזה לוח כפל?</legend>
+      <div class="chips tbl" id="tblChips"></div>
+    </fieldset>
+    <fieldset class="pick" id="lvBox"><legend>רמה</legend>
+      <div class="lvs">
+        <label class="lv"><input type="radio" name="lv" value="practice" checked><span><b>תרגול לוח הכפל</b><small id="lvDescP">המספרים מ-1 עד המכפלה העשירית של הלוח שבחרתם.</small></span></label>
+        <label class="lv"><input type="radio" name="lv" value="extended"><span><b>אתגר מורחב עד 60</b><small id="lvDescE">המספרים 1 עד 60, ומחפשים את כל הכפולות של הלוח שבחרתם.</small></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="pick" id="secBox"><legend>כמה זמן?</legend>
+      <div class="chips">
+        <label><input type="radio" name="secs" value="30"><span>30 שניות</span></label>
+        <label><input type="radio" name="secs" value="60" checked><span>60 שניות</span></label>
+        <label><input type="radio" name="secs" value="90"><span>90 שניות</span></label>
+      </div>
+    </fieldset>
+    <div class="ctrls">
+      <button type="button" class="btn" id="bStart" disabled aria-describedby="startHint">▶ התחלת משחק</button>
+    </div>
+    <p class="hint" id="startHint">בחרו לוח כפל כדי להתחיל.</p>
+    <p class="note">לא נשמר ולא נשלח שום מידע על המשחק.</p>
+  </section>
+
+  <!-- לוח המשחק -->
+  <section id="play" hidden aria-label="לוח המשחק">
+    <div class="hud" aria-label="מצב המשחק">
+      <div class="hud-next">
+        <span class="hud-l">מוצאים</span>
+        <span class="hud-t" id="goal">כפולות של 3</span>
+      </div>
+      <div class="hud-msg" id="msg"></div>
+      <div class="hud-time" id="timebox">
+        <span class="hud-l">זמן</span>
+        <span class="hud-v" id="time" dir="ltr" role="timer" aria-live="off">60</span>
+        <span class="bar" aria-hidden="true"><span id="bar"></span></span>
+      </div>
+    </div>
+    <div class="prog" aria-hidden="true"><span id="progBar"></span></div>
+    <div class="boardwrap">
+      <svg id="board" viewBox="0 0 600 600" role="group" aria-label="לוח המספרים" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="count" id="count" aria-hidden="true" hidden></div>
+    </div>
+    <div class="ctrls" id="ctrls"></div>
+    <div class="summary" id="summary" hidden></div>
+  </section>
+</main>
+<div class="sr" id="sr" role="status" aria-live="polite"></div>
+<footer class="credit">© איריס סגל · כפולות במעגלים · גרסה 1.0</footer>
+<script src="kspin/layout.js?v=1"></script>
+<script src="kspin/app.js?v=1"></script>
+</body>
+</html>
