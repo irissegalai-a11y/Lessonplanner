@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark"><style id="mic-cs">/* מצב לילה בטלפון: האתר "תומך" בלילה כדי שהדפדפן לא יכהה אותו בכוח – ונשאר במראה של יום */:root{color-scheme:light dark}@media (prefers-color-scheme:dark){:where(html){color:#000}:where(input,select,textarea,button){background-color:#fff;color:#000}:where(input[type=radio],input[type=checkbox],input[type=range],progress,meter){color-scheme:light}:where(input,textarea)::placeholder{color:#757575}}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- הדף לא שולח שום דבר לשום מקום: אין חיבור לרשת, אין טפסים, אין קבצים חיצוניים -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; img-src 'none'; base-uri 'none'">
+<title>הגדרת קודים</title>
+<style>
+  :root { --ink: #222; --muted: #5a554c; --bg: #fbf8f1; --card: #fff; --edge: #d9d2c3; --ok: #1d7a46; --bad: #b3261e; --brand: #cc4026; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  label { display: block; font-weight: 600; margin-top: 10px; }
+  input { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 8px; margin-top: 4px; direction: ltr; text-align: left; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+  button { font: inherit; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; margin-top: 12px; }
+  button.sec { background: #fff; color: var(--brand); }
+  .err { color: var(--bad); font-size: .92rem; min-height: 1.2em; }
+  .ok { color: var(--ok); }
+  textarea { width: 100%; min-height: 220px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; direction: ltr; text-align: left; border: 1px solid var(--edge); border-radius: 8px; padding: 8px; }
+  ol li { margin: 4px 0; }
+  code { background: #f1ece1; padding: 0 4px; border-radius: 4px; direction: ltr; unicode-bidi: embed; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔐 הגדרת קודים לאתר</h1>
+  <p class="muted">הדף הזה רץ רק בדפדפן שלך. הוא לא שולח את הקודים לשום מקום (חסום לרשת). הקודים עצמם לא נשמרים – רק "טביעת אצבע" שאי אפשר לשחזר ממנה קוד ארוך.</p>
+
+  <div class="card">
+    <b>כללים לקוד חזק</b>
+    <ul class="muted">
+      <li>לפחות 10 תווים, ועדיף 12 ומעלה. מותר לשלב אותיות באנגלית, ספרות וסימנים.</li>
+      <li>שלושה קודים <b>שונים</b>: מנהלת (רק את), מורות (לכל המורות), חוברות (להורים/לרוכשי חוברות).</li>
+      <li>לא להשתמש בקודים הישנים – הם כבר הופיעו בקבצים ציבוריים.</li>
+      <li>לרשום את הקודים במקום בטוח (למשל מנהל סיסמאות). אם קוד נשכח – פשוט מייצרים קובץ חדש בדף הזה.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="form">
+    <label for="admin1">קוד מנהלת האתר (רק לך)</label>
+    <div class="two"><input id="admin1" type="password" autocomplete="new-password" placeholder="קוד"><input id="admin2" type="password" autocomplete="new-password" placeholder="שוב, לאימות"></div>
+    <label for="staff1">קוד המורות</label>
+    <div class="two"><input id="staff1" type="password" autocomplete="new-password" placeholder="קוד"><input id="staff2" type="password" autocomplete="new-password" placeholder="שוב, לאימות"></div>
+    <label for="book1">קוד החוברות (פותח רק חוברות והדפסה בלי הגבלה)</label>
+    <div class="two"><input id="book1" type="password" autocomplete="new-password" placeholder="קוד"><input id="book2" type="password" autocomplete="new-password" placeholder="שוב, לאימות"></div>
+    <p class="muted">שדה שנשאר ריק – הקוד הישן של אותו תפקיד ימשיך לעבוד. מומלץ למלא את שלושתם.</p>
+    <div class="err" id="err"></div>
+    <button type="button" id="make">יצירת קובץ ההגדרות</button>
+  </div>
+
+  <div class="card" id="outBox" hidden>
+    <b class="ok">✔ הקובץ מוכן.</b> זה התוכן החדש של הקובץ <code>auth-config.js</code>:
+    <textarea id="out" readonly></textarea>
+    <button type="button" id="copy">העתקה</button> <span id="copyMsg" class="muted"></span>
+    <h3>איך מעדכנים באתר (בלי למסור את הקודים לאף אחד)</h3>
+    <ol>
+      <li>נכנסים ל-GitHub, למאגר <b>Lessonplanner</b>, לענף של האתר החי.</li>
+      <li>פותחים את הקובץ <code>auth-config.js</code> ולוחצים על העיפרון (Edit).</li>
+      <li>מוחקים את כל התוכן, מדביקים את מה שהעתקת, ולוחצים <b>Commit changes</b>.</li>
+      <li>אחרי כ-10 דקות הקודים החדשים פעילים. כל מורה מקלידה את הקוד החדש פעם אחת בכל מכשיר.</li>
+    </ol>
+    <p class="muted">בקובץ יש רק טביעות אצבע ו"מלח" אקראי. גם מי שרואה את הקובץ לא יכול לדעת מהם הקודים.</p>
+  </div>
+
+  <div class="card">
+    <b>בדיקה: איזה תפקיד פותח קוד?</b>
+    <p class="muted">אחרי יצירת הקובץ אפשר להקליד כאן קוד ולוודא שהוא מזוהה נכון (נבדק מול הקובץ שנוצר עכשיו).</p>
+    <input id="tst" type="password" autocomplete="off" placeholder="קוד לבדיקה">
+    <button type="button" class="sec" id="tstGo">בדיקה</button> <span id="tstMsg"></span>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var ITER = 310000, cfg = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); };
+  var enc = new TextEncoder();
+  function sha(str) { return crypto.subtle.digest('SHA-256', enc.encode(str)).then(hex); }
+  function derive(code, salt) {
+    return crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: ITER, hash: 'SHA-256' }, k, 256);
+    }).then(hex);
+  }
+  function fp(role, code, salt) { return derive(code.trim(), salt).then(function (k) { return sha('mic:' + role + ':' + k); }); }
+  if (!window.crypto || !crypto.subtle) { $('err').textContent = 'הדפדפן לא תומך בהצפנה בדף הזה. פתחו את הדף בכתובת https (באתר עצמו).'; $('make').disabled = true; }
+  $('make').onclick = function () {
+    var err = $('err'), roles = ['admin', 'staff', 'book'], codes = {};
+    err.textContent = '';
+    for (var i = 0; i < roles.length; i++) {
+      var r = roles[i], a = $(r + '1').value.trim(), b = $(r + '2').value.trim();
+      if (a !== b) { err.textContent = 'שני השדות של אחד הקודים לא זהים. בדקו שוב.'; $(r + '1').focus(); return; }
+      if (a && a.length < 10) { err.textContent = 'קוד קצר מדי – לפחות 10 תווים.'; $(r + '1').focus(); return; }
+      codes[r] = a;
+    }
+    var vals = roles.map(function (r) { return codes[r]; }).filter(Boolean);
+    if (!vals.length) { err.textContent = 'מלאו לפחות קוד אחד.'; return; }
+    if (new Set(vals).size !== vals.length) { err.textContent = 'כל קוד צריך להיות שונה מהאחרים.'; return; }
+    var salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    $('make').disabled = true; $('make').textContent = 'מחשבים… (כמה שניות)';
+    Promise.all(roles.map(function (r) { return codes[r] ? fp(r, codes[r], salt) : Promise.resolve(''); })).then(function (f) {
+      cfg = { v: 1, salt: salt, iter: ITER, admin: f[0], staff: f[1], book: f[2] };
+      var d = new Date(), stamp = d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+      $('out').value = '/* MathInClass – הגדרות הקודים (רק טביעות אצבע, לא הקודים עצמם). נוצר ב-set-codes.html, ' + stamp + '.\n' +
+        ' * שדה ריק = הקוד הישן של אותו תפקיד ממשיך לעבוד.\n */\n' +
+        'window.MIC_AUTH_CONFIG = {\n  v: 1,\n  salt: \'' + salt + '\',\n  iter: ' + ITER + ',\n  admin: \'' + f[0] + '\',\n  staff: \'' + f[1] + '\',\n  book: \'' + f[2] + '\'\n};\n';
+      $('outBox').hidden = false;
+      roles.forEach(function (r) { $(r + '1').value = ''; $(r + '2').value = ''; });
+      $('make').disabled = false; $('make').textContent = 'יצירת קובץ ההגדרות';
+      $('outBox').scrollIntoView({ behavior: 'smooth' });
+    }).catch(function () { err.textContent = 'משהו לא עבד. נסו שוב.'; $('make').disabled = false; $('make').textContent = 'יצירת קובץ ההגדרות'; });
+  };
+  $('copy').onclick = function () {
+    var t = $('out'); t.select();
+    try { navigator.clipboard.writeText(t.value).then(function () { $('copyMsg').textContent = 'הועתק ✔'; }, function () { document.execCommand('copy'); $('copyMsg').textContent = 'הועתק ✔'; }); }
+    catch (e) { document.execCommand('copy'); $('copyMsg').textContent = 'הועתק ✔'; }
+  };
+  $('tstGo').onclick = function () {
+    var m = $('tstMsg');
+    if (!cfg) { m.textContent = 'קודם יוצרים קובץ למעלה.'; return; }
+    var code = $('tst').value.trim(); if (!code) return;
+    m.textContent = 'בודקים…';
+    derive(code, cfg.salt).then(function (k) {
+      return Promise.all(['admin', 'staff', 'book'].map(function (r) { return sha('mic:' + r + ':' + k); }));
+    }).then(function (f) {
+      var names = { admin: 'מנהלת האתר', staff: 'מורות', book: 'חוברות בלבד' }, hit = null;
+      ['admin', 'staff', 'book'].forEach(function (r, i) { if (cfg[r] && cfg[r] === f[i]) hit = r; });
+      m.textContent = hit ? '✔ הקוד פותח: ' + names[hit] : '✘ הקוד לא מזוהה';
+      $('tst').value = '';
+    });
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* גופנים סטטיים (TrueType) – כדי שה-PDF/הדפסה יכילו גופן רגיל ולא Type 3 (מוצג ריק בחלק מהמציגים). רישיון OFL. */
+@font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/FrankRuhlLibre-500.ttf) format('truetype'); }
+@font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/FrankRuhlLibre-700.ttf) format('truetype'); }
+@font-face { font-family: 'Heebo'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/Heebo-400.ttf) format('truetype'); }
+@font-face { font-family: 'Heebo'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/Heebo-500.ttf) format('truetype'); }
+@font-face { font-family: 'Heebo'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/Heebo-600.ttf) format('truetype'); }
+@font-face { font-family: 'Heebo'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/Heebo-700.ttf) format('truetype'); }
+@font-face { font-family: 'Heebo'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/Heebo-800.ttf) format('truetype'); }

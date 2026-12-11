@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light dark"><style id="mic-cs">/* מצב לילה בטלפון: האתר "תומך" בלילה כדי שהדפדפן לא יכהה אותו בכוח – ונשאר במראה של יום */:root{color-scheme:light dark}@media (prefers-color-scheme:dark){:where(html){color:#000}:where(input,select,textarea,button){background-color:#fff;color:#000}:where(input[type=radio],input[type=checkbox],input[type=range],progress,meter){color-scheme:light}:where(input,textarea)::placeholder{color:#757575}}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אתגר המוח – mathinclass</title>
+<meta name="description" content="אתגר המוח: מוצאים את המספרים 2 עד 60 לפי הסדר, על לוח עגול, לפני שנגמר הזמן">
+<link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f6f4fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;600;700&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brain/brain.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" id="toSite" href="nb6.html?grade=6">mathinclass</a>
+  <span class="ttl">⏱️ אתגר המוח</span>
+  <a class="back-site" id="toSite2" href="nb6.html?grade=6">→ חזרה לאתר</a>
+</header>
+<main class="wrap" id="app">
+  <section class="hud" aria-label="מצב המשחק">
+    <div class="hud-next">
+      <span class="hud-l">המספר הבא</span>
+      <span class="hud-v" id="next" dir="ltr">–</span>
+    </div>
+    <div class="hud-msg" id="msg">לוחצים על "התחלת משחק" ואז מוצאים את המספרים 2 עד 60 לפי הסדר.</div>
+    <div class="hud-time" id="timebox">
+      <span class="hud-l">זמן</span>
+      <span class="hud-v" id="time" dir="ltr" role="timer" aria-live="off">60</span>
+      <span class="bar" aria-hidden="true"><span id="bar"></span></span>
+    </div>
+  </section>
+  <div class="boardwrap">
+    <svg id="board" viewBox="0 0 600 600" role="group" aria-label="לוח המספרים" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <fieldset class="secs" id="secs"><legend>זמן למשחק</legend>
+    <label><input type="radio" name="secs" value="30"><span>30 שניות</span></label>
+    <label><input type="radio" name="secs" value="60" checked><span>60 שניות</span></label>
+    <label><input type="radio" name="secs" value="90"><span>90 שניות</span></label>
+    <label><input type="radio" name="secs" value="120"><span>2 דקות</span></label>
+  </fieldset>
+  <fieldset class="secs" id="cnt"><legend>כמה מספרים</legend>
+    <label><input type="radio" name="cnt" value="20"><span>עד 20</span></label>
+    <label><input type="radio" name="cnt" value="30"><span>עד 30</span></label>
+    <label><input type="radio" name="cnt" value="40"><span>עד 40</span></label>
+    <label><input type="radio" name="cnt" value="60" checked><span>עד 60</span></label>
+  </fieldset>
+  <div class="ctrls" id="ctrls"></div>
+  <fieldset class="secs" id="mode"><legend>קושי</legend>
+    <label><input type="radio" name="mode" value="static" checked><span>מעגלים עומדים</span></label>
+    <label><input type="radio" name="mode" value="slow"><span>סיבוב איטי</span></label>
+    <label><input type="radio" name="mode" value="fast"><span>סיבוב מהיר</span></label>
+  </fieldset>
+  <p class="note">מוצאים ולוחצים לפי הסדר: קודם 2, אחר כך 3, וכך עד המספר האחרון שבחרתם. אפשר גם עם המקלדת: חצים לתנועה, Enter או רווח לבחירה. לא נשמר ולא נשלח שום מידע.</p>
+</main>
+<div class="sr" id="sr" role="status" aria-live="polite"></div>
+<footer class="credit">© איריס סגל · אתגר המוח · גרסה 1.0</footer>
+<script src="brain/layout.js?v=1"></script>
+<script src="brain/app.js?v=1"></script>
+</body>
+</html>

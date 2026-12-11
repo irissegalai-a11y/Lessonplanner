@@ -1,0 +1,115 @@
+/* מתחם חנוכה – כיתה ו' · דפי עבודה להדפסה (A4, RTL)
+   עמוד = section.pg בגודל קבוע. כל משימה (.task) נשארת שלמה בתוך עמוד אחד – החלוקה לעמודים נקבעת בתוכן,
+   ובדיקה אוטומטית (tests/qa-pages.js) מוודאת שאין גלישה. */
+@page { size: A4; margin: 0; }
+:root {
+  --navy: #1f3a66; --blue: #2f5d9e; --sky: #e6eef8; --gold: #b8862b; --gold2: #d9ae4f; --goldsoft: #f6ecd6;
+  --cream: #fbf7ee; --ink: #1d2430; --muted: #5a6170; --line: #c9cfd9; --grid: #dfe4ec; --ok: #2e7d4f;
+  --flame: #e8a33a; --flame2: #f3cf6b; --hl: #fff3cf;
+}
+html.bw {
+  --navy: #111; --blue: #333; --sky: #f1f1f1; --gold: #444; --gold2: #777; --goldsoft: #eee;
+  --cream: #fff; --ink: #000; --muted: #444; --line: #999; --grid: #cfcfcf; --ok: #000;
+  --flame: #888; --flame2: #ccc; --hl: #eee;
+}
+html.bw svg { filter: grayscale(1); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e6df; color: var(--ink); font-family: 'Heebo', 'Assistant', Arial, sans-serif; }
+.pg { width: 210mm; height: 297mm; padding: 11mm 14mm 9mm; background: #fff; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; direction: rtl; text-align: right; font-size: 11pt; line-height: 1.5;
+  page-break-after: always; break-after: page; margin: 0 auto; }
+.pg:last-child { page-break-after: auto; break-after: auto; }
+/* מסגרת עדינה – פס זהב דק בשוליים */
+.pg::before { content: ''; position: absolute; inset: 6mm; border: .35mm solid var(--gold2); border-radius: 3mm; pointer-events: none; opacity: .55; }
+.pg-h { display: flex; align-items: center; gap: 3mm; padding-bottom: 2mm; border-bottom: .5mm solid var(--gold2); min-height: 13mm; position: relative; }
+.pg-h .ttl { flex: 1; }
+.pg-h .ttl small { display: block; font-size: 8.5pt; color: var(--gold); font-weight: 600; letter-spacing: .2px; }
+.pg-h .ttl b { display: block; font-family: 'Frank Ruhl Libre', 'Heebo', serif; font-size: 17pt; font-weight: 700; color: var(--navy); line-height: 1.15; }
+.pg-h .lvl { font-size: 8.5pt; color: var(--navy); text-align: center; line-height: 1.2; white-space: nowrap; }
+.pg-h .lvl .fl { display: flex; gap: .8mm; justify-content: center; margin-bottom: .6mm; }
+.pg-h .hart { width: 15mm; height: 13mm; flex: 0 0 auto; }
+.who { display: flex; gap: 6mm; margin: 2.5mm 0 0; font-size: 10pt; color: var(--muted); }
+.who span { display: flex; align-items: flex-end; gap: 1.5mm; }
+.who i { display: inline-block; border-bottom: .3mm solid var(--muted); height: 5mm; }
+.pg-b { flex: 1; overflow: hidden; padding-top: 3mm; display: flex; flex-direction: column; gap: 4.2mm; }
+.pg-f { height: 6mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8pt; color: var(--muted); border-top: .3mm solid var(--line); padding-top: 1mm; }
+.pg-f .brand { direction: ltr; font-weight: 600; color: var(--gold); }
+/* פתיח */
+.intro { background: var(--cream); border: .35mm solid var(--goldsoft); border-radius: 3mm; padding: 3mm 4mm; display: flex; gap: 4mm; align-items: center; font-size: 10.5pt; }
+.intro .ia { flex: 0 0 auto; }
+.intro p { margin: 0 0 1mm; }
+.intro p:last-child { margin: 0; }
+/* משימה */
+.task { break-inside: avoid; }
+.tk-h { display: flex; align-items: baseline; gap: 2.5mm; margin-bottom: 1.5mm; }
+.tk-n { flex: 0 0 auto; width: 7mm; height: 7mm; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 10.5pt; display: inline-flex; align-items: center; justify-content: center; transform: translateY(1mm); }
+.tk-t { font-weight: 700; font-size: 11.5pt; color: var(--navy); }
+.tk-k { font-size: 8.5pt; color: var(--gold); font-weight: 600; border: .3mm solid var(--gold2); border-radius: 2mm; padding: 0 1.6mm; white-space: nowrap; }
+.task p { margin: 0 0 1.5mm; }
+.task ol.sub { margin: 0; padding-inline-start: 6mm; }
+.task ol.sub > li { margin-bottom: 1.8mm; padding-inline-start: .5mm; }
+.task ol.sub[type=a] { list-style-type: hebrew; }
+.hint { font-size: 9.5pt; color: var(--muted); background: var(--sky); border-radius: 2mm; padding: 1.2mm 2.5mm; margin: 1mm 0 1.5mm; display: flex; gap: 1.5mm; align-items: flex-start; }
+.hint b { color: var(--blue); white-space: nowrap; }
+.enr { display: inline-block; font-size: 8pt; font-weight: 700; color: #fff; background: var(--gold); border-radius: 1.5mm; padding: 0 1.6mm; margin-inline-start: 1.5mm; }
+/* שטחי כתיבה */
+.lines { margin: 1mm 0 0; }
+.lines i { display: block; height: 8.5mm; border-bottom: .3mm solid var(--line); }
+.work { border: .3mm solid var(--line); border-radius: 2mm; margin: 1mm 0 0; position: relative;
+  background-image: linear-gradient(var(--grid) .25mm, transparent .25mm), linear-gradient(90deg, var(--grid) .25mm, transparent .25mm);
+  background-size: 5mm 5mm; background-position: -.25mm -.25mm; }
+.work .wl { position: absolute; top: 1mm; right: 2mm; font-size: 8pt; color: var(--muted); background: #fff; padding: 0 1mm; }
+.ans { display: flex; align-items: flex-end; gap: 2mm; margin-top: 1.5mm; font-weight: 600; font-size: 10.5pt; }
+.ans i { flex: 1; border-bottom: .35mm solid var(--ink); height: 6mm; max-width: 70mm; }
+.box { display: inline-block; min-width: 13mm; height: 9mm; border: .35mm solid var(--ink); border-radius: 1.2mm; vertical-align: middle; background: #fff; }
+.row2 { display: flex; gap: 5mm; align-items: flex-start; }
+.row2 > * { flex: 1; }
+.check { display: inline-flex; gap: 4mm; margin-inline-start: 2mm; }
+.check span::before { content: ''; display: inline-block; width: 3.6mm; height: 3.6mm; border: .35mm solid var(--ink); border-radius: .8mm; margin-inline-end: 1.2mm; vertical-align: -0.6mm; }
+/* טבלאות – העמודה הראשונה מימין */
+table.t { border-collapse: collapse; direction: rtl; width: 100%; font-size: 10.5pt; }
+table.t th, table.t td { border: .3mm solid #8d97a8; padding: 1mm 1.5mm; text-align: center; height: 10.5mm; vertical-align: middle; }
+table.t th { background: var(--sky); color: var(--navy); font-weight: 700; font-size: 10pt; height: auto; padding: 1.5mm; }
+table.t td.k { background: var(--cream); font-weight: 600; text-align: right; }
+table.t td.g { background: var(--goldsoft); }
+table.t td.blank { background: #fff; }
+html.bw table.t th { background: #e6e6e6; }
+/* מתמטיקה: שבר עם קו אופקי, מספר מעורב, תרגיל משמאל לימין */
+.m { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: .92em; line-height: 1.05; margin: 0 .3mm; }
+.fr > span { display: block; padding: 0 .5mm; }
+.fr > span:first-child { border-bottom: .3mm solid currentColor; padding-bottom: .2mm; }
+.fr > span:last-child { padding-top: .2mm; }
+.mx { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; white-space: nowrap; }
+.mx > b { font-weight: inherit; margin-left: .2mm; }
+/* כרטיס מתכון / לוח תוצאות */
+.card { border: .5mm solid var(--gold2); border-radius: 3mm; background: var(--cream); padding: 3mm 4mm; position: relative; }
+.card h4 { margin: 0 0 1.5mm; font-family: 'Frank Ruhl Libre', 'Heebo', serif; font-size: 13pt; color: var(--navy); }
+.recipe { display: grid; grid-template-columns: 1fr 1fr; gap: .4mm 8mm; font-size: 10.3pt; line-height: 1.35; }
+.recipe div { display: flex; justify-content: space-between; align-items: center; border-bottom: .25mm dotted var(--gold2); padding: .2mm 0; min-height: 8mm; }
+.recipe div b { font-weight: 700; color: var(--navy); }
+.fig { display: flex; justify-content: center; align-items: center; gap: 6mm; margin: 1mm 0; }
+.fig figure { margin: 0; text-align: center; font-size: 9.5pt; color: var(--muted); }
+.fig figcaption { margin-top: .8mm; }
+svg text { font-family: 'Heebo', Arial, sans-serif; }
+.claim { border-inline-start: 1.2mm solid var(--gold2); background: var(--cream); padding: 1.5mm 3mm; margin: 1mm 0 2mm; border-radius: 0 2mm 2mm 0; font-size: 10.5pt; }
+.claim b { color: var(--navy); }
+.chal { border: .5mm dashed var(--gold); border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.chal .tk-n { background: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: 2mm; margin: 1mm 0; }
+.chips > span { border: .3mm solid var(--line); border-radius: 1.5mm; padding: .3mm 2mm; background: #fff; }
+.spacer { flex: 1; }
+/* דפי פתרונות */
+.sol .pg-h .ttl b { font-size: 15pt; }
+.sol .tag { display: inline-block; font-size: 8pt; background: var(--navy); color: #fff; border-radius: 1.5mm; padding: 0 1.8mm; margin-inline-start: 1.5mm; vertical-align: 1px; }
+.sol .sk { font-size: 9.8pt; line-height: 1.45; }
+.sol .sk p { margin: 0 0 1mm; }
+.sol .sk h5 { margin: 0 0 .8mm; font-size: 10.5pt; color: var(--navy); }
+.sol .ped { background: var(--goldsoft); border-radius: 2mm; padding: 1.5mm 3mm; font-size: 9.5pt; }
+.sol .err { color: #8a3b12; }
+html.bw .sol .err { color: #000; font-style: italic; }
+.cols2 { columns: 2; column-gap: 6mm; }
+.cols2 > * { break-inside: avoid; }
+/* צפייה במסך */
+@media screen { .pg { margin: 8mm auto; box-shadow: 0 2px 14px rgba(0,0,0,.18); } }
+@media print { body { background: #fff; } .pg { margin: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
