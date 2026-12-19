@@ -34,6 +34,8 @@ const RUNS = [
   ['שאלות מחוננים – מאגר (פותרים בלתי תלויים)', 'gifted/tests/qa-bank.js', []],
   ['אתגר המוח – לוח (חפיפה, כיסוי 2..60, ערבוב)', 'brain/tests/qa-layout.js', []],
   ['כפולות במעגלים – לוח (כל הלוחות והרמות, בלי חפיפה בשום זווית)', 'kspin/tests/qa-layout.js', [quick ? '60' : '300']],
+  ['מהאינטרנט לטקסט מידעי – מנוע (ניקוי, משפטים, סימונים, העתקה, Word)', 'meida/tests/qa-core.js', []],
+  ['מהאינטרנט לטקסט מידעי – כל המסלול, מחשב וטלפון', 'tests/suites/meida.test.js', []],
   ['סודוקו – מאמן', 'sudoku/tests/qa-coach.js', [quick ? '5' : '20'], /bad [1-9]/],
 ];
 const lines = [], t0 = Date.now(); let bad = 0;
