@@ -113,5 +113,29 @@ for (const sec of secs) for (const u of M.units(sec)) {
   ok(M.crc32(new TextEncoder().encode('123456789')) === 0xcbf43926, 'CRC32 נכון');
 }
 
-console.log(bad ? `\n✘ ${bad} נכשלו` : '\n✔ הכול עבר');
-process.exit(bad ? 1 : 0);
+// קישורים
+{
+  const L = q => JSON.stringify(M.wikiLink(q));
+  ok(M.wikiLink('חנה סנש') === null, 'שם (לא קישור) – חיפוש רגיל');
+  ok(L('https://he.wikipedia.org/wiki/%D7%97%D7%A0%D7%94_%D7%A1%D7%A0%D7%A9#%D7%99%D7%9C%D7%93%D7%95%D7%AA') === JSON.stringify({ lang: 'he', title: 'חנה סנש', anchor: 'ילדות' }), 'קישור לערך עם פרק');
+  ok(M.wikiLink('he.m.wikipedia.org/wiki/חנה_סנש').title === 'חנה סנש', 'קישור מהטלפון בלי https');
+  ok(M.wikiLink('https://he.wikipedia.org/w/index.php?title=%D7%97%D7%A0%D7%94&oldid=1').title === 'חנה', 'קישור index.php?title=');
+  ok(M.wikiLink('https://en.wikipedia.org/wiki/X').lang === 'en', 'ויקיפדיה בשפה אחרת');
+  ok(M.wikiLink('www.example.org/a').other === 'https://www.example.org/a', 'אתר אחר');
+  const sx = M.parseWiki(SAMPLE.extract);
+  ok(sx[M.secByAnchor(sx, 'מראה')].t === 'מראה' && M.secByAnchor(sx, 'אין כזה') === 0 && M.secByAnchor(sx, '') === 0, 'פרק לפי עוגן');
+}
+// קריאת Word: בלי דחיסה (מהכלי עצמו) ועם דחיסה (python zipfile)
+(async () => {
+  const z = M.docx(M.wP([{ t: 'ילדות' }]) + M.wP([{ t: 'היא נולדה ' }, { t: 'בעיר & גדלה.' }]));
+  ok(await M.docxText(z) === 'ילדות\n\nהיא נולדה בעיר & גדלה.', 'Word בלי דחיסה');
+  const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
+  const f = path.join(os.tmpdir(), 'meida-qa-defl.docx');
+  const xml = '<w:document xmlns:w="x"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>ילדות</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">היא נולדה </w:t></w:r><w:r><w:tab/><w:t>&amp; גדלה &#1488;.</w:t></w:r></w:p><w:p/></w:body></w:document>';
+  const py = cp.spawnSync('python3', ['-I', '-c', 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED);z.writestr("[Content_Types].xml","<a/>");z.writestr("word/document.xml",sys.argv[2]);z.close()', f, xml]);
+  ok(py.status === 0 && await M.docxText(fs.readFileSync(f)) === 'ילדות\n\nהיא נולדה  & גדלה א.', 'Word עם דחיסה, טאב וישויות');
+  let threw = false; try { await M.docxText(new TextEncoder().encode('not a zip')); } catch (e) { threw = true; }
+  ok(threw, 'קובץ שאינו Word – שגיאה (לא קריסה שקטה)');
+  console.log(bad ? `\n✘ ${bad} נכשלו` : '\n✔ הכול עבר');
+  process.exit(bad ? 1 : 0);
+})();

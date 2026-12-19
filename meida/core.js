@@ -224,7 +224,8 @@
 
   /* סוגי נושא → קטגוריות מוצעות */
   const TYPES = [
-    { id: 'person', ic: '🧑‍🔬', t: 'דמות', cats: ['ילדות ומשפחה', 'מה עשה / עשתה?', 'קשיים ואתגרים', 'למה זוכרים אותו / אותה?', 'עובדות מעניינות'] },
+    /* פרויקט דמויות מופת: 4 הראשונות הן ברירת המחדל, השאר – רעיונות */
+    { id: 'person', ic: '🧑‍🔬', t: 'דמות', cats: ['ילדות ומשפחה', 'מה עשה / עשתה?', 'קשיים ואתגרים', 'למה הוא / היא דמות מופת?', 'תכונות וערכים', 'לימודים ודרך', 'פרסים והוקרה', 'עובדות מעניינות'] },
     { id: 'animal', ic: '🦒', t: 'בעל חיים או צמח', cats: ['מראה', 'בית גידול', 'מזון', 'רבייה', 'סכנות ושמירה'] },
     { id: 'place', ic: '🗺️', t: 'מקום', cats: ['מיקום', 'היסטוריה', 'אנשים ותושבים', 'מה מיוחד שם?'] },
     { id: 'event', ic: '📜', t: 'אירוע', cats: ['מתי ואיפה?', 'סיבות', 'מה קרה?', 'תוצאות'] },
@@ -276,5 +277,64 @@
   }
   const hex = c => c.replace('#', '').toUpperCase();
 
-  root.MEIDA = { cleanLine, parseWiki, parsePlain, units, sentenceRanges, sentences, parenRanges, parenParts, segments, addHL, eraseHL, tokens, sourceIndex, copyRuns, countWords, countSentences, countConnect, CONNECT, COLORS, MAX_CATS, MAX_SRC, TYPES, N, DROP, zip, crc32, docx, wP, wTable, hex };
+  /* ---------- קישור לוויקיפדיה ---------- */
+  /* מחזיר null (לא קישור) / {other: url} (קישור לאתר אחר) / {lang, title, anchor} */
+  function wikiLink(q) {
+    let t = String(q || '').trim();
+    if (!/^(https?:\/\/|www\.|[a-z-]+(\.m)?\.wikipedia\.org\/)/i.test(t)) return null;
+    if (!/^https?:\/\//i.test(t)) t = 'https://' + t;
+    let u;
+    try { u = new URL(t); } catch (e) { return null; }
+    const m = u.hostname.toLowerCase().match(/^([a-z-]+)(\.m)?\.wikipedia\.org$/);
+    if (!m) return { other: u.href };
+    const dec = x => { try { return decodeURIComponent(x); } catch (e) { return x; } };
+    let title = u.pathname.startsWith('/wiki/') ? dec(u.pathname.slice(6)) : (u.searchParams.get('title') || '');
+    title = title.replace(/_/g, ' ').trim();
+    const anchor = dec(u.hash.slice(1)).replace(/_/g, ' ').trim();
+    return { lang: m[1], title, anchor };
+  }
+  /* הפרק שמתאים לעוגן (#ילדות) – אינדקס או 0 */
+  function secByAnchor(secs, anchor) {
+    if (!anchor) return 0;
+    const i = secs.findIndex(s => s.t === anchor || s.t.endsWith(' – ' + anchor));
+    return i < 0 ? 0 : i;
+  }
+
+  /* ---------- קריאת קובץ Word (docx) – טקסט בלבד ---------- */
+  async function unzipEntry(buf, want) {
+    const b = new Uint8Array(buf), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let e = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('not zip');
+    let p = v.getUint32(e + 16, true);
+    const n = v.getUint16(e + 10, true);
+    for (let k = 0; k < n; k++) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      const meth = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
+      if (name === want) {
+        const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = b.subarray(start, start + csz);
+        if (meth === 0) return new TextDecoder().decode(data);
+        if (meth !== 8 || typeof DecompressionStream === 'undefined') throw new Error('method');
+        const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        return new TextDecoder().decode(out);
+      }
+      p += 46 + nl + xl + cl;
+    }
+    throw new Error('no ' + want);
+  }
+  const unXml = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&amp;/g, '&');
+  /* XML של document.xml → שורות טקסט (פסקה = שורה, שורה ריקה בין פסקאות) */
+  function docxXmlText(xml) {
+    const out = [];
+    for (const m of String(xml).matchAll(/<w:p[ >][\s\S]*?<\/w:p>|<w:p\/>/g)) {
+      const p = m[0];
+      const t = (p.match(/<w:t(?: [^>]*)?>[^<]*<\/w:t>|<w:tab\/>|<w:br\/>/g) || []).map(x => x.startsWith('<w:t') && !x.startsWith('<w:tab') ? unXml(x.replace(/<[^>]+>/g, '')) : ' ').join('');
+      if (t.trim()) out.push(t.trim());
+    }
+    return out.join('\n\n');
+  }
+  async function docxText(buf) { return docxXmlText(await unzipEntry(buf, 'word/document.xml')); }
+
+  root.MEIDA = { cleanLine, parseWiki, parsePlain, units, sentenceRanges, sentences, parenRanges, parenParts, segments, addHL, eraseHL, tokens, sourceIndex, copyRuns, countWords, countSentences, countConnect, CONNECT, COLORS, MAX_CATS, MAX_SRC, TYPES, N, DROP, zip, crc32, docx, wP, wTable, hex, wikiLink, secByAnchor, unzipEntry, docxXmlText, docxText };
 })(typeof window !== 'undefined' ? window : globalThis);

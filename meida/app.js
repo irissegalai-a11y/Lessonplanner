@@ -44,7 +44,7 @@
   /* אינדקס העתקה מכל הטקסטים */
   let IDX = null, IDXkey = '';
   const allSrcText = () => S.srcs.map(s => s.secs.map(sec => M.units(sec).map(u => u.text).join('\n')).join('\n')).join('\n');
-  const idx = () => { const k = S.srcs.map(s => s.id).join(','); if (k !== IDXkey) { IDX = M.sourceIndex(allSrcText()); IDXkey = k; } return IDX; };
+  const idx = () => { const k = S.srcs.map(s => s.id + ':' + s.secs.length).join(','); if (k !== IDXkey) { IDX = M.sourceIndex(allSrcText()); IDXkey = k; } return IDX; };
 
   /* ---------- מסגרת ---------- */
   function can(n) {
@@ -87,20 +87,19 @@
     const has = S.srcs.length || S.hls.length;
     return `
     <section class="hero">
-      <h1>מהאינטרנט לטקסט מידעי</h1>
-      <p class="sub">קוראים כמה טקסטים, מסמנים מידע במרקרים צבעוניים, מסדרים אותו בטבלה – וכותבים טקסט מידעי משלכם.</p>
+      <h1>דמות מופת – מהאינטרנט לטקסט מידעי</h1>
+      <p class="sub">קוראים כמה טקסטים על הדמות, מסמנים מידע במרקרים צבעוניים, מסדרים אותו בטבלה – וכותבים טקסט מידעי משלכם.</p>
       <div class="resume">
         ${has ? `<span>📂 עבודה שמורה: <b>${esc(topicName())}</b></span><button class="btn" data-go="${Math.min(Math.max(S.maxStep, 2), 6)}">ממשיכים מאיפה שהפסקתי</button><button class="btn sec" id="newWork">🗑️ עבודה חדשה</button>` : ''}
         <label class="btn sec file">📂 פתיחת קובץ עבודה<input type="file" id="openWork" accept=".json,application/json" hidden></label>
       </div>
     </section>
     <div class="card">
-      <h2>1. על מי / על מה אני כותב/ת?</h2>
-      <input class="inp big" id="topic" value="${esc(S.topic)}" placeholder="למשל: חנה סנש, הדולפין, ים המלח" aria-label="הנושא">
-      <div class="types" role="radiogroup" aria-label="סוג הנושא">${M.TYPES.map(t => `<button role="radio" aria-checked="${S.type === t.id}" class="type${S.type === t.id ? ' on' : ''}" data-type="${t.id}"><span class="ic">${t.ic}</span>${t.t}</button>`).join('')}</div>
+      <h2>1. על איזו דמות אני כותב/ת?</h2>
+      <input class="inp big" id="topic" value="${esc(S.topic)}" placeholder="שם הדמות" aria-label="שם הדמות">
     </div>
     <div class="card">
-      <h2>2. קטגוריות – איזה מידע אני מחפש/ת?</h2>
+      <h2>2. קטגוריות – מה אני רוצה לדעת על הדמות?</h2>
       <p class="muted small">לכל קטגוריה מרקר בצבע משלה. בטקסטים תסמנו בצבע הזה כל מידע ששייך לקטגוריה. (2–${M.MAX_CATS} קטגוריות)</p>
       <div class="cats">${S.cats.map((c, i) => `<div class="catrow"><span class="sw" style="background:${col(c).bg};border-color:${col(c).bd}" aria-hidden="true"></span><input class="inp" data-cat="${c.id}" value="${esc(c.t)}" aria-label="קטגוריה ${i + 1}" placeholder="שם הקטגוריה"><button class="x" data-cdel="${c.id}" aria-label="מחיקת הקטגוריה" ${S.cats.length <= 1 ? 'disabled' : ''}>✕</button></div>`).join('')}</div>
       ${S.cats.length < M.MAX_CATS ? `<div class="sugg"><span class="muted small">רעיונות:</span> ${sugg.map(t => `<button class="chip" data-cadd="${esc(t)}">+ ${esc(t)}</button>`).join('')}<button class="chip" data-cadd="">+ קטגוריה משלי</button></div>` : ''}
@@ -110,39 +109,64 @@
   }
 
   /* ---------- שלב 2: הטקסטים ---------- */
+  /* מצב לוח ההוספה (לא נשמר): לשונית, לאן מוסיפים (טקסט קיים = קטע נוסף), הודעה, והשדות שהוקלדו */
+  let addTab = 'wiki', addTo = '', addMsg = '';
+  const pd = { title: '', src: '', head: '', text: '' };
+  const wordsOf = sec => M.units(sec).reduce((b, u) => b + M.countWords(u.text), 0);
   function stepSources() {
     const full = S.srcs.length >= M.MAX_SRC;
+    const pasted = S.srcs.filter(s => s.kind !== 'wiki');
+    if (addTo && !pasted.some(s => s.id === addTo)) addTo = '';
+    if (full && !addTo && pasted.length) addTo = pasted[0].id;
+    const canAdd = !full || pasted.length;
+    if (full && addTab === 'wiki') addTab = 'paste';
+    const tabBtn = (k, t) => `<button role="tab" class="tab${addTab === k ? ' on' : ''}" data-tab="${k}" aria-selected="${addTab === k}">${t}</button>`;
     return `
     <h1>הטקסטים שלי</h1>
-    <p class="muted">אפשר עד ${M.MAX_SRC} טקסטים. <b>לטקסט המסכם צריך מידע משני טקסטים לפחות.</b></p>
+    <p class="muted">אפשר עד ${M.MAX_SRC} טקסטים על הדמות. <b>לטקסט המסכם צריך מידע משני טקסטים לפחות.</b></p>
     <div class="srcs">${S.srcs.map((s, i) => `<div class="srccard">
       <span class="num">${i + 1}</span>
       ${s.img ? `<img src="${esc(s.img)}" alt="">` : '<span class="noimg">📄</span>'}
-      <div class="si"><b>טקסט ${i + 1}: ${esc(s.title)}</b><span class="muted small">${s.kind === 'wiki' ? 'ויקיפדיה' : esc(s.url || 'טקסט שהודבק')} · ${s.secs.reduce((a, x) => a + M.units(x).reduce((b, u) => b + M.countWords(u.text), 0), 0)} מילים · ${S.hls.filter(h => h.src === s.id).length} סימונים</span></div>
-      <button class="tb sm" data-read="${s.id}">לסימון</button>
-      <button class="x" data-srm="${s.id}" aria-label="הסרת הטקסט">🗑️</button>
-    </div>`).join('') || '<p class="muted">עוד לא הוספתם טקסט.</p>'}</div>
-    ${full ? '' : `<div class="card">
-      <h2>➕ הוספת טקסט ${S.srcs.length + 1}</h2>
-      <div class="tabs" role="tablist">
-        <button role="tab" class="tab on" data-tab="wiki" aria-selected="true">🔎 חיפוש בוויקיפדיה</button>
-        <button role="tab" class="tab" data-tab="paste" aria-selected="false">📋 הדבקה או קובץ</button>
+      <div class="si"><b>טקסט ${i + 1}: ${esc(s.title)}</b><span class="muted small">${s.kind === 'wiki' ? 'ויקיפדיה' : esc(s.url || 'טקסט שהודבק')} · ${s.secs.reduce((a, x) => a + wordsOf(x), 0)} מילים · ${s.secs.length} ${s.kind === 'wiki' ? 'פרקים' : s.secs.length === 1 ? 'קטע' : 'קטעים'} · ${S.hls.filter(h => h.src === s.id).length} סימונים</span>
+        ${s.kind !== 'wiki' && s.secs.length > 1 ? `<details class="parts"><summary>הקטעים בטקסט</summary><ol>${s.secs.map((x, k) => `<li><span>${esc(x.t)} <span class="muted small">· ${wordsOf(x)} מילים</span></span><button class="x sm" data-pdel="${s.id}|${k}" aria-label="מחיקת הקטע ${esc(x.t)}">✕</button></li>`).join('')}</ol></details>` : ''}
       </div>
-      <div id="srcWiki">
+      <div class="sbtns">
+        ${s.kind !== 'wiki' ? `<button class="tb sm" data-addto="${s.id}">➕ עוד קטע</button>` : ''}
+        <button class="tb sm" data-read="${s.id}">לסימון</button>
+        <button class="x" data-srm="${s.id}" aria-label="הסרת הטקסט">🗑️</button>
+      </div>
+    </div>`).join('') || '<p class="muted">עוד לא הוספתם טקסט.</p>'}</div>
+    ${canAdd ? `<div class="card" id="addCard">
+      <h2>➕ ${full ? 'הוספת קטע לטקסט שכבר יש' : `הוספת טקסט ${S.srcs.length + 1}`}</h2>
+      <div id="addMsg" aria-live="polite">${addMsg}</div>
+      <div class="tabs" role="tablist">
+        ${full ? '' : tabBtn('wiki', '🔎 ויקיפדיה – שם או קישור')}${tabBtn('paste', '📋 הדבקה (אפשר כמה קטעים)')}${tabBtn('file', '📄 קובץ Word')}
+      </div>
+      ${full ? '' : `<div id="srcWiki" ${addTab === 'wiki' ? '' : 'hidden'}>
+        <p class="muted small">כותבים את שם הדמות – <b>או מדביקים קישור לערך בוויקיפדיה</b> (מעתיקים אותו משורת הכתובת בדפדפן). הערך ייטען נקי, מחולק לפרקים.</p>
         <form id="wikiForm" class="search">
-          <input class="inp" id="wq" type="search" placeholder="מה מחפשים? למשל: חנה סנש" value="${esc(S.lastQ || S.topic)}" aria-label="נושא לחיפוש" autocomplete="off">
-          <button class="btn" type="submit">חיפוש</button>
+          <input class="inp" id="wq" type="search" placeholder="שם הדמות או קישור לערך" value="${esc(S.lastQ || S.topic)}" aria-label="שם הדמות או קישור לערך בוויקיפדיה" autocomplete="off">
+          <button class="btn" type="submit">טעינה</button>
         </form>
         <div id="results" aria-live="polite"></div>
+      </div>`}
+      <div id="srcPaste" ${addTab === 'paste' ? '' : 'hidden'}>
+        <div class="how small">📋 <b>אפשר להדביק כמה פעמים.</b> מעתיקים קטע (למשל פרק אחד מוויקיפדיה או מאתר), מדביקים ולוחצים "הוספה". אחר כך מעתיקים את הקטע הבא – והוא נכנס לאותו טקסט.</div>
+        <label class="lbl" for="pTo">לאן להוסיף?</label>
+        <select class="inp" id="pTo">${full ? '' : `<option value="">טקסט חדש (טקסט ${S.srcs.length + 1})</option>`}${pasted.map(s => `<option value="${s.id}" ${addTo === s.id ? 'selected' : ''}>קטע נוסף לטקסט ${srcNo(s.id)}: ${esc(s.title)}</option>`).join('')}</select>
+        <div id="pNew" ${addTo ? 'hidden' : ''}>
+          <input class="inp" id="pTitle" value="${esc(pd.title)}" placeholder="שם הטקסט (למשל: חנה סנש – אתר מורשת)" aria-label="שם הטקסט">
+          <input class="inp" id="pSrc" value="${esc(pd.src)}" placeholder="מאיפה הטקסט? (שם האתר או הקישור)" aria-label="מאיפה הטקסט">
+        </div>
+        <input class="inp" id="pHead" value="${esc(pd.head)}" placeholder="שם הקטע – לא חובה (למשל: ילדות)" aria-label="שם הקטע">
+        <textarea class="inp" id="pText" rows="7" placeholder="הדביקו כאן את הטקסט (Ctrl+V, או לחיצה ארוכה ← הדבקה)" aria-label="הטקסט">${esc(pd.text)}</textarea>
+        <div class="row"><button class="btn" id="pGo">${addTo ? 'הוספת הקטע' : 'הוספת הטקסט'}</button></div>
       </div>
-      <div id="srcPaste" hidden>
-        <p class="muted small">מעתיקים טקסט מאתר או ממסמך (מסמנים, Ctrl+C) ומדביקים כאן (Ctrl+V) – או בוחרים קובץ טקסט. ננקה את הטקסט ונציג אותו בצורה נוחה.</p>
-        <input class="inp" id="pTitle" placeholder="שם הטקסט (למשל: חנה סנש – אתר המורשת)">
-        <input class="inp" id="pSrc" placeholder="מאיפה הטקסט? (שם האתר / הספר / הכתובת)">
-        <textarea class="inp" id="pText" rows="7" placeholder="הדביקו כאן את הטקסט"></textarea>
-        <div class="row"><button class="btn" id="pGo">הוספת הטקסט</button><label class="btn sec file">📄 קובץ טקסט<input type="file" id="pFile" accept=".txt,text/plain" hidden></label></div>
+      <div id="srcFile" ${addTab === 'file' ? '' : 'hidden'}>
+        <p class="muted small">קובץ Word (‎.docx) או קובץ טקסט (‎.txt). הטקסט מהקובץ יופיע בלשונית ההדבקה – שם בודקים אותו ומוסיפים.<br>מסמך של Google Docs: בתפריט "קובץ ← הורדה ← Microsoft Word", ואז בוחרים אותו כאן (או פשוט מעתיקים ומדביקים).</p>
+        <label class="btn file">📄 בחירת קובץ<input type="file" id="pFile" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
       </div>
-    </div>`}
+    </div>` : `<p class="fb">יש כבר ${M.MAX_SRC} טקסטים. כדי להחליף טקסט – מסירים אחד (🗑️) ומוסיפים אחר.</p>`}
     <div class="rnav"><button class="btn sec" data-go="1">→ נושא וקטגוריות</button><button class="btn" data-go="3" ${S.srcs.length ? '' : 'disabled'}>לסימון בטקסטים ←</button></div>`;
   }
 
@@ -175,25 +199,85 @@
       $$('.ri', box).forEach(b => b.onclick = () => loadWiki(b.dataset.title));
     } catch (e) { box.innerHTML = netFail; wireTabs(box); }
   }
-  async function loadWiki(title) {
+  async function loadWiki(title, anchor) {
     const box = $('#results');
     box.innerHTML = '<p class="muted">טוענים את הערך…</p>';
     try {
       const d = await wikiApi({ action: 'query', prop: 'extracts|pageimages|info', explaintext: '1', exsectionformat: 'wiki', titles: title, redirects: '1', piprop: 'thumbnail', pithumbsize: '480', inprop: 'url' });
       const p = d.query.pages[0];
+      if (!p || p.missing) { box.innerHTML = '<div class="fb">לא מצאנו ערך כזה בוויקיפדיה. בדקו את הקישור, או כתבו את שם הדמות.</div>'; return; }
+      if (S.srcs.some(s => s.kind === 'wiki' && s.title === p.title)) { box.innerHTML = `<div class="fb">הערך "${esc(p.title)}" כבר נמצא בטקסטים שלכם.</div>`; return; }
       const secs = M.parseWiki(p.extract || '');
       if (!secs.length) { box.innerHTML = '<div class="fb">בערך הזה אין כמעט טקסט. נסו ערך אחר.</div>'; return; }
-      addSource({ kind: 'wiki', title: p.title, url: p.fullurl || ('https://he.wikipedia.org/wiki/' + encodeURIComponent(p.title)), img: p.thumbnail ? p.thumbnail.source : '', secs });
+      const sec = M.secByAnchor(secs, anchor);
+      addSource({ kind: 'wiki', title: p.title, url: p.fullurl || ('https://he.wikipedia.org/wiki/' + encodeURIComponent(p.title)), img: p.thumbnail ? p.thumbnail.source : '', secs, sec },
+        `✓ הערך "${esc(p.title)}" נוסף כטקסט ${S.srcs.length + 1} (${secs.length} פרקים)${sec ? ` – בסימון הוא ייפתח בפרק "${esc(secs[sec].t)}"` : ''}.`);
     } catch (e) { box.innerHTML = netFail; wireTabs(box); }
   }
-  function addSource(src) {
+  /* קישור שהודבק בתיבת החיפוש */
+  function linkTo(L) {
+    const box = $('#results');
+    if (L.other) {
+      box.innerHTML = `<div class="fb">🔗 זה קישור לאתר אחר (לא ויקיפדיה). מאתרים אחרים אי אפשר לטעון טקסט אוטומטית – אבל אפשר להעתיק ממנו:
+        <ol class="small"><li><a href="${esc(L.other)}" target="_blank" rel="noopener noreferrer">פותחים את האתר</a> (בלשונית חדשה)</li><li>מסמנים את הטקסט ומעתיקים (Ctrl+C)</li><li>חוזרים לכאן ומדביקים. אפשר להדביק כמה קטעים.</li></ol>
+        <button class="btn" id="toPaste">📋 להדבקה – הקישור יירשם כמקור</button></div>`;
+      $('#toPaste').onclick = () => { pd.src = L.other; addTo = ''; addTab = 'paste'; addMsg = ''; keep(); $('#pText').focus(); };
+    } else if (L.lang !== 'he') box.innerHTML = '<div class="fb">זה קישור לוויקיפדיה בשפה אחרת. הכלי עובד עם ויקיפדיה בעברית – כתבו את שם הדמות בעברית.</div>';
+    else if (!L.title) box.innerHTML = '<div class="fb">לא מצאנו בקישור שם של ערך. פתחו את הערך בוויקיפדיה והעתיקו את הכתובת שלו.</div>';
+    else loadWiki(L.title, L.anchor);
+  }
+  function addSource(src, msg) {
     if (S.srcs.length >= M.MAX_SRC) return;
-    src.id = uid('t'); src.sec = 0;
+    src.id = uid('t'); src.sec = src.sec || 0;
     S.srcs.push(src);
     if (!S.cur || !srcOf(S.cur)) S.cur = src.id;
     if (!S.topic.trim()) S.topic = src.title;
+    addMsg = `<div class="fb ok">${msg}</div>`;
+    if (src.kind !== 'wiki') addTo = src.id;
     keep();
     const c = $$('.srccard').pop(); if (c) { c.classList.add('new'); c.scrollIntoView({ block: 'center' }); }
+  }
+  /* קטע נוסף לטקסט שכבר יש (הדבקה בכמה פעמים) */
+  function addPart() {
+    const t = pd.text, target = addTo && srcOf(addTo), head = pd.head.trim();
+    if (M.countWords(t) < (target ? 8 : 20)) { alert(target ? 'הדביקו קטע ארוך יותר (לפחות משפט או שניים).' : 'הדביקו טקסט ארוך יותר (לפחות כמה משפטים).'); return; }
+    const secs = M.parsePlain(t);
+    if (!secs.length) { alert('לא מצאנו טקסט להוסיף.'); return; }
+    if (head && secs[0].t === 'פתיחה') secs[0].t = head;
+    if (!target) {
+      addSource({ kind: 'paste', title: pd.title.trim() || `טקסט ${S.srcs.length + 1}`, url: pd.src.trim(), img: '', secs },
+        `✓ נוסף טקסט ${S.srcs.length + 1}. <b>יש עוד קטעים מאותו מקור?</b> מעתיקים, מדביקים כאן ולוחצים "הוספת הקטע" – והם ייכנסו לאותו טקסט.`);
+      Object.assign(pd, { title: '', src: '', head: '', text: '' }); keep(); return;
+    }
+    if (!head && secs[0].t === 'פתיחה') secs[0].t = 'קטע ' + (target.secs.length + 1);
+    const have = new Set(target.secs.flatMap(x => M.units(x).map(u => u.text)));
+    if (secs.every(x => M.units(x).every(u => have.has(u.text)))) { alert('הקטע הזה כבר נמצא בטקסט.'); return; }
+    target.secs.push(...secs);
+    addMsg = `<div class="fb ok">✓ הקטע "${esc(secs[0].t)}" נוסף לטקסט ${srcNo(target.id)} (עכשיו יש בו ${target.secs.length} קטעים). אפשר להעתיק את הקטע הבא ולהדביק אותו כאן.</div>`;
+    pd.head = ''; pd.text = '';
+    keep(); $('#pText').focus();
+  }
+  async function readFile(f) {
+    const nm = f.name.replace(/\.[^.]+$/, ''), done = text => {
+      pd.text = text; if (!addTo && !pd.title) pd.title = nm;
+      addTab = 'paste'; addMsg = `<div class="fb ok">✓ הטקסט מהקובץ "${esc(f.name)}" מוכן למטה. בדקו אותו ולחצו "${addTo ? 'הוספת הקטע' : 'הוספת הטקסט'}".</div>`; keep();
+    }, bad = t => { addMsg = `<div class="fb bad">${t}</div>`; keep(); };
+    if (/\.docx$/i.test(f.name)) {
+      try { const t = await M.docxText(await f.arrayBuffer()); if (M.countWords(t) < 5) throw 0; done(t); }
+      catch (e) { bad('לא הצלחנו לקרוא את קובץ ה-Word. פתחו אותו, העתיקו את הטקסט והדביקו אותו.'); }
+    } else if (/\.doc$/i.test(f.name)) bad('זה קובץ Word ישן (‎.doc). פתחו אותו ושמרו בשם כ-‎.docx – או העתיקו את הטקסט והדביקו.');
+    else if (/\.pdf$/i.test(f.name)) bad('מקובץ PDF אי אפשר לקרוא כאן. פתחו אותו, העתיקו את הטקסט והדביקו.');
+    else { const rd = new FileReader(); rd.onload = () => done(String(rd.result)); rd.onerror = () => bad('לא הצלחנו לקרוא את הקובץ.'); rd.readAsText(f); }
+  }
+  function delPart(id, k) {
+    const src = srcOf(id), n = S.hls.filter(h => h.src === id && h.sec === k).length;
+    if (!src || src.secs.length < 2) return;
+    if (!confirm(n ? `למחוק את הקטע "${src.secs[k].t}" ואת ${n} הסימונים שבו?` : `למחוק את הקטע "${src.secs[k].t}"?`)) return;
+    src.secs.splice(k, 1);
+    S.hls = S.hls.filter(h => !(h.src === id && h.sec === k));
+    S.hls.forEach(h => { if (h.src === id && h.sec > k) h.sec--; });
+    src.sec = Math.min(src.sec || 0, src.secs.length - 1);
+    addMsg = ''; keep();
   }
 
   /* ---------- שלב 3: סימון ---------- */
@@ -236,7 +320,7 @@
     <div class="rlayout">
       <div class="rmain">
         <div class="rhead">
-          <div><h1>${esc(src.title)}</h1><p class="muted small">טקסט ${srcNo(src.id)} · מקור: ${src.kind === 'wiki' ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">ויקיפדיה</a>` : esc(src.url || 'טקסט שהודבק')}</p></div>
+          <div><h1>${esc(src.title)}</h1><p class="muted small">טקסט ${srcNo(src.id)} · מקור: ${src.kind === 'wiki' ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">ויקיפדיה</a>` : esc(src.url || 'טקסט שהודבק')}${src.kind !== 'wiki' ? ` · <button class="lnk" data-addmore="${src.id}">➕ הוספת קטע לטקסט הזה</button>` : ''}</p></div>
           ${src.img ? `<img class="rimg" src="${esc(src.img)}" alt="${esc(src.title)}">` : ''}
         </div>
         <div class="tools" role="toolbar" aria-label="כלי קריאה">
@@ -555,7 +639,7 @@
   function wireTabs(r) { $$('[data-tab]', r).forEach(b => b.onclick = () => srcTab(b.dataset.tab)); }
   function srcTab(k) {
     $$('.tab').forEach(t => { const on = t.dataset.tab === k; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
-    $('#srcWiki').hidden = k !== 'wiki'; $('#srcPaste').hidden = k !== 'paste';
+    addTab = k; [['#srcWiki', 'wiki'], ['#srcPaste', 'paste'], ['#srcFile', 'file']].forEach(([sel, t]) => { const el = $(sel); if (el) el.hidden = k !== t; });
   }
 
   function wire() {
@@ -603,25 +687,20 @@
         Object.values(S.draft.used).forEach(a => { const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); });
         keep();
       });
-      if ($('#wikiForm')) {
-        $('#wikiForm').onsubmit = e => { e.preventDefault(); search($('#wq').value); };
-        $('#pGo').onclick = () => {
-          const t = $('#pText').value;
-          if (M.countWords(t) < 20) { alert('הדביקו טקסט ארוך יותר (לפחות כמה משפטים).'); return; }
-          const secs = M.parsePlain(t);
-          addSource({ kind: 'paste', title: $('#pTitle').value.trim() || `טקסט ${S.srcs.length + 1}`, url: $('#pSrc').value.trim(), img: '', secs });
-        };
-        $('#pFile').onchange = e => {
-          const f = e.target.files[0]; if (!f) return;
-          const rd = new FileReader();
-          rd.onload = () => { $('#pText').value = rd.result; if (!$('#pTitle').value) $('#pTitle').value = f.name.replace(/\.[^.]+$/, ''); };
-          rd.readAsText(f);
-        };
+      $$('[data-addto]').forEach(b => b.onclick = () => { addTo = b.dataset.addto; addTab = 'paste'; addMsg = ''; keep(); $('#addCard').scrollIntoView({ block: 'start' }); $('#pText').focus(); });
+      $$('[data-pdel]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.pdel.split('|'); delPart(id, +k); });
+      if ($('#wikiForm')) $('#wikiForm').onsubmit = e => { e.preventDefault(); const q = $('#wq').value, L = M.wikiLink(q); if (L) linkTo(L); else search(q); };
+      if ($('#pTo')) {
+        $('#pTo').onchange = e => { addTo = e.target.value; $('#pNew').hidden = !!addTo; $('#pGo').textContent = addTo ? 'הוספת הקטע' : 'הוספת הטקסט'; };
+        [['#pTitle', 'title'], ['#pSrc', 'src'], ['#pHead', 'head'], ['#pText', 'text']].forEach(([sel, k]) => { $(sel).oninput = e => { pd[k] = e.target.value; }; });
+        $('#pGo').onclick = addPart;
+        $('#pFile').onchange = e => { const f = e.target.files[0]; if (f) readFile(f); };
       }
     }
     if (S.step === 3) {
       const reader = $('#reader'), src = srcOf(S.cur), selBtn = $('#selBtn');
       $$('[data-cur]').forEach(b => b.onclick = () => { S.cur = b.dataset.cur; render(); });
+      $$('[data-addmore]').forEach(b => b.onclick = () => { addTo = b.dataset.addmore; addTab = 'paste'; addMsg = ''; go(2); $('#addCard').scrollIntoView({ block: 'start' }); $('#pText').focus(); });
       $$('[data-sec]').forEach(b => b.onclick = () => { src.sec = +b.dataset.sec; render(); if (b.closest('.rnav')) $('#reader').scrollIntoView({ block: 'start' }); });
       $$('[data-mk]').forEach(b => b.onclick = () => { S.active = b.dataset.mk; S.mode = 'mark'; keep(); });
       $$('[data-mode]').forEach(b => b.onclick = () => { S.mode = S.mode === b.dataset.mode ? 'mark' : b.dataset.mode; keep(); });
